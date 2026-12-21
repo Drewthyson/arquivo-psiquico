@@ -3,6 +3,7 @@
 // - dados de versões antigas do teste são descartados em vez de quebrar a página;
 // - se o localStorage não funcionar, usamos memória e avisamos a interface.
 
+import { sanitizeDeclared } from './declared';
 import { buildResult, getItems, isModuleId, MODULE_IDS, MODULES, sanitizeNumberMap, validateAnswers } from './modules';
 import type { Answers, ModuleId, ResultsMap, StoredResult } from './types';
 
@@ -141,6 +142,23 @@ export function removeResult(module: ModuleId): void {
   writeRaw('results', JSON.stringify(all));
 }
 
+/** Campo `declared` validado; um palpite inválido some sem invalidar o resultado. */
+function declaredField(id: ModuleId, v: unknown): { declared?: string | null } {
+  const d = sanitizeDeclared(id, v);
+  return d === undefined ? {} : { declared: d };
+}
+
+/**
+ * Guarda o palpite ("Não sei" = null) no resultado já salvo do módulo.
+ * Devolve false se não houver resultado ou se o palpite for inválido.
+ */
+export function saveDeclared(module: ModuleId, declared: string | null): boolean {
+  const current = loadResults()[module];
+  const d = sanitizeDeclared(module, declared);
+  if (!current || d === undefined) return false;
+  return saveResult({ ...current, declared: d } as StoredResult);
+}
+
 /**
  * Lê os resultados e RECALCULA resumo e qualidade a partir das respostas.
  * Assim um dado corrompido ou editado à mão nunca chega à tela.
@@ -156,7 +174,7 @@ export function loadVerifiedResults(): ResultsMap {
       const times = sanitizeNumberMap(id, r.times, 3_600_000);
       const completedAt = typeof r.completedAt === 'string' ? r.completedAt : new Date().toISOString();
       const base = buildResult(id, r.answers, picks, times, completedAt);
-      (out as Record<ModuleId, StoredResult>)[id] = { ...base, answers: r.answers, picks, times };
+      (out as Record<ModuleId, StoredResult>)[id] = { ...base, answers: r.answers, picks, times, ...declaredField(id, r.declared) };
     } catch {
       // módulo ilegível: ignorado
     }
@@ -287,7 +305,7 @@ export function importResults(text: string): { imported: ModuleId[]; skipped: st
     const times = sanitizeNumberMap(id, r.times, 3_600_000);
     const completedAt = typeof r.completedAt === 'string' ? r.completedAt : new Date().toISOString();
     const base = buildResult(id, answers, picks, times, completedAt);
-    saveResult({ ...base, answers, picks, times });
+    saveResult({ ...base, answers, picks, times, ...declaredField(id, r.declared) });
     imported.push(id);
   }
   return { imported, skipped };

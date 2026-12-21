@@ -228,6 +228,11 @@ export interface StoredResult<M extends ModuleId = ModuleId> extends ModuleResul
   answers: Answers;
   picks: Record<string, number>;
   times: Record<string, number>;
+  /**
+   * Palpite de tipo declarado antes de ver o resultado (só comparação, nunca pontua).
+   * Ausente = não foi perguntado; null = "Não sei".
+   */
+  declared?: string | null;
 }
 
 export type ResultsMap = { [M in ModuleId]?: StoredResult<M> };
