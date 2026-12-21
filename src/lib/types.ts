@@ -99,6 +99,11 @@ export type QuizItem =
 
 export type Answers = Record<string, number>;
 
+// ---------------------------------------------------------------- Contestação
+
+export type ContestModule = 'mbti' | 'eneagrama' | 'ap';
+export type ContestPart = 'EI' | 'SN' | 'TF' | 'JP' | 'tipo' | 'instinto' | 'ordem';
+
 // ---------------------------------------------------------------- Qualidade das respostas
 
 export type FlagLevel = 'info' | 'atencao' | 'grave';
@@ -233,6 +238,12 @@ export interface StoredResult<M extends ModuleId = ModuleId> extends ModuleResul
    * Ausente = não foi perguntado; null = "Não sei".
    */
   declared?: string | null;
+  /** Revisão de respostas: quantas perguntas mudaram em relação ao teste original. */
+  revised?: { count: number; at: string };
+  /** Respostas do teste original, guardadas quando há revisão. */
+  firstAnswers?: Answers;
+  /** Tipo que a pessoa marcou como último recurso; o resultado oficial continua visível. */
+  choice?: { part: ContestPart; code: string; reason?: string; at: string };
 }
 
 export type ResultsMap = { [M in ModuleId]?: StoredResult<M> };

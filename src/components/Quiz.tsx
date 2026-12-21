@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { BIPOLAR_LABELS } from '@/lib/data/labels-quiz';
 import { LIKERT_LABELS } from '@/lib/data/questions/bigfive';
 import { isDeclarable } from '@/lib/declared';
 import { getItems, MODULES } from '@/lib/modules';
@@ -20,13 +21,6 @@ import {
 } from '@/lib/storage';
 import type { ModuleId, QuizItem } from '@/lib/types';
 import { DeclareStep } from './DeclareStep';
-
-const BIPOLAR_LABELS: [string, string][] = [
-  ['Com certeza', 'A'],
-  ['Mais para', 'A'],
-  ['Mais para', 'B'],
-  ['Com certeza', 'B'],
-];
 
 interface DisplayOption {
   display: number;
