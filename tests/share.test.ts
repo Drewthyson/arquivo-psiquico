@@ -25,6 +25,15 @@ describe('prepareShare', () => {
     expect(res.value.bigfive).toBeNull();
   });
 
+  it('nunca leva o palpite de tipo para o link público', () => {
+    const res = prepareShare({ consent: true, modules: { mbti: { answers: mbti, declared: 'INFP' } } });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.value.modules.mbti).toBeDefined();
+    expect('declared' in res.value.modules.mbti!).toBe(false);
+    expect(JSON.stringify(res.value)).not.toContain('declared');
+  });
+
   it('só guarda respostas e médias com consentimento', () => {
     const res = prepareShare({ consent: true, modules: { bigfive: { answers: bigfive } } });
     expect(res.ok).toBe(true);

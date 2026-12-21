@@ -87,6 +87,14 @@ export interface DeclaredComparison {
 
 const MAX_AGAINST = 3;
 
+/** Chance em texto, sem 0% nem 100%: arredondamento não é impossibilidade nem certeza. */
+export function chanceText(p: number): string {
+  const n = Math.round(p * 100);
+  if (n < 1) return 'menos de 1%';
+  if (n > 99) return 'mais de 99%';
+  return `${n}%`;
+}
+
 interface Weighted extends AgainstItem {
   weight: number;
   order: number;

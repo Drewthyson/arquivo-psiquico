@@ -9,6 +9,7 @@ import type { ModuleId, Norms, ResultsMap } from '@/lib/types';
 import { ExportImport } from './ExportImport';
 import { FeedbackBox } from './FeedbackBox';
 import { QualityNotice } from './results/common';
+import { DeclaredCard } from './results/DeclaredCard';
 import { ModuleBody } from './results/ModuleBody';
 import { CrossCheck } from './results/ModuleResults';
 import { SafeBlock } from './results/SafeBlock';
@@ -104,6 +105,7 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
                 >
                   <ModuleBody result={r} labels={labels} norms={norms} />
                   <QualityNotice quality={r.quality} />
+                  <DeclaredCard result={r} />
                 </SafeBlock>
                 <div className="btn-row no-print" style={{ justifyContent: 'space-between' }}>
                   <span className="mono muted" style={{ fontSize: '0.75rem' }}>

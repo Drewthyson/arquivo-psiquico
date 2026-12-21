@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIKERT_LABELS } from '../src/lib/data/questions/bigfive';
 import { AP_QUESTIONS } from '../src/lib/data/questions/ap';
 import { ENNEA_QUESTIONS } from '../src/lib/data/questions/eneagrama';
 import { MBTI_QUESTIONS } from '../src/lib/data/questions/mbti';
 import {
+  chanceText,
   DECLARABLE,
   declaredComparison,
   declaredLabel,
@@ -262,5 +264,34 @@ describe('palpite: comparação com o resultado', () => {
     const copy = structuredClone(r);
     declaredComparison(r);
     expect(r).toEqual(copy);
+  });
+});
+
+// ---------------------------------------------------------------- Só no dossiê
+
+describe('palpite: só no dossiê da própria pessoa', () => {
+  const read = (p: string) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+
+  it('a página pública, o corpo do resultado e o link não usam o palpite', () => {
+    for (const p of ['src/app/r/[id]/page.tsx', 'src/components/results/ModuleBody.tsx', 'src/components/ShareBox.tsx']) {
+      const src = read(p);
+      expect(src, p).not.toContain('DeclaredCard');
+      expect(src, p).not.toContain('declared');
+    }
+  });
+
+  it('o dossiê mostra o cartão do palpite', () => {
+    expect(read('src/components/Dossie.tsx')).toContain('<DeclaredCard');
+  });
+});
+
+describe('palpite: texto da chance', () => {
+  it('nunca mostra 0% nem 100%, porque arredondamento não é certeza', () => {
+    expect(chanceText(0)).toBe('menos de 1%');
+    expect(chanceText(0.004)).toBe('menos de 1%');
+    expect(chanceText(0.005)).toBe('1%');
+    expect(chanceText(0.46)).toBe('46%');
+    expect(chanceText(0.996)).toBe('mais de 99%');
+    expect(chanceText(1)).toBe('mais de 99%');
   });
 });
