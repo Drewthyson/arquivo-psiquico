@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ResultLabels } from '@/lib/data/labels';
 import { fichaHref, seloText, SYSTEM_BY_ID } from '@/lib/data/systems';
-import { sloanCode } from '@/lib/sloan';
+import { sloanCode, sloanOptions } from '@/lib/sloan';
 import { communityPercentile } from '@/lib/scoring/bigfive';
 import { functionStack, SOCIONICS_BY_MBTI } from '@/lib/scoring/mbti';
 import { pct } from '@/lib/site';
@@ -188,6 +188,14 @@ export function BigFiveResult({
             Equivalente na notação SLOAN (SimilarMinds): <strong className="mono">{sloanCode(s)}</strong> — só uma
             tradução em letras; “x” marca traço perto do meio, que pode virar qualquer letra ao refazer o teste.
           </p>
+          {sloanCode(s).includes('x') && (
+            <p className="axis-note">
+              Possibilidades:{' '}
+              {sloanOptions(s)
+                .map((o) => `${o.code} ${o.p < 0.01 ? '<1' : Math.round(o.p * 100)}%`)
+                .join(' · ')}
+            </p>
+          )}
         </div>
       </div>
       {s.factors.map((f) => {
