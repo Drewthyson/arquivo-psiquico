@@ -187,6 +187,11 @@ export default function MetodologiaPage() {
           Quer ver as referências? Elas estão em <Link href="/fontes">Fontes</Link>. Os termos técnicos estão no{' '}
           <Link href="/glossario">Glossário</Link>.
         </p>
+        <p>
+          O que as comunidades de tipologia dizem sobre combinações entre sistemas, sem estudo formal por trás, fica
+          separado em <Link href="/leituras">Leituras da comunidade</Link> — fora da escala de selos e sem mudar
+          nenhum resultado.
+        </p>
       </section>
     </div>
   );

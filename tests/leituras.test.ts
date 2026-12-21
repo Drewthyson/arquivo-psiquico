@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leituraErrors, leiturasFor, matchesCode, neighborsOf, systemLabel, topsOf } from '../src/lib/leituras';
+import { groupByPair, leituraErrors, leiturasFor, matchesCode, neighborsOf, systemLabel, topsOf } from '../src/lib/leituras';
 import { LEITURAS } from '../src/lib/data/leituras';
 import type { Leitura } from '../src/lib/leituras';
 import { AFINIDADE_INFP_4, ap, ennea, INFP_5, mbti, TENSAO_FI_5, TENSAO_INVERTIDA } from './leituras-fixtures';
@@ -102,5 +102,17 @@ describe('leituraErrors', () => {
   it('a lista real é válida e sem id repetido', () => {
     expect(LEITURAS.flatMap((l) => leituraErrors(l).map((e) => `${l.id}: ${e}`))).toEqual([]);
     expect(new Set(LEITURAS.map((l) => l.id)).size).toBe(LEITURAS.length);
+  });
+});
+
+describe('groupByPair', () => {
+  it('agrupa por par na ordem fixa, sem grupos vazios', () => {
+    const apEnea = { ...AFINIDADE_INFP_4, id: 'x', a: { system: 'ap', codes: ['FLEV'] }, b: { system: 'eneagrama', types: [8] } } as Leitura;
+    const groups = groupByPair([apEnea, TENSAO_INVERTIDA, AFINIDADE_INFP_4]);
+    expect(groups.map((g) => g.pair)).toEqual(['MBTI × Eneagrama', 'Eneagrama × Psicosofia']);
+    expect(groups[0].items.map((l) => l.id)).toEqual(['teste-invertida', 'teste-infp-4']);
+  });
+  it('lista vazia', () => {
+    expect(groupByPair([])).toEqual([]);
   });
 });

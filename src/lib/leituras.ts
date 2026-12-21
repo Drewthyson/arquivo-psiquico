@@ -139,3 +139,17 @@ export function leituraErrors(l: Leitura): string[] {
   }
   return errs;
 }
+
+const PAIRS: { pair: string; systems: [LeituraSystem, LeituraSystem] }[] = [
+  { pair: 'MBTI × Eneagrama', systems: ['mbti', 'eneagrama'] },
+  { pair: 'MBTI × Psicosofia', systems: ['mbti', 'ap'] },
+  { pair: 'Eneagrama × Psicosofia', systems: ['eneagrama', 'ap'] },
+];
+
+/** Agrupa as leituras por par de sistemas, na ordem fixa acima, sem grupos vazios. */
+export function groupByPair(list: readonly Leitura[]): { pair: string; items: Leitura[] }[] {
+  return PAIRS.map(({ pair, systems }) => ({
+    pair,
+    items: list.filter((l) => systems.includes(l.a.system) && systems.includes(l.b.system)),
+  })).filter((g) => g.items.length > 0);
+}

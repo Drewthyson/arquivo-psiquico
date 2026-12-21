@@ -6,7 +6,7 @@ import { siteUrl } from '@/lib/site';
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
   const now = new Date();
-  const pages = ['', '/teste', '/metodologia', '/fontes', '/glossario', '/privacidade', '/signo', ...MODULE_IDS.map((m) => `/teste/${m}`)];
+  const pages = ['', '/teste', '/metodologia', '/fontes', '/leituras', '/glossario', '/privacidade', '/signo', ...MODULE_IDS.map((m) => `/teste/${m}`)];
   return [
     ...pages.map((p) => ({ url: `${base}${p}`, lastModified: now, priority: p === '' ? 1 : 0.7 })),
     ...ALL_FICHAS.map((f) => ({ url: `${base}/ficha/${f.slug}`, lastModified: now, priority: 0.5 })),
