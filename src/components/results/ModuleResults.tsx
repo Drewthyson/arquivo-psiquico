@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ResultLabels } from '@/lib/data/labels';
 import { fichaHref, seloText, SYSTEM_BY_ID } from '@/lib/data/systems';
+import { sloanCode } from '@/lib/sloan';
 import { communityPercentile } from '@/lib/scoring/bigfive';
 import { functionStack, SOCIONICS_BY_MBTI } from '@/lib/scoring/mbti';
 import { pct } from '@/lib/site';
@@ -182,6 +183,10 @@ export function BigFiveResult({
           <p className="verdict-line">
             Cinco dimensões contínuas — não existe “tipo” aqui. A faixa escura mostra onde sua média verdadeira
             provavelmente está (intervalo de 95%).
+          </p>
+          <p className="axis-note">
+            Equivalente na notação SLOAN (SimilarMinds): <strong className="mono">{sloanCode(s)}</strong> — só uma
+            tradução em letras; “x” marca traço perto do meio, que pode virar qualquer letra ao refazer o teste.
           </p>
         </div>
       </div>
