@@ -4,7 +4,7 @@ import { ModuleHub } from '@/components/ModuleHub';
 
 export const metadata: Metadata = {
   title: 'Diagnóstico',
-  description: 'Quatro testes curtos e independentes — MBTI, Big Five (IPIP-50), Eneagrama e Psicosofia — com probabilidades honestas.',
+  description: 'Quatro testes curtos e independentes — Big Five (IPIP-50), MBTI, Eneagrama e Psicosofia —, em ordem de evidência científica e com probabilidades honestas.',
 };
 
 export default function TestHubPage() {
@@ -26,6 +26,11 @@ export default function TestHubPage() {
           <ul>
             <li>Responda pensando no seu jeito habitual dos últimos anos — não no ideal, nem num dia atípico.</li>
             <li>Não existem respostas certas: os dois lados de cada pergunta foram escritos para soar igualmente bem.</li>
+            <li>
+              Os módulos estão em ordem de evidência científica. O Big Five (selo A) é o mais confiável; MBTI (B),
+              Eneagrama (C) e Psicosofia (D) têm cada vez menos base. Quanto mais baixo o selo, mais o resultado vale
+              como reflexão e menos como medida.
+            </li>
             <li>
               Isto é autoconhecimento, não diagnóstico psicológico. Leia a <Link href="/metodologia">metodologia</Link>{' '}
               para entender os limites.

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { FichaCard } from '@/components/FichaCard';
+import { BasisTag, FichaCard } from '@/components/FichaCard';
 import { SignCalculator } from '@/components/SignCalculator';
 import { toCard } from '@/lib/data/fichas';
 import { SIGNO_FICHAS } from '@/lib/data/fichas/signos';
@@ -15,13 +15,14 @@ export default function SignoPage() {
       <section style={{ marginTop: 36 }}>
         <div className="kicker">
           <span className="tag tag-pink">[ Tradição simbólica ]</span>
-          <span className="tag basis-simbolica">Sistema simbólico</span>
+          <BasisTag basis="refutada" />
         </div>
         <h1>Signo solar</h1>
         <p style={{ maxWidth: 720 }}>
           Os signos não são um teste de personalidade: são uma tradição simbólica com milhares de anos. Aqui eles aparecem
           como arquétipos culturais. Num experimento duplo-cego clássico (Carlson, 1985), astrólogos não conseguiram
-          associar mapas natais a perfis de personalidade acima do acaso.
+          associar mapas natais a perfis de personalidade acima do acaso, e uma revisão de mais de 40 estudos controlados
+          chegou à mesma conclusão (Dean &amp; Kelly, 2003).
         </p>
       </section>
       <div className="grid-2">

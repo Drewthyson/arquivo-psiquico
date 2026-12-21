@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { BasisTag } from '@/components/FichaCard';
+import { BASIS_INFO, BASIS_ORDER, SYSTEMS } from '@/lib/data/systems';
 import { getItems, MODULE_IDS, MODULES } from '@/lib/modules';
 
 export const metadata: Metadata = {
@@ -26,8 +28,9 @@ export default function MetodologiaPage() {
         <h2>Princípios</h2>
         <ul>
           <li>
-            <strong>Uma única medida de confiança.</strong> Cada resultado traz a probabilidade de cada hipótese. Não há
-            “consenso de 95%” convivendo com “empate técnico” na mesma tela.
+            <strong>Uma única medida de confiança.</strong> Cada resultado traz a probabilidade de cada hipótese,
+            calculada por análise bayesiana (Gelman et al., 2013). Não há “consenso de 95%” convivendo com “empate
+            técnico” na mesma tela.
           </li>
           <li>
             <strong>Sistemas independentes.</strong> Nenhum teste corrige o outro. A comparação MBTI × Big Five é só um
@@ -50,6 +53,50 @@ export default function MetodologiaPage() {
       </section>
 
       <section>
+        <h2>Quanto confiar em cada sistema</h2>
+        <p>
+          Os sistemas deste site não têm o mesmo respaldo científico, e o site não finge que têm. Cada um recebe um selo
+          de A a E conforme o volume e a qualidade da pesquisa independente que o testou, com os critérios de
+          confiabilidade e validade dos padrões internacionais de testes (AERA, APA &amp; NCME, 2014). Teorias antigas só
+          ganham selo alto quando o tempo trouxe testes que as sustentam — idade sozinha não conta.
+        </p>
+        <ul>
+          {BASIS_ORDER.map((b) => (
+            <li key={b}>
+              <BasisTag basis={b} />{' '}
+              <strong>
+                {SYSTEMS.filter((s) => s.basis === b)
+                  .map((s) => s.name)
+                  .join(', ')}
+              </strong>
+              : {BASIS_INFO[b].description}
+            </li>
+          ))}
+        </ul>
+        <p>
+          Na prática: quando dois resultados parecerem se contradizer, dê mais peso ao sistema de selo mais alto. As
+          justificativas e as referências de cada selo estão em <Link href="/fontes">Fontes</Link>.
+        </p>
+      </section>
+
+      <section>
+        <h2>Big Five ({getItems('bigfive').length} perguntas)</h2>
+        <p>
+          Usamos os 50 marcadores do IPIP (Goldberg, 1992; Goldberg et al., 2006), que são de domínio público, em
+          tradução livre. Itens invertidos são recodificados (1↔5). Cada fator é a média de 10 itens, com intervalo de
+          95% calculado pela distribuição t (Student, 1908). O resultado é uma posição de 0 a 100 na escala, <strong>não um percentil</strong>: só
+          mostramos percentis quando houver pelo menos 100 pessoas que autorizaram o uso anônimo das respostas — e,
+          mesmo assim, comparando com quem fez o teste aqui.
+        </p>
+        <p>
+          Já existem marcadores dos cinco fatores desenvolvidos em português do Brasil (Hutz et al., 1998) e
+          instrumentos brasileiros com estudos em amostras nacionais (Nunes et al., 2010). A nossa tradução livre do
+          IPIP-50, porém, ainda não foi validada formalmente: ela segue o conteúdo dos itens originais, e as médias da
+          comunidade vão permitir checar a consistência ao longo do tempo.
+        </p>
+      </section>
+
+      <section>
         <h2>MBTI ({getItems('mbti').length} perguntas)</h2>
         <p>
           São 8 perguntas por eixo (E/I, S/N, T/F, J/P). Cada resposta vale de +1,5 a −1,5 conforme o lado e a
@@ -69,26 +116,11 @@ export default function MetodologiaPage() {
       </section>
 
       <section>
-        <h2>Big Five ({getItems('bigfive').length} perguntas)</h2>
-        <p>
-          Usamos os 50 marcadores do IPIP (Goldberg, 1992), que são de domínio público, em tradução livre. Itens
-          invertidos são recodificados (1↔5). Cada fator é a média de 10 itens, com intervalo de 95% calculado pela
-          distribuição t. O resultado é uma posição de 0 a 100 na escala, <strong>não um percentil</strong>: só
-          mostramos percentis quando houver pelo menos 100 pessoas que autorizaram o uso anônimo das respostas — e,
-          mesmo assim, comparando com quem fez o teste aqui.
-        </p>
-        <p>
-          A tradução ainda não foi validada formalmente em amostras brasileiras. Ela segue o conteúdo dos itens
-          originais, e as médias da comunidade vão permitir checar a consistência ao longo do tempo.
-        </p>
-      </section>
-
-      <section>
         <h2>Eneagrama ({getItems('eneagrama').length} perguntas)</h2>
         <p>
           São 4 frases por tipo e 4 por instinto, em escala de 1 a 5. Para estimar a chance de cada tipo, sorteamos 6.000
           cenários plausíveis em torno das suas médias (considerando a incerteza de cada uma) e contamos quantas vezes
-          cada tipo fica em primeiro. A asa compara os dois vizinhos do tipo principal; o subtipo combina a chance do
+          cada tipo fica em primeiro — o método de Monte Carlo (Metropolis &amp; Ulam, 1949). A asa compara os dois vizinhos do tipo principal; o subtipo combina a chance do
           tipo com a do instinto dominante.
         </p>
       </section>
@@ -97,7 +129,7 @@ export default function MetodologiaPage() {
         <h2>Psicosofia ({getItems('ap').length} situações)</h2>
         <p>
           Cada situação tem quatro reações, cada uma típica de uma posição (1ª a 4ª) de um aspecto. Contamos as escolhas
-          por aspecto e estimamos, com um modelo Dirichlet (prior de Jeffreys), a probabilidade de cada posição. Como cada
+          por aspecto e estimamos, com um modelo Dirichlet (prior de Jeffreys, 1946), a probabilidade de cada posição. Como cada
           tipo exige uma posição diferente para cada aspecto, sorteamos 5.000 cenários e, em cada um, escolhemos a
           combinação de posições mais verossímil entre as 24 possíveis.
         </p>
@@ -105,10 +137,13 @@ export default function MetodologiaPage() {
 
       <section>
         <h2>Alertas de qualidade</h2>
-        <p>Depois de cada módulo verificamos sinais de respostas pouco confiáveis:</p>
+        <p>
+          Depois de cada módulo verificamos sinais de respostas pouco confiáveis, com critérios da pesquisa sobre
+          respostas descuidadas (Meade &amp; Craig, 2012; Curran, 2016):
+        </p>
         <ul>
           <li>
-            <strong>Pressa:</strong> mediana de tempo por pergunta muito baixa para ler o texto.
+            <strong>Pressa:</strong> mediana de tempo por pergunta muito baixa para ler o texto (Huang et al., 2012).
           </li>
           <li>
             <strong>Padrão repetitivo:</strong> mesma posição de botão quase sempre, ou longas sequências iguais. Como a
@@ -116,7 +151,7 @@ export default function MetodologiaPage() {
             site avisa.
           </li>
           <li>
-            <strong>Aquiescência (Big Five):</strong> concordar com frases opostas do mesmo traço.
+            <strong>Aquiescência (Big Five):</strong> concordar com frases opostas do mesmo traço (Paulhus, 1991).
           </li>
           <li>
             <strong>Pouca diferenciação (Eneagrama):</strong> notas quase iguais para tudo.
@@ -139,10 +174,14 @@ export default function MetodologiaPage() {
             refazer o teste — por isso mostramos o “x”.
           </li>
           <li>
-            Eneagrama, Psicosofia e Socionics são modelos teóricos sem validação estatística robusta. Use-os como mapas de
-            reflexão, não como medidas.
+            Só o Big Five tem evidência consolidada (selo A). O MBTI tem evidência parcial (B); Eneagrama (C), Socionics e
+            Psicosofia (D) têm pouca ou nenhuma validação — use-os como mapas de reflexão, não como medidas.
           </li>
-          <li>Nada aqui é diagnóstico psicológico, nem serve para seleção de emprego ou decisões clínicas.</li>
+          <li>
+            Nada aqui é diagnóstico psicológico, nem serve para seleção de emprego ou decisões clínicas. No Brasil, a
+            avaliação psicológica profissional usa testes com parecer favorável do Conselho Federal de Psicologia no
+            SATEPSI (CFP, 2022) — e este site não é um deles.
+          </li>
         </ul>
         <p>
           Quer ver as referências? Elas estão em <Link href="/fontes">Fontes</Link>. Os termos técnicos estão no{' '}

@@ -70,7 +70,7 @@ export const SIGNO_FICHAS: Ficha[] = SIGNS.map((s, i) => ({
     {
       heading: 'O que a ciência diz',
       paragraphs: [
-        'Signos são um sistema simbólico e cultural, não uma medida de personalidade. Testes controlados não encontraram relação entre mapa astral e traços de personalidade — por exemplo, no experimento duplo-cego de Carlson (1985, Nature), astrólogos não conseguiram associar mapas a perfis de personalidade acima do acaso.',
+        'Signos são um sistema simbólico e cultural, não uma medida de personalidade. No experimento duplo-cego de Carlson (1985), publicado na Nature, astrólogos não conseguiram associar mapas natais a perfis de personalidade acima do acaso. Uma revisão de mais de 40 estudos controlados chegou à mesma conclusão (Dean & Kelly, 2003), e um estudo de grande escala não encontrou relação entre data de nascimento e traços de personalidade ou inteligência (Hartmann et al., 2006).',
       ],
     },
     {

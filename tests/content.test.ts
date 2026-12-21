@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AP_ORDER, AP_QUESTIONS } from '../src/lib/data/questions/ap';
 import { BIGFIVE_QUESTIONS } from '../src/lib/data/questions/bigfive';
@@ -8,7 +9,9 @@ import { GLOSSARIO } from '../src/lib/data/glossario';
 import { subtypeName } from '../src/lib/data/fichas/eneagrama';
 import { AP_TYPE_CODES } from '../src/lib/data/fichas/ap';
 import { sunSign } from '../src/lib/data/fichas/signos';
-import { getItems, MODULE_IDS } from '../src/lib/modules';
+import { getItems, MODULE_IDS, MODULES } from '../src/lib/modules';
+import { FONTES, fontesPrincipais, surnames } from '../src/lib/data/fontes';
+import { BASIS_ORDER } from '../src/lib/data/systems';
 
 const count = <T,>(xs: T[], pred: (x: T) => boolean) => xs.filter(pred).length;
 
@@ -123,5 +126,97 @@ describe('signo solar', () => {
     expect(sunSign(13, 1)).toBeNull();
     // todos os dias do ano têm signo
     for (let m = 1; m <= 12; m++) for (let d = 1; d <= 28; d++) expect(sunSign(m, d)).not.toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------- Fontes e selos
+
+const normName = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** Citações no texto: "Goldberg (1992)", "Barrick & Mount, 1991", "Kotov et al., 2010", "Allport e Odbert, 1936". */
+const CITATION = /([A-ZÀ-ÖØ-Þ][\p{L}'’-]+)(?: et al\.|,? (?:&|e) [A-ZÀ-ÖØ-Þ][\p{L}'’-]+)?,? \(?((?:18|19|20)\d{2})(?!\d)/gu;
+
+const citationsIn = (text: string) => [...text.matchAll(CITATION)].map((m) => ({ name: m[1], year: Number(m[2]) }));
+
+function hasFonte(name: string, year: number): boolean {
+  return FONTES.some(
+    (f) =>
+      (f.year === year || f.originalYear === year) &&
+      [surnames(f)[0], ...(f.short ? f.short.split(/[\s,&]+/) : [])].some((s) => normName(s) === normName(name)),
+  );
+}
+
+/** Texto de uma página TSX com entidades e quebras de linha normalizadas. */
+const pageText = (rel: string) =>
+  readFileSync(new URL(rel, import.meta.url), 'utf8')
+    .replace(/&amp;/g, '&')
+    .replace(/\{' '\}/g, ' ')
+    .replace(/\s+/g, ' ');
+
+describe('fontes', () => {
+  it('ids únicos, campos preenchidos e DOIs bem formados', () => {
+    const ids = FONTES.map((f) => f.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const groups = new Set<string>([...SYSTEMS.map((s) => s.id), 'criterios', 'metodo']);
+    for (const f of FONTES) {
+      expect(f.id, f.id).toMatch(/^[a-z0-9-]+$/);
+      expect(f.authors.length, f.id).toBeGreaterThan(0);
+      expect(f.title.trim().length, f.id).toBeGreaterThan(3);
+      expect(f.year, f.id).toBeGreaterThanOrEqual(1900);
+      expect(f.year, f.id).toBeLessThanOrEqual(2026);
+      expect(f.groups.length, f.id).toBeGreaterThan(0);
+      for (const g of f.groups) expect(groups.has(g), `${f.id} → ${g}`).toBe(true);
+      if (f.doi) expect(f.doi, f.id).toMatch(/^10\.\d{4,9}\/\S+$/);
+      if (f.role === 'metodo') expect(['criterios', 'metodo']).toContain(f.groups[0]);
+    }
+  });
+
+  it('todo sistema tem fontes e pelo menos uma fonte principal', () => {
+    for (const s of SYSTEMS) {
+      expect(FONTES.some((f) => f.groups.includes(s.id)), s.id).toBe(true);
+      expect(fontesPrincipais(s.id).length, s.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('obras dos criadores e livros de divulgação nunca contam como evidência', () => {
+    for (const f of FONTES) {
+      if (f.kind === 'obra-original' || f.kind === 'divulgacao') expect(f.role, f.id).toBe('teoria');
+    }
+  });
+
+  it('toda citação no texto do site tem a referência completa em /fontes', () => {
+    const texts = [
+      JSON.stringify(ALL_FICHAS),
+      JSON.stringify(GLOSSARIO),
+      JSON.stringify(SYSTEMS),
+      JSON.stringify(MODULES),
+      pageText('../src/app/metodologia/page.tsx'),
+      pageText('../src/app/signo/page.tsx'),
+      pageText('../src/app/page.tsx'),
+      pageText('../src/components/results/ModuleResults.tsx'),
+    ];
+    const found = texts.flatMap(citationsIn);
+    expect(found.length).toBeGreaterThan(40);
+    const missing = found.filter((c) => !hasFonte(c.name, c.year)).map((c) => `${c.name} ${c.year}`);
+    expect(missing).toEqual([]);
+  });
+});
+
+describe('ordem de credibilidade', () => {
+  const rank = (b: string) => BASIS_ORDER.indexOf(b as (typeof BASIS_ORDER)[number]);
+  const sorted = (xs: number[]) => [...xs].sort((a, b) => a - b);
+
+  it('sistemas, fichas e módulos vêm do mais ao menos sustentado', () => {
+    const sysRanks = SYSTEMS.map((s) => rank(s.basis));
+    expect(sysRanks).toEqual(sorted(sysRanks));
+    const sysIndex = (id: string) => SYSTEMS.findIndex((s) => s.id === id);
+    const fichaOrder = ALL_FICHAS.map((f) => sysIndex(f.system));
+    expect(fichaOrder).toEqual(sorted(fichaOrder));
+    const modRanks = MODULE_IDS.map((id) => rank(MODULES[id].basis));
+    expect(modRanks).toEqual(sorted(modRanks));
+  });
+
+  it('cada módulo tem o mesmo selo do sistema que mede', () => {
+    for (const id of MODULE_IDS) expect(MODULES[id].basis, id).toBe(SYSTEMS.find((s) => s.id === id)!.basis);
   });
 });

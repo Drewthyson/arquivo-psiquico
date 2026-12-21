@@ -7,17 +7,18 @@ import { FUNCAO_FICHAS, MBTI_FICHAS } from './mbti';
 import { SIGNO_FICHAS } from './signos';
 import { SOCIONICS_FICHAS } from './socionics';
 
-export { BASIS_INFO, fichaHref, SYSTEM_BY_ID, SYSTEMS } from '../systems';
+export { BASIS_INFO, BASIS_ORDER, fichaHref, seloText, SYSTEM_BY_ID, SYSTEMS } from '../systems';
 export type { CardData, SystemInfo } from '../systems';
 
+/** Na mesma ordem de SYSTEMS: do sistema com mais evidência para o com menos. */
 export const ALL_FICHAS: Ficha[] = [
+  ...BIGFIVE_FICHAS,
   ...MBTI_FICHAS,
   ...FUNCAO_FICHAS,
-  ...BIGFIVE_FICHAS,
   ...ENEAGRAMA_FICHAS,
   ...INSTINTO_FICHAS,
-  ...AP_FICHAS,
   ...SOCIONICS_FICHAS,
+  ...AP_FICHAS,
   ...SIGNO_FICHAS,
 ];
 

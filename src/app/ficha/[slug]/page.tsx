@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BasisTag, FichaCard } from '@/components/FichaCard';
-import { ALL_FICHAS, basisOf, BASIS_INFO, getFicha, SYSTEM_BY_ID, toCard } from '@/lib/data/fichas';
+import { ALL_FICHAS, basisOf, getFicha, seloText, SYSTEM_BY_ID, toCard } from '@/lib/data/fichas';
+import { doiUrl, fontesPrincipais, KIND_INFO, shortCite } from '@/lib/data/fontes';
 import type { SystemId } from '@/lib/types';
 
 export const dynamicParams = false;
@@ -44,6 +45,7 @@ export default async function FichaPage({ params }: { params: Promise<{ slug: st
   const index = ALL_FICHAS.findIndex((x) => x.slug === f.slug);
   const related = (f.related ?? []).map((s) => getFicha(s)).filter((x): x is NonNullable<typeof x> => Boolean(x));
   const cta = TEST_FOR[f.system];
+  const principais = fontesPrincipais(f.system);
 
   return (
     <div className="container">
@@ -97,9 +99,32 @@ export default async function FichaPage({ params }: { params: Promise<{ slug: st
             </div>
           )}
           <div className={`notice basis-${basis}`}>
-            <strong>Selo: {BASIS_INFO[basis].label}</strong>
-            <p>{BASIS_INFO[basis].description}</p>
+            <strong>Selo {seloText(basis)}</strong>
+            <p>{system.why}</p>
+            <p>
+              <Link href={`/fontes#${system.id}`}>Ver as fontes deste selo →</Link>
+            </p>
           </div>
+          {principais.length > 0 && (
+            <div className="card" style={{ marginBottom: 16 }}>
+              <p className="eyebrow">Fontes principais</p>
+              <ul className="ref-list" style={{ margin: 0, paddingLeft: '1.1em' }}>
+                {principais.map((fonte) => (
+                  <li key={fonte.id}>
+                    {fonte.doi ? (
+                      <a href={doiUrl(fonte.doi)} rel="noopener">
+                        {shortCite(fonte)}
+                      </a>
+                    ) : (
+                      <Link href={`/fontes#${fonte.id}`}>{shortCite(fonte)}</Link>
+                    )}{' '}
+                    — {fonte.title}
+                    <span className="note">{KIND_INFO[fonte.kind].label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {cta && (
             <Link href={cta.href} className="btn btn-primary" style={{ width: '100%', marginTop: 8 }}>
               {cta.label} →

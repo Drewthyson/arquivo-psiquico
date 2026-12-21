@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { Catalog } from '@/components/Catalog';
-import { ALL_FICHAS, BASIS_INFO, toCard } from '@/lib/data/fichas';
+import { BasisTag } from '@/components/FichaCard';
+import { ALL_FICHAS, BASIS_INFO, BASIS_ORDER, SYSTEMS, toCard } from '@/lib/data/fichas';
 import { SITE } from '@/lib/site';
-import type { Basis } from '@/lib/types';
 
 const EXAMPLE = [
   { code: 'INTJ', p: 0.46 },
@@ -26,9 +26,10 @@ export default function HomePage() {
             Mapas da mente, <span className="hl-pink">com margem de erro</span>.
           </h1>
           <p className="lead">
-            Uma zine independente sobre MBTI, Big Five, Eneagrama, Psicosofia, Socionics e Signos. Cada ficha traz o
-            selo da sua base teórica — e cada resultado mostra <span className="hl">a chance real de estar certo</span>,
-            em vez de um rótulo com falsa certeza.
+            Uma zine independente sobre Big Five, MBTI, Eneagrama, Socionics, Psicosofia e Signos — nessa ordem de
+            evidência científica. Cada ficha traz um selo de A a E que diz quanto a pesquisa sustenta aquele sistema, e
+            cada resultado mostra <span className="hl">a chance real de estar certo</span>, em vez de um rótulo com falsa
+            certeza.
           </p>
           <div className="btn-row">
             <Link href="/teste" className="btn btn-primary">
@@ -143,12 +144,20 @@ export default function HomePage() {
       <section aria-labelledby="colofao">
         <div className="section-head">
           <h2 id="colofao">Colofão: como ler os selos</h2>
+          <Link href="/fontes" className="mono" style={{ fontSize: '0.8rem' }}>
+            Ver as fontes de cada selo →
+          </Link>
         </div>
         <div className="grid">
-          {(Object.keys(BASIS_INFO) as Basis[]).map((b) => (
+          {BASIS_ORDER.map((b) => (
             <div key={b} className="card card-flat">
-              <span className={`tag basis-${b}`}>{BASIS_INFO[b].label}</span>
+              <BasisTag basis={b} />
               <p style={{ marginTop: 12 }}>{BASIS_INFO[b].description}</p>
+              <p className="mono muted" style={{ fontSize: '0.8rem', margin: 0 }}>
+                {SYSTEMS.filter((s) => s.basis === b)
+                  .map((s) => s.name)
+                  .join(' · ')}
+              </p>
             </div>
           ))}
         </div>

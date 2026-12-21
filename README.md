@@ -1,7 +1,8 @@
 # Arquivo Psíquico · Ed. #02
 
-Almanaque independente de tipologia — MBTI, Big Five, Eneagrama, Psicosofia, Socionics e Signos — com **selo de base
-teórica em cada ficha** e **a probabilidade real de cada resultado**, em vez de rótulos com falsa certeza.
+Almanaque independente de tipologia — Big Five, MBTI, Eneagrama, Socionics, Psicosofia e Signos, nessa ordem de
+evidência científica — com **selo de evidência de A a E em cada ficha**, **fontes conferidas** (todo DOI checado no
+Crossref) e **a probabilidade real de cada resultado**, em vez de rótulos com falsa certeza.
 
 **No ar:** <https://arquivo-psiquico.vercel.app>
 

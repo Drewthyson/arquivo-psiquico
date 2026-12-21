@@ -65,3 +65,14 @@ describe('ids e tokens', () => {
     expect(safeEqualHex(h, '')).toBe(false);
   });
 });
+
+describe('assinatura do link salvo', () => {
+  it('não depende da ordem dos módulos', async () => {
+    const { sameSignature } = await import('../src/lib/storage');
+    const antiga = 'mbti@2026-12-20T10:00:00.000Z|bigfive@2026-12-20T10:10:00.000Z';
+    const nova = 'bigfive@2026-12-20T10:10:00.000Z|mbti@2026-12-20T10:00:00.000Z';
+    expect(sameSignature(antiga, nova)).toBe(true);
+    expect(sameSignature(antiga, 'bigfive@2026-12-21T09:00:00.000Z|mbti@2026-12-20T10:00:00.000Z')).toBe(false);
+    expect(sameSignature(antiga, 'mbti@2026-12-20T10:00:00.000Z')).toBe(false);
+  });
+});

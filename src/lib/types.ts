@@ -12,8 +12,11 @@ export type SystemId =
   | 'socionics'
   | 'signos';
 
-/** Base de evidência de cada sistema (o "selo" de cada ficha). */
-export type Basis = 'empirica' | 'teorica' | 'simbolica';
+/**
+ * Nível de evidência de cada sistema (o "selo" de cada ficha), do mais ao menos sustentado:
+ * A consolidada · B parcial · C limitada · D sem validação · E testado e não confirmado.
+ */
+export type Basis = 'consolidada' | 'parcial' | 'limitada' | 'sem-validacao' | 'refutada';
 
 // ---------------------------------------------------------------- Fichas
 

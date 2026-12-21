@@ -282,7 +282,7 @@ export const MBTI_FICHAS: Ficha[] = TYPES.map((t) => {
       {
         heading: 'Leia com cautela',
         paragraphs: [
-          'Tipos descrevem preferências, não habilidades nem destino. Pessoas do mesmo tipo variam muito, e boa parte das pesquisas mostra que as preferências do MBTI se distribuem de forma contínua — a maioria das pessoas fica perto do meio em pelo menos um eixo.',
+          'Tipos descrevem preferências, não habilidades nem destino. As quatro escalas do MBTI têm confiabilidade aceitável (Capraro & Capraro, 2002) e se relacionam com quatro fatores do Big Five (McCrae & Costa, 1989). Mas as preferências variam de forma contínua, sem formar dois grupos separados (Arnau et al., 2003; Bess & Harvey, 2002): muita gente fica perto do meio em algum eixo, e quem está perto do meio pode mudar de tipo ao refazer o teste (Pittenger, 2005).',
         ],
       },
     ],
@@ -420,7 +420,7 @@ export const FUNCAO_FICHAS: Ficha[] = FUNCTIONS.map((f) => {
       {
         heading: 'Leia com cautela',
         paragraphs: [
-          'A teoria das oito funções vem de Jung (1921) e foi ampliada por autores como Isabel Myers e John Beebe. É um modelo interpretativo: o teste deste site mede as quatro preferências (E/I, S/N, T/F, J/P) e deduz a ordem das funções pela teoria — ela não é medida diretamente.',
+          'As oito funções vêm de Jung (1921). A ordem dominante–auxiliar–terciária–inferior usada aqui foi proposta depois, por Grant et al. (1983), e ampliada por John Beebe (Beebe, 2016). Os poucos testes empíricos não confirmaram nem a oposição rígida entre funções (Loomis & Singer, 1980) nem essa “dinâmica de tipos” (Reynierse, 2009). O teste deste site mede as quatro preferências (E/I, S/N, T/F, J/P) e deduz a ordem das funções pela teoria — ela não é medida diretamente.',
         ],
       },
     ],

@@ -235,7 +235,7 @@ export const ENEAGRAMA_FICHAS: Ficha[] = ENNEA_ENTRIES.map((e) => {
       {
         heading: 'Leia com cautela',
         paragraphs: [
-          'O Eneagrama é um modelo de origem espiritual e clínica (Ichazo, Naranjo), não um instrumento validado. Revisões de pesquisa encontram evidência limitada e misturada para os nove tipos. Use como mapa de reflexão sobre motivações, não como diagnóstico.',
+          'O Eneagrama da personalidade ganhou a forma atual nos anos 1960–70, com Oscar Ichazo e Claudio Naranjo (Naranjo, 1994). Uma revisão sistemática de 104 amostras (Hook et al., 2021) encontrou evidência mista de confiabilidade e validade: as escalas se relacionam de forma coerente com o Big Five, mas as análises fatoriais costumam encontrar menos de nove fatores, e há pouca pesquisa sobre asas e movimentos entre tipos. Use como mapa de reflexão sobre motivações, não como diagnóstico.',
         ],
       },
     ],
@@ -244,6 +244,13 @@ export const ENEAGRAMA_FICHAS: Ficha[] = ENNEA_ENTRIES.map((e) => {
 });
 
 // ---------------------------------------------------------------- Instintos
+
+const INSTINCT_CAUTION = {
+  heading: 'Leia com cautela',
+  paragraphs: [
+    'Os três instintos vêm de Oscar Ichazo, e os 27 subtipos foram descritos por Naranjo (1994). Não encontramos estudos revisados por pares que testem essa parte da teoria: ela tem ainda menos base que os nove tipos do Eneagrama.',
+  ],
+};
 
 export const INSTINTO_FICHAS: Ficha[] = [
   {
@@ -270,6 +277,7 @@ export const INSTINTO_FICHAS: Ficha[] = [
           'Quando é o último da ordem, a pessoa pode descuidar de sono, finanças e saúde, e só perceber o desgaste quando ele já virou problema.',
         ],
       },
+      INSTINCT_CAUTION,
     ],
     related: ['instinto-so', 'instinto-sx'],
   },
@@ -297,6 +305,7 @@ export const INSTINTO_FICHAS: Ficha[] = [
           'Quando é o último da ordem, a pessoa pode ignorar dinâmicas de grupo, parecer alheia a convenções e se surpreender com consequências sociais das próprias escolhas.',
         ],
       },
+      INSTINCT_CAUTION,
     ],
     related: ['instinto-sp', 'instinto-sx'],
   },
@@ -324,6 +333,7 @@ export const INSTINTO_FICHAS: Ficha[] = [
           'Quando é o último da ordem, a pessoa pode evitar intensidade e exposição, preferindo vínculos estáveis e previsíveis, e ter dificuldade em se entregar.',
         ],
       },
+      INSTINCT_CAUTION,
     ],
     related: ['instinto-sp', 'instinto-so'],
   },

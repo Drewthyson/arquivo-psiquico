@@ -72,7 +72,7 @@ export const SOCIONICS_FICHAS: Ficha[] = SOCIONICS.map((s) => {
       {
         heading: 'Leia com cautela',
         paragraphs: [
-          'A Socionics foi desenvolvida por Aušra Augustinavičiūtė nos anos 1970, a partir de Jung e do modelo de metabolismo de informação de Kępiński. É um modelo teórico, sem validação empírica robusta; as descrições de relações entre tipos não foram confirmadas por pesquisa.',
+          'A Socionics foi criada pela lituana Aušra Augustinavičiūtė nos anos 1970, a partir da tipologia de Jung (1921) e — segundo a própria autora — do conceito de metabolismo de informação do psiquiatra polonês Antoni Kępiński. Quase toda a literatura vem de fundadores e seguidores, fora de periódicos revisados por pares: não encontramos estudos independentes de confiabilidade ou validade, nem testes controlados das relações entre tipos.',
         ],
       },
     ],

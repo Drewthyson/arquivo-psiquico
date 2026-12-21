@@ -28,8 +28,8 @@ export function ProbList({ items, color = 'pink' }: { items: ProbItem[]; color?:
 }
 
 const VERDICT_TAG: Record<Verdict, { text: string; className: string }> = {
-  claro: { text: 'Resultado claro', className: 'tag basis-empirica' },
-  provavel: { text: 'Resultado provável', className: 'tag basis-teorica' },
+  claro: { text: 'Resultado claro', className: 'tag tone-green' },
+  provavel: { text: 'Resultado provável', className: 'tag tone-blue' },
   inconclusivo: { text: 'Inconclusivo', className: 'tag tag-yellow' },
 };
 

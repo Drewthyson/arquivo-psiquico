@@ -35,8 +35,8 @@ const FACTORS: FactorEntry[] = [
     summary: 'Mede o interesse por novidade, arte, ideias abstratas e formas diferentes de ver o mundo.',
     high: 'Curiosidade ampla, imaginação ativa, prazer com arte e ideias complexas, tolerância a ambiguidade e gosto por mudar de perspectiva.',
     low: 'Preferência pelo conhecido, pelo concreto e pelo prático; abordagem convencional, foco no que já funciona e menos interesse por abstrações.',
-    research: 'Abertura se associa a criatividade, interesse por educação e atitudes mais flexíveis. Não mede inteligência, embora tenha correlação moderada com algumas medidas cognitivas.',
-    facets: 'Fantasia, estética, sentimentos, ações, ideias e valores (NEO-PI-R).',
+    research: 'Abertura se associa a criatividade artística e científica (Feist, 1998) e a atitudes menos autoritárias e menos preconceituosas (Sibley & Duckitt, 2008). Não mede inteligência, mas tem correlação moderada com algumas medidas cognitivas, sobretudo de conhecimento acumulado (Ackerman & Heggestad, 1997).',
+    facets: 'Fantasia, estética, sentimentos, ações, ideias e valores.',
   },
   {
     factor: 'C',
@@ -45,8 +45,8 @@ const FACTORS: FactorEntry[] = [
     summary: 'Mede a tendência a planejar, cumprir obrigações e controlar impulsos em favor de metas.',
     high: 'Planejamento, persistência, pontualidade, cuidado com detalhes e autocontrole. Em excesso pode virar rigidez ou perfeccionismo.',
     low: 'Flexibilidade, espontaneidade e foco no presente; mais dificuldade com rotina, prazos e organização.',
-    research: 'É o traço que melhor prevê desempenho acadêmico e profissional entre os cinco (Barrick & Mount, 1991; Poropat, 2009), além de hábitos de saúde e longevidade.',
-    facets: 'Competência, ordem, senso de dever, esforço por realização, autodisciplina e deliberação (NEO-PI-R).',
+    research: 'É o traço do Big Five que prevê desempenho no trabalho de forma mais consistente, em todo tipo de ocupação (Barrick & Mount, 1991), e o que mais prevê notas entre os cinco (Poropat, 2009). Também se associa a hábitos de saúde (Bogg & Roberts, 2004) e a uma vida mais longa (Kern & Friedman, 2008).',
+    facets: 'Competência, ordem, senso de dever, esforço por realização, autodisciplina e deliberação.',
   },
   {
     factor: 'E',
@@ -55,8 +55,8 @@ const FACTORS: FactorEntry[] = [
     summary: 'Mede o quanto a pessoa busca interação, estímulo, assertividade e emoções positivas.',
     high: 'Sociabilidade, energia, assertividade, gosto por estímulo e expressão de entusiasmo.',
     low: 'Reserva, preferência por ambientes calmos e por poucos vínculos, ritmo mais pausado. Introversão não é timidez nem ansiedade social.',
-    research: 'Extroversão se associa a mais emoções positivas e a maior atividade social. A introversão não está ligada a menor competência nem a menor bem-estar quando o ambiente respeita o ritmo da pessoa.',
-    facets: 'Acolhimento, gregarismo, assertividade, atividade, busca de sensações e emoções positivas (NEO-PI-R).',
+    research: 'Extroversão se associa de forma consistente a mais emoções positivas e a maior bem-estar subjetivo (Steel et al., 2008). A relação é moderada: há muitos introvertidos com bem-estar alto. No trabalho, a Extroversão prevê desempenho sobretudo em vendas e em cargos de gestão (Barrick & Mount, 1991).',
+    facets: 'Acolhimento, gregarismo, assertividade, atividade, busca de sensações e emoções positivas.',
   },
   {
     factor: 'A',
@@ -65,8 +65,8 @@ const FACTORS: FactorEntry[] = [
     summary: 'Mede a tendência a cooperar, confiar e se importar com o bem-estar dos outros.',
     high: 'Empatia, cooperação, gentileza, confiança e disposição para ceder em conflitos.',
     low: 'Franqueza, ceticismo, competitividade e disposição para confrontar; menos preocupação em agradar.',
-    research: 'Amabilidade se relaciona com a qualidade das relações e com comportamentos de ajuda. Níveis baixos não significam maldade: podem favorecer negociação e defesa de interesses.',
-    facets: 'Confiança, franqueza, altruísmo, complacência, modéstia e sensibilidade (NEO-PI-R).',
+    research: 'Amabilidade se relaciona com empatia e com comportamentos de ajuda (Graziano et al., 2007). Em média, pessoas com Amabilidade mais baixa ganham um pouco mais (Judge et al., 2012): níveis baixos não significam maldade, e sim mais franqueza, ceticismo e disposição para defender os próprios interesses.',
+    facets: 'Confiança, franqueza, altruísmo, complacência, modéstia e sensibilidade.',
   },
   {
     factor: 'N',
@@ -75,8 +75,8 @@ const FACTORS: FactorEntry[] = [
     summary: 'Mede a tendência a sentir ansiedade, tristeza, irritação e oscilações de humor. O polo oposto é a estabilidade emocional.',
     high: 'Reações emocionais mais intensas a estresse, preocupação frequente, maior sensibilidade a críticas e oscilações de humor.',
     low: 'Calma, estabilidade e recuperação rápida depois de situações difíceis.',
-    research: 'Neuroticismo alto é um fator de risco conhecido para ansiedade e depressão (Kotov et al., 2010). Não é diagnóstico: é uma tendência, e pode diminuir ao longo da vida e com intervenções.',
-    facets: 'Ansiedade, raiva/hostilidade, depressão, autoconsciência, impulsividade e vulnerabilidade (NEO-PI-R).',
+    research: 'Neuroticismo alto é um fator de risco consistente para ansiedade, depressão e uso de substâncias (Kotov et al., 2010). Não é diagnóstico: é uma tendência que, em média, diminui com a idade (Roberts et al., 2006) e muda com intervenções como a psicoterapia (Roberts et al., 2017).',
+    facets: 'Ansiedade, raiva/hostilidade, depressão, autoconsciência, impulsividade e vulnerabilidade.',
   },
 ];
 
@@ -99,13 +99,13 @@ export const BIGFIVE_FICHAS: Ficha[] = FACTORS.map((f) => ({
     {
       heading: 'Facetas',
       paragraphs: [
-        `${f.facets} O teste deste site mede o fator geral; as facetas não são calculadas separadamente.`,
+        `${f.facets} São as seis facetas do NEO-PI-R (Costa & McCrae, 1992). O teste deste site mede o fator geral; as facetas não são calculadas separadamente.`,
       ],
     },
     {
       heading: 'Como ler sua pontuação',
       paragraphs: [
-        'Os cinco fatores são dimensões contínuas, não tipos: não existe “ser” ou “não ser” extrovertido, e sim estar mais perto de um polo. Traços são relativamente estáveis, mas mudam aos poucos ao longo da vida — em média, Conscienciosidade e Amabilidade aumentam e Neuroticismo diminui com a idade (Roberts et al., 2006).',
+        'Os cinco fatores são dimensões contínuas, não tipos: não existe “ser” ou “não ser” extrovertido, e sim estar mais perto de um polo. Os traços ficam mais estáveis com a idade (Roberts & DelVecchio, 2000), mas mudam aos poucos — em média, Conscienciosidade e Amabilidade aumentam e Neuroticismo diminui ao longo da vida adulta (Roberts et al., 2006). Cerca de 40% das diferenças entre pessoas estão associadas a fatores genéticos (Vukasović & Bratko, 2015).',
       ],
     },
   ],

@@ -339,18 +339,6 @@ p {
   color: #1b1813;
 }
 
-.basis-empirica {
-  background: var(--green-soft);
-}
-
-.basis-teorica {
-  background: var(--blue-soft);
-}
-
-.basis-simbolica {
-  background: var(--pink-soft);
-}
-
 .tape {
   display: inline-block;
   background: var(--yellow);
@@ -859,6 +847,32 @@ section {
 
 .notice-info {
   background: var(--blue-soft);
+}
+
+/* ---------------------------------------------------------------- Selos de evidência (A–E)
+   Declarados depois de .tag e .notice para que a cor do selo prevaleça nos dois. */
+
+.basis-consolidada,
+.tone-green {
+  background: var(--green-soft);
+}
+
+.basis-parcial,
+.tone-blue {
+  background: var(--blue-soft);
+}
+
+.basis-limitada {
+  background: var(--amber-soft);
+}
+
+.basis-sem-validacao {
+  background: var(--card);
+  border-style: dashed;
+}
+
+.basis-refutada {
+  background: var(--pink-soft);
 }
 
 /* ---------------------------------------------------------------- Questionário */

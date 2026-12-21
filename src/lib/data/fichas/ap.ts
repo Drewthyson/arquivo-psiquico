@@ -78,7 +78,7 @@ const ASPECT_FICHAS: Ficha[] = ASPECTS.map((a) => ({
     {
       heading: 'Leia com cautela',
       paragraphs: [
-        'A Psicosofia (Attitudinal Psyche) foi proposta por Alexander Afanasyev nos anos 1980–90. É um modelo teórico sem validação científica; serve como vocabulário para pensar em autoconfiança e vulnerabilidades.',
+        'A Psicosofia (Attitudinal Psyche) foi criada por Alexander Afanasyev, inspirado na Socionics; a primeira edição de Sintaxe do amor saiu em 1993, segundo fontes da comunidade. Não encontramos nenhum estudo empírico publicado sobre o modelo: é o sistema mais recente do site e o que tem menos literatura. Serve como vocabulário para pensar em autoconfiança e vulnerabilidades, não como medida.',
       ],
     },
   ],
@@ -104,6 +104,12 @@ const TYPE_FICHAS: Ficha[] = AP_TYPE_CODES.map((code) => {
         heading: 'Como ler',
         paragraphs: [
           'As duas primeiras posições são “fortes” (Self+): ali a pessoa confia em si. As duas últimas são “fracas” (Self−). A 1ª e a 3ª são “unilaterais” (Others−: a opinião alheia importa pouco ou incomoda); a 2ª e a 4ª são abertas aos outros (Others+). Na prática, a 3ª posição costuma ser a mais reveladora, porque é onde a pessoa se defende.',
+        ],
+      },
+      {
+        heading: 'Leia com cautela',
+        paragraphs: [
+          'A Psicosofia não tem estudos empíricos publicados. Use esta descrição como hipótese para reflexão, não como resultado de uma medida.',
         ],
       },
     ],

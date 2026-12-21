@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { BASIS_INFO, SYSTEMS, type CardData } from '@/lib/data/systems';
+import { BASIS_ORDER, seloText, SYSTEMS, type CardData } from '@/lib/data/systems';
 import type { Basis, SystemId } from '@/lib/types';
 import { FichaCard } from './FichaCard';
 
@@ -59,13 +59,13 @@ export function Catalog({ cards }: { cards: CardData[] }) {
             </button>
           ))}
         </div>
-        <div className="chip-row" role="group" aria-label="Filtrar por base teórica">
+        <div className="chip-row" role="group" aria-label="Filtrar por selo de evidência">
           <button type="button" className="chip" aria-pressed={basis === 'todas'} onClick={() => pick(() => setBasis('todas'))}>
-            Todas as bases
+            Todos os selos
           </button>
-          {(Object.keys(BASIS_INFO) as Basis[]).map((b) => (
+          {BASIS_ORDER.map((b) => (
             <button key={b} type="button" className="chip" aria-pressed={basis === b} onClick={() => pick(() => setBasis(b))}>
-              {BASIS_INFO[b].label}
+              {seloText(b)}
               <span className="count">{countBasis(b)}</span>
             </button>
           ))}

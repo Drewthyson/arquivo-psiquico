@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { fetchJson, HttpError } from '@/lib/http';
 import { MODULE_IDS } from '@/lib/modules';
-import { loadShare, resultsSignature, saveShare, type ShareInfo } from '@/lib/storage';
+import { loadShare, resultsSignature, sameSignature, saveShare, type ShareInfo } from '@/lib/storage';
 import type { ResultsMap } from '@/lib/types';
 
 type Msg = { kind: 'ok' | 'bad' | 'info'; text: string } | null;
@@ -34,7 +34,7 @@ export function ShareBox({ results }: { results: ResultsMap }) {
 
   const signature = resultsSignature(results);
   const url = share ? `${origin}/r/${share.id}` : '';
-  const outdated = Boolean(share && share.signature !== signature);
+  const outdated = Boolean(share && !sameSignature(share.signature, signature));
   const count = MODULE_IDS.filter((id) => results[id]).length;
 
   async function create() {

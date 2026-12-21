@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ResultLabels } from '@/lib/data/labels';
-import { fichaHref } from '@/lib/data/systems';
+import { fichaHref, seloText, SYSTEM_BY_ID } from '@/lib/data/systems';
 import { communityPercentile } from '@/lib/scoring/bigfive';
 import { functionStack, SOCIONICS_BY_MBTI } from '@/lib/scoring/mbti';
 import { pct } from '@/lib/site';
@@ -80,7 +80,7 @@ export function MbtiResult({ s, labels }: { s: MbtiSummary; labels: ResultLabels
     <>
       <div className="result-head">
         <div>
-          <p className="eyebrow">MBTI · modelo teórico</p>
+          <p className="eyebrow">MBTI · selo {seloText(SYSTEM_BY_ID.mbti.basis)}</p>
           <p className="verdict-code">{s.verdict === 'inconclusivo' ? s.display : s.top}</p>
           <p className="verdict-line">{line}</p>
         </div>
@@ -175,7 +175,7 @@ export function BigFiveResult({
     <>
       <div className="result-head">
         <div>
-          <p className="eyebrow">Big Five · pesquisa empírica · IPIP-50</p>
+          <p className="eyebrow">Big Five · IPIP-50 · selo {seloText(SYSTEM_BY_ID.bigfive.basis)}</p>
           <p className="verdict-code" style={{ fontSize: 'clamp(2rem, 7vw, 3rem)' }}>
             {s.factors.map((f) => `${f.factor}${Math.round(f.pct)}`).join(' · ')}
           </p>
@@ -244,7 +244,7 @@ export function EnneaResult({ s, labels }: { s: EnneaSummary; labels: ResultLabe
     <>
       <div className="result-head">
         <div>
-          <p className="eyebrow">Eneagrama · modelo teórico</p>
+          <p className="eyebrow">Eneagrama · selo {seloText(SYSTEM_BY_ID.eneagrama.basis)}</p>
           <p className="verdict-code">{s.verdict === 'inconclusivo' ? `${s.top} ou ${second.type}?` : `Tipo ${code}`}</p>
           <p className="verdict-line">
             {s.verdict === 'claro' && (
@@ -350,7 +350,7 @@ export function ApResult({ s, labels }: { s: ApSummary; labels: ResultLabels }) 
     <>
       <div className="result-head">
         <div>
-          <p className="eyebrow">Psicosofia (AP) · modelo teórico</p>
+          <p className="eyebrow">Psicosofia (AP) · selo {seloText(SYSTEM_BY_ID.ap.basis)}</p>
           <p className="verdict-code">{s.top}</p>
           <p className="verdict-line">
             {s.verdict === 'inconclusivo' ? (
@@ -437,13 +437,13 @@ export function CrossCheck({ mbti, bigfive }: { mbti: MbtiSummary; bigfive: BigF
     }
     return { ...c, axis, factor, status };
   });
-  const tagClass = { concordam: 'tag basis-empirica', divergem: 'tag tag-yellow', neutro: 'tag' };
+  const tagClass = { concordam: 'tag tone-green', divergem: 'tag tag-yellow', neutro: 'tag' };
   return (
     <>
       <p>
         Pesquisas encontram correlações moderadas a fortes entre os eixos do MBTI e quatro fatores do Big Five (McCrae
-        &amp; Costa, 1989). Comparar os dois é um bom teste de coerência — mas <strong>nenhum resultado é alterado</strong>{' '}
-        por isso.
+        &amp; Costa, 1989; Furnham, 1996). Comparar os dois é um bom teste de coerência — mas{' '}
+        <strong>nenhum resultado é alterado</strong> por isso.
       </p>
       <div style={{ overflowX: 'auto' }}>
         <table className="facts">
@@ -475,7 +475,8 @@ export function CrossCheck({ mbti, bigfive }: { mbti: MbtiSummary; bigfive: BigF
       </div>
       <p className="axis-note">
         “Divergem” não quer dizer erro: pode indicar uma pergunta lida de outro jeito, um contexto específico ou uma
-        diferença real entre os modelos. Vale reler as perguntas dos dois lados.
+        diferença real entre os modelos. Vale reler as perguntas dos dois lados. Se precisar escolher em qual confiar,
+        dê mais peso ao Big Five: ele tem mais evidência de validade (selo A) que o MBTI (selo B).
       </p>
     </>
   );

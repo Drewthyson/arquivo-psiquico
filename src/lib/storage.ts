@@ -219,7 +219,17 @@ export interface ShareInfo {
 export function resultsSignature(results: ResultsMap): string {
   return MODULE_IDS.filter((id) => results[id])
     .map((id) => `${id}@${results[id]!.completedAt}`)
+    .sort()
     .join('|');
+}
+
+/**
+ * Compara duas assinaturas sem depender da ordem dos módulos. A ordem de exibição pode mudar entre versões do
+ * site, e um link salvo antes disso continua valendo se os módulos e as datas forem os mesmos.
+ */
+export function sameSignature(a: string, b: string): boolean {
+  const norm = (s: string) => s.split('|').sort().join('|');
+  return norm(a) === norm(b);
 }
 
 export function loadShare(): ShareInfo | null {

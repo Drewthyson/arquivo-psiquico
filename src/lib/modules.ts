@@ -10,7 +10,7 @@ import { scoreBigFive } from './scoring/bigfive';
 import { scoreEnneagram } from './scoring/eneagrama';
 import { scoreMbti } from './scoring/mbti';
 import { assessQuality } from './scoring/quality';
-import type { Answers, ModuleId, ModuleResult, QuizItem, SummaryByModule } from './types';
+import type { Answers, Basis, ModuleId, ModuleResult, QuizItem, SummaryByModule } from './types';
 
 export interface ModuleDef {
   id: ModuleId;
@@ -19,13 +19,13 @@ export interface ModuleDef {
   title: string;
   short: string;
   minutes: number;
-  basis: 'empirica' | 'teorica';
+  basis: Basis;
   blurb: string;
   instructions: string;
   kind: QuizItem['kind'];
 }
 
-export const MODULE_IDS: ModuleId[] = ['mbti', 'bigfive', 'eneagrama', 'ap'];
+export const MODULE_IDS: ModuleId[] = ['bigfive', 'mbti', 'eneagrama', 'ap'];
 
 export const MODULES: Record<ModuleId, ModuleDef> = {
   mbti: {
@@ -34,7 +34,7 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
     title: 'Tipo junguiano (MBTI)',
     short: 'MBTI',
     minutes: 5,
-    basis: 'teorica',
+    basis: 'parcial',
     blurb: '32 escolhas entre duas frases. Mede as quatro preferências (E/I, S/N, T/F, J/P) e a chance de cada um dos 16 tipos.',
     instructions:
       'Escolha a frase que mais combina com você no dia a dia — não no trabalho ideal nem em quem você gostaria de ser. Os dois lados são igualmente válidos.',
@@ -46,8 +46,8 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
     title: 'Big Five (IPIP-50)',
     short: 'Big Five',
     minutes: 6,
-    basis: 'empirica',
-    blurb: '50 frases do IPIP, de domínio público. É o único modelo deste site com validação científica sólida.',
+    basis: 'consolidada',
+    blurb: '50 frases do IPIP, de domínio público. É o modelo com mais evidência científica deste site (selo A).',
     instructions:
       'Diga o quanto cada frase descreve como você é hoje, em geral — não como gostaria de ser. Compare-se com pessoas da sua faixa de idade.',
     kind: 'likert',
@@ -58,7 +58,7 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
     title: 'Eneagrama + Instintos',
     short: 'Eneagrama',
     minutes: 6,
-    basis: 'teorica',
+    basis: 'limitada',
     blurb: '48 frases sobre motivações, medos e prioridades. Estima tipo, asa, instinto dominante e subtipo.',
     instructions:
       'Pense no motivo por trás do que você faz, não só no comportamento. Use as pontas da escala quando a frase for muito (ou nada) a sua cara.',
@@ -70,7 +70,7 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
     title: 'Psicosofia (AP)',
     short: 'Psicosofia',
     minutes: 4,
-    basis: 'teorica',
+    basis: 'sem-validacao',
     blurb: '16 situações com 4 reações cada. Estima a ordem de Vontade, Lógica, Emoção e Física.',
     instructions:
       'Escolha a reação mais honesta, mesmo que não seja a mais bonita. Todo mundo tem áreas de segurança e áreas sensíveis.',

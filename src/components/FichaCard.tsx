@@ -1,8 +1,12 @@
 import Link from 'next/link';
-import { BASIS_INFO, SYSTEM_BY_ID, type CardData } from '@/lib/data/systems';
+import { BASIS_INFO, seloText, SYSTEM_BY_ID, type CardData } from '@/lib/data/systems';
 
 export function BasisTag({ basis }: { basis: CardData['basis'] }) {
-  return <span className={`tag basis-${basis}`}>{BASIS_INFO[basis].label}</span>;
+  return (
+    <span className={`tag basis-${basis}`} title={BASIS_INFO[basis].description}>
+      {seloText(basis)}
+    </span>
+  );
 }
 
 export function FichaCard({ card }: { card: CardData }) {

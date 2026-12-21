@@ -8,35 +8,122 @@ export interface SystemInfo {
   name: string;
   basis: Basis;
   description: string;
+  /** De onde e de quando vem a teoria. */
+  origin: string;
+  /** Por que o sistema recebeu este selo — resumo das referências listadas em /fontes. */
+  why: string;
 }
 
+/** Ordem de credibilidade, do mais ao menos sustentado por pesquisa independente. */
+export const BASIS_ORDER: Basis[] = ['consolidada', 'parcial', 'limitada', 'sem-validacao', 'refutada'];
+
+export const BASIS_INFO: Record<Basis, { grade: string; label: string; description: string }> = {
+  consolidada: {
+    grade: 'A',
+    label: 'Evidência consolidada',
+    description:
+      'Décadas de pesquisa revisada por pares: a estrutura se repete em muitas línguas e culturas, e meta-análises mostram o que as pontuações preveem.',
+  },
+  parcial: {
+    grade: 'B',
+    label: 'Evidência parcial',
+    description:
+      'Teoria clássica, testada há mais de 50 anos. As escalas funcionam razoavelmente, mas pontos centrais da teoria não se confirmaram.',
+  },
+  limitada: {
+    grade: 'C',
+    label: 'Evidência limitada',
+    description: 'Poucos estudos revisados por pares, com resultados mistos. Serve como mapa de reflexão, não como medida.',
+  },
+  'sem-validacao': {
+    grade: 'D',
+    label: 'Sem validação',
+    description:
+      'Literatura escrita quase só por fundadores e seguidores; não encontramos estudos independentes de confiabilidade ou validade.',
+  },
+  refutada: {
+    grade: 'E',
+    label: 'Testado e não confirmado',
+    description: 'Testes controlados não encontraram o efeito prometido. Aparece aqui só como tradição cultural e simbólica.',
+  },
+};
+
+/** Texto curto do selo, ex.: "A · Evidência consolidada". */
+export function seloText(b: Basis): string {
+  return `${BASIS_INFO[b].grade} · ${BASIS_INFO[b].label}`;
+}
+
+/** Sistemas em ordem de credibilidade (é a ordem do acervo e dos filtros). */
 export const SYSTEMS: SystemInfo[] = [
-  { id: 'mbti', name: 'MBTI', basis: 'teorica', description: '16 tipos a partir de quatro preferências (Jung, Myers & Briggs).' },
-  { id: 'funcoes', name: 'Funções', basis: 'teorica', description: 'As oito funções cognitivas junguianas.' },
-  { id: 'bigfive', name: 'Big Five', basis: 'empirica', description: 'Cinco grandes fatores, o modelo mais estudado da psicologia.' },
-  { id: 'eneagrama', name: 'Eneagrama', basis: 'teorica', description: 'Nove tipos de motivação e 27 subtipos.' },
-  { id: 'instintos', name: 'Instintos', basis: 'teorica', description: 'Autopreservação, social e sexual (um a um).' },
-  { id: 'ap', name: 'Psicosofia', basis: 'teorica', description: 'Attitudinal Psyche: Vontade, Lógica, Emoção e Física.' },
-  { id: 'socionics', name: 'Socionics', basis: 'teorica', description: '16 tipos do Modelo A e quatro quadras.' },
-  { id: 'signos', name: 'Signos', basis: 'simbolica', description: 'Os 12 signos solares como tradição simbólica.' },
+  {
+    id: 'bigfive',
+    name: 'Big Five',
+    basis: 'consolidada',
+    description: 'Cinco grandes fatores, o modelo mais estudado da psicologia da personalidade.',
+    origin:
+      'Hipótese léxica (Allport e Odbert, 1936); cinco fatores encontrados a partir de 1961 e consolidados nos anos 1980–90.',
+    why: 'A mesma estrutura de cinco fatores apareceu em estudos independentes desde os anos 1960 e se repetiu em dezenas de línguas e culturas, inclusive no português do Brasil. Meta-análises mostram que os traços preveem desempenho, saúde e bem-estar, e estudos longitudinais e genéticos descrevem como eles mudam e se mantêm.',
+  },
+  {
+    id: 'mbti',
+    name: 'MBTI',
+    basis: 'parcial',
+    description: '16 tipos a partir de quatro preferências (Jung, Myers e Briggs).',
+    origin:
+      'Tipos psicológicos de Jung (1921); questionário criado por Isabel Myers e Katharine Briggs a partir dos anos 1940 (manual de 1962).',
+    why: 'É a teoria de tipos mais testada. As quatro escalas têm confiabilidade aceitável e se relacionam com quatro fatores do Big Five. Mas a ideia central — 16 tipos separados — não se confirmou: as preferências variam de forma contínua, e quem fica perto do meio de um eixo pode mudar de tipo ao refazer o teste.',
+  },
+  {
+    id: 'funcoes',
+    name: 'Funções',
+    basis: 'limitada',
+    description: 'As oito funções cognitivas junguianas.',
+    origin: 'Jung (1921); a ordem dominante–auxiliar–terciária–inferior vem de Grant et al. (1983) e de John Beebe.',
+    why: 'As oito funções vêm da obra clássica de Jung, mas a “pilha” de funções usada hoje é uma elaboração posterior, e os poucos testes empíricos não confirmaram nem a oposição rígida entre funções nem a dinâmica de tipos. O site deduz as funções do tipo; não as mede.',
+  },
+  {
+    id: 'eneagrama',
+    name: 'Eneagrama',
+    basis: 'limitada',
+    description: 'Nove tipos de motivação e 27 subtipos.',
+    origin: 'Oscar Ichazo e Claudio Naranjo, nos anos 1960–70; primeiros estudos empíricos nos anos 1980.',
+    why: 'Há pesquisa revisada por pares desde os anos 1980, mas pouca e com resultados mistos. Uma revisão sistemática encontrou relações coerentes com o Big Five, porém as análises fatoriais raramente recuperam os nove tipos, e quase não há estudos sobre asas e movimentos entre tipos.',
+  },
+  {
+    id: 'instintos',
+    name: 'Instintos',
+    basis: 'sem-validacao',
+    description: 'Autopreservação, social e sexual (um a um).',
+    origin: 'Oscar Ichazo; os 27 subtipos foram descritos por Claudio Naranjo.',
+    why: 'É uma parte da teoria do Eneagrama com ainda menos base que os nove tipos: não encontramos estudos revisados por pares que testem os instintos ou os 27 subtipos.',
+  },
+  {
+    id: 'socionics',
+    name: 'Socionics',
+    basis: 'sem-validacao',
+    description: '16 tipos do Modelo A e quatro quadras.',
+    origin: 'Aušra Augustinavičiūtė, na Lituânia, nos anos 1970, a partir da tipologia de Jung.',
+    why: 'Tem cerca de 50 anos, mas foi desenvolvida quase toda fora de periódicos revisados por pares, por fundadores e seguidores. Não encontramos estudos independentes de confiabilidade ou validade, nem testes controlados das previsões sobre relações entre tipos.',
+  },
+  {
+    id: 'ap',
+    name: 'Psicosofia',
+    basis: 'sem-validacao',
+    description: 'Attitudinal Psyche: Vontade, Lógica, Emoção e Física.',
+    origin: 'Alexander Afanasyev, inspirado na Socionics; primeira edição do livro em 1993, segundo fontes da comunidade.',
+    why: 'É o sistema mais recente do site e o que tem menos literatura. Não encontramos nenhum estudo empírico publicado sobre ele, nem do autor nem independente.',
+  },
+  {
+    id: 'signos',
+    name: 'Signos',
+    basis: 'refutada',
+    description: 'Os 12 signos solares como tradição simbólica.',
+    origin: 'Astrologia babilônica e greco-romana, com mais de dois mil anos.',
+    why: 'É o sistema mais antigo do site, mas idade não é evidência: testes controlados — como o experimento duplo-cego publicado na Nature em 1985 — não encontraram relação entre astrologia e personalidade.',
+  },
 ];
 
 export const SYSTEM_BY_ID = Object.fromEntries(SYSTEMS.map((s) => [s.id, s])) as Record<SystemId, SystemInfo>;
-
-export const BASIS_INFO: Record<Basis, { label: string; description: string }> = {
-  empirica: {
-    label: 'Pesquisa empírica',
-    description: 'Validado por análise fatorial, replicação estatística e estudos longitudinais em psicologia da personalidade.',
-  },
-  teorica: {
-    label: 'Modelo teórico',
-    description: 'Mapa conceitual útil para reflexão; tem valor heurístico, mas não tem validação estatística robusta.',
-  },
-  simbolica: {
-    label: 'Sistema simbólico',
-    description: 'Tradição histórica e mítica de leitura de arquétipos; não é teste nem ciência empírica.',
-  },
-};
 
 /** Dados enxutos para os cartões do acervo (vão para o navegador). */
 export interface CardData {

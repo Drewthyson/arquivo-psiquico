@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { BASIS_INFO } from '@/lib/data/systems';
 import { getItems, MODULE_IDS, MODULES } from '@/lib/modules';
 import { loadProgress, loadResults } from '@/lib/storage';
 import type { ModuleId } from '@/lib/types';
+import { BasisTag } from './FichaCard';
 
 interface Status {
   answered: number;
@@ -44,7 +44,7 @@ export function ModuleHub() {
             <div key={id} className="card module-tile">
               <div className="kicker" style={{ marginBottom: 0 }}>
                 <span className="tag tag-ink">{def.short}</span>
-                <span className={`tag basis-${def.basis}`}>{BASIS_INFO[def.basis].label}</span>
+                <BasisTag basis={def.basis} />
               </div>
               <h3 style={{ margin: 0 }}>{def.title}</h3>
               <p style={{ margin: 0 }}>{def.blurb}</p>
