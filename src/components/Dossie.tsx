@@ -17,6 +17,7 @@ import { ChoiceMark } from './results/ChoiceMark';
 import { CrossCheck } from './results/ModuleResults';
 import { SafeBlock } from './results/SafeBlock';
 import { ShareBox } from './ShareBox';
+import { SummaryImageCard } from './SummaryImageCard';
 
 /** "Não me reconheço nisso": no MBTI e no Eneagrama abre a escolha da parte; na Psicosofia vai direto. */
 function ContestLinks({ id, result }: { id: ContestModule; result: StoredResult }) {
@@ -261,6 +262,7 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
         {done.length > 0 && <ShareBox results={results} />}
         {done.length > 0 && <FeedbackBox results={results} />}
         <ExportImport hasResults={done.length > 0} onChange={reload} />
+        {done.length > 0 && <SummaryImageCard results={results} />}
         {done.length > 0 && (
           <div className="card">
             <p className="eyebrow">Papel</p>
