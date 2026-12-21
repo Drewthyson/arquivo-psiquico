@@ -1,4 +1,4 @@
-import { parseFeedback } from '@/lib/feedback';
+import { feedbackInsert, parseFeedback } from '@/lib/feedback';
 import { BodyError, clientKey, json, rateLimit, readJsonBody, sameOrigin } from '@/lib/server/api';
 import { SITE } from '@/lib/site';
 import { getSupabase, isMissingTable } from '@/lib/supabase-server';
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   const parsed = parseFeedback(body);
   if (!parsed.ok) return json({ error: parsed.error }, 400);
 
-  const { error } = await db.from('feedback').insert({ ...parsed.row, app_version: SITE.version });
+  const { error } = await db.from('feedback').insert(feedbackInsert(parsed.row, SITE.version));
   if (error) {
     if (isMissingTable(error)) return json({ error: 'O banco de dados ainda está sendo preparado.' }, 503);
     console.error('[api/feedback] insert', error.code, error.message);

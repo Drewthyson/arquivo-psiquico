@@ -253,6 +253,20 @@ describe('palpite: comparação com o resultado', () => {
     for (const a of c.against) expect(['V', 'F']).toContain(AP_QUESTIONS.find((x) => x.id === a.id)!.aspect);
   });
 
+  it('MBTI: palpite empatado em 1º lugar concorda', () => {
+    const sn = MBTI_QUESTIONS.filter((q) => q.axis === 'SN').map((q) => q.id);
+    // eixo S/N meio a meio: 4 "mais para A" e 4 "mais para B"
+    const ans: Answers = { ...mbtiAllA, ...Object.fromEntries(sn.map((id, i) => [id, i < 4 ? 1 : 2])) };
+    const r = stored('mbti', ans, 'ESTJ');
+    const ranking = (r.summary as { ranking: { code: string; p: number }[] }).ranking;
+    const p = (code: string) => ranking.find((x) => x.code === code)!.p;
+    expect(p('ESTJ')).toBe(p('ENTJ'));
+    expect(p('ESTJ')).toBe(ranking[0].p);
+    const c = declaredComparison(r)!;
+    expect(c.agrees).toBe(true);
+    expect(c.against).toEqual([]);
+  });
+
   it('sem palpite, "Não sei" ou Big Five não há comparação', () => {
     expect(declaredComparison(stored('mbti', mbtiAllA))).toBeNull();
     expect(declaredComparison(stored('mbti', mbtiAllA, null))).toBeNull();

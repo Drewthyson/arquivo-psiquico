@@ -77,7 +77,7 @@ export interface DeclaredComparison {
   label: string;
   /** Chance do tipo do palpite segundo as respostas (0–1). */
   p: number;
-  /** O palpite é o tipo mais provável. */
+  /** O palpite é o tipo mais provável (ou empata com ele). */
   agrees: boolean;
   /** Só no Eneagrama, quando o palpite inclui instinto. */
   instinct?: { inst: Instinct; p: number };
@@ -164,15 +164,15 @@ export function declaredComparison(r: StoredResult): DeclaredComparison | null {
 
   if (id === 'mbti') {
     const s = r.summary as MbtiSummary;
-    const agrees = code === s.top;
     const p = s.ranking.find((x) => x.code === code)?.p ?? 0;
+    const agrees = p >= s.ranking[0].p; // empate no 1º lugar também concorda
     return { ...base, p, agrees, against: agrees ? [] : mbtiAgainst(s, code, r.answers) };
   }
   if (id === 'eneagrama') {
     const s = r.summary as EnneaSummary;
     const type = Number(code.slice(-1));
-    const agrees = type === s.top;
     const p = s.types.find((t) => t.type === type)?.p ?? 0;
+    const agrees = p >= Math.max(...s.types.map((t) => t.p));
     const inst = code.length > 1 ? (code.slice(0, -1) as Instinct) : null;
     const instinct = inst ? { inst, p: s.instincts.find((x) => x.inst === inst)?.p ?? 0 } : undefined;
     return {
@@ -184,7 +184,7 @@ export function declaredComparison(r: StoredResult): DeclaredComparison | null {
     };
   }
   const s = r.summary as ApSummary;
-  const agrees = code === s.top;
   const p = s.ranking.find((x) => x.code === code)?.p ?? 0;
+  const agrees = p >= s.ranking[0].p;
   return { ...base, p, agrees, against: agrees ? [] : apAgainst(code, r.answers) };
 }

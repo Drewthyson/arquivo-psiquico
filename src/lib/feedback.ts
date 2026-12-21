@@ -24,6 +24,20 @@ function clean(x: unknown, max: number): string | null {
   return s.length ? s : null;
 }
 
+/**
+ * Objeto para gravar no banco. Sem palpite, a coluna `self_type_before` fica de fora:
+ * assim o retorno continua funcionando mesmo se a migração ainda não tiver rodado.
+ */
+export function feedbackInsert(
+  row: FeedbackRow,
+  appVersion: string,
+): Omit<FeedbackRow, 'self_type_before'> & { self_type_before?: boolean; app_version: string } {
+  const { self_type_before, ...rest } = row;
+  return self_type_before === null
+    ? { ...rest, app_version: appVersion }
+    : { ...rest, self_type_before, app_version: appVersion };
+}
+
 /** Valida o corpo enviado pela caixa de retorno. */
 export function parseFeedback(body: unknown): { ok: true; row: FeedbackRow } | { ok: false; error: string } {
   const b = (body ?? {}) as Record<string, unknown>;

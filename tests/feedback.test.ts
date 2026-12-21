@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseFeedback } from '../src/lib/feedback';
+import { feedbackInsert, parseFeedback } from '../src/lib/feedback';
 
 const base = { module: 'mbti', code: 'ESTJ', rating: 'nao', selfType: 'INFP', comment: 'achei estranho' };
 
@@ -55,5 +55,21 @@ describe('parseFeedback', () => {
     expect(res.row.comment!.startsWith('oi')).toBe(true);
     expect(res.row.comment).toHaveLength(500);
     expect(res.row.self_type).toHaveLength(40);
+  });
+});
+
+describe('feedbackInsert', () => {
+  it('sem palpite, não manda a coluna nova (o retorno funciona mesmo se a migração falhar)', () => {
+    const res = parseFeedback(base);
+    if (!res.ok) throw new Error(res.error);
+    const ins = feedbackInsert(res.row, '2.0.0');
+    expect('self_type_before' in ins).toBe(false);
+    expect(ins).toMatchObject({ module: 'mbti', rating: 'nao', self_type: 'INFP', app_version: '2.0.0' });
+  });
+
+  it('com palpite, manda a marca', () => {
+    const res = parseFeedback({ ...base, selfTypeBefore: true });
+    if (!res.ok) throw new Error(res.error);
+    expect(feedbackInsert(res.row, '2.0.0').self_type_before).toBe(true);
   });
 });

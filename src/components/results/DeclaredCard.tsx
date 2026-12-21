@@ -16,7 +16,8 @@ export function DeclaredCard({ result }: { result: StoredResult }) {
       <strong>Seu palpite antes do resultado</strong>
       {c.agrees ? (
         <p>
-          Você chegou achando <b>{c.label}</b>, e suas respostas concordam ({chanceText(c.p)}).
+          Você chegou achando <b>{c.label}</b>, e suas respostas concordam{c.instinct ? ` no ${typeLabel}` : ''} (
+          {chanceText(c.p)}).
         </p>
       ) : (
         <p>
