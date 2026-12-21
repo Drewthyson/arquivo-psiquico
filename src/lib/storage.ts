@@ -3,6 +3,8 @@
 // - dados de versões antigas do teste são descartados em vez de quebrar a página;
 // - se o localStorage não funcionar, usamos memória e avisamos a interface.
 
+import { sanitizeContestFields, withChoice, withoutChoice, withRevision } from './contest';
+import type { ContestModule, ContestPart } from './contest';
 import { sanitizeDeclared } from './declared';
 import { buildResult, getItems, isModuleId, MODULE_IDS, MODULES, sanitizeNumberMap, validateAnswers } from './modules';
 import type { Answers, ModuleId, ResultsMap, StoredResult } from './types';
@@ -174,12 +176,38 @@ export function loadVerifiedResults(): ResultsMap {
       const times = sanitizeNumberMap(id, r.times, 3_600_000);
       const completedAt = typeof r.completedAt === 'string' ? r.completedAt : new Date().toISOString();
       const base = buildResult(id, r.answers, picks, times, completedAt);
-      (out as Record<ModuleId, StoredResult>)[id] = { ...base, answers: r.answers, picks, times, ...declaredField(id, r.declared) };
+      (out as Record<ModuleId, StoredResult>)[id] = { ...base, answers: r.answers, picks, times, ...declaredField(id, r.declared), ...sanitizeContestFields(id, r, r.answers) };
     } catch {
       // módulo ilegível: ignorado
     }
   }
   return out;
+}
+
+/**
+ * Salva a revisão das respostas de um módulo. `droppedChoice` é true quando o novo resultado oficial
+ * ficou igual à escolha da pessoa e a escolha foi apagada.
+ */
+export function saveRevision(module: ContestModule, edits: Answers): { ok: boolean; droppedChoice: boolean } {
+  const current = loadVerifiedResults()[module];
+  if (!current) return { ok: false, droppedChoice: false };
+  const { result, droppedChoice } = withRevision(current, edits, new Date().toISOString());
+  return { ok: saveResult(result), droppedChoice };
+}
+
+/** Marca o tipo escolhido pela pessoa. Devolve false se não houver resultado ou a escolha não valer. */
+export function saveChoice(module: ContestModule, part: ContestPart, code: string, reason: string): boolean {
+  const current = loadVerifiedResults()[module];
+  if (!current) return false;
+  const next = withChoice(current, part, code, reason, new Date().toISOString());
+  return next ? saveResult(next) : false;
+}
+
+/** Remove a escolha da pessoa, se houver. */
+export function clearChoice(module: ContestModule): boolean {
+  const current = loadVerifiedResults()[module];
+  if (!current) return false;
+  return saveResult(withoutChoice(current));
 }
 
 /** Finaliza um módulo: calcula e guarda o resultado, e apaga o progresso. */
@@ -236,7 +264,10 @@ export interface ShareInfo {
 
 export function resultsSignature(results: ResultsMap): string {
   return MODULE_IDS.filter((id) => results[id])
-    .map((id) => `${id}@${results[id]!.completedAt}`)
+    .map((id) => {
+      const r = results[id]!;
+      return `${id}@${r.completedAt}` + (r.revised ? `~r${r.revised.at}` : '') + (r.choice ? `~c${r.choice.at}` : '');
+    })
     .sort()
     .join('|');
 }
@@ -305,7 +336,7 @@ export function importResults(text: string): { imported: ModuleId[]; skipped: st
     const times = sanitizeNumberMap(id, r.times, 3_600_000);
     const completedAt = typeof r.completedAt === 'string' ? r.completedAt : new Date().toISOString();
     const base = buildResult(id, answers, picks, times, completedAt);
-    saveResult({ ...base, answers, picks, times, ...declaredField(id, r.declared) });
+    saveResult({ ...base, answers, picks, times, ...declaredField(id, r.declared), ...sanitizeContestFields(id, r, answers) });
     imported.push(id);
   }
   return { imported, skipped };
