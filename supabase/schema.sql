@@ -39,10 +39,23 @@ alter table public.feedback add column if not exists self_type_before boolean;
 -- Revisões e escolhas da pessoa (contestação): só contagem e escolha, nunca o motivo.
 alter table public.results add column if not exists choices jsonb;
 
+-- Estatística anônima das contestações (opcional): módulo, parte, códigos e contagem. Nunca o motivo.
+create table if not exists public.contests (
+  id             bigint generated always as identity primary key,
+  created_at     timestamptz not null default now(),
+  module         text not null check (module in ('mbti', 'eneagrama', 'ap')),
+  part           text not null check (part in ('EI', 'SN', 'TF', 'JP', 'tipo', 'instinto', 'ordem')),
+  official_code  text not null check (char_length(official_code) <= 8),
+  chosen_code    text not null check (char_length(chosen_code) <= 8),
+  revised_count  int not null check (revised_count between 0 and 200),
+  app_version    text
+);
+
 create index if not exists feedback_module_idx on public.feedback (module, created_at desc);
 
 alter table public.results enable row level security;
 alter table public.feedback enable row level security;
+alter table public.contests enable row level security;
 
 -- Médias da comunidade (Big Five), só de quem autorizou e sem alerta grave de qualidade.
 create or replace view public.bigfive_norms with (security_invoker = true) as
@@ -83,14 +96,14 @@ begin
   end if;
 
   if exists (select 1 from pg_roles where rolname = 'anon') then
-    revoke all on public.results, public.feedback, public.bigfive_norms from anon;
+    revoke all on public.results, public.feedback, public.contests, public.bigfive_norms from anon;
   end if;
   if exists (select 1 from pg_roles where rolname = 'authenticated') then
-    revoke all on public.results, public.feedback, public.bigfive_norms from authenticated;
+    revoke all on public.results, public.feedback, public.contests, public.bigfive_norms from authenticated;
   end if;
   if exists (select 1 from pg_roles where rolname = 'service_role') then
     grant usage on schema public to service_role;
-    grant select, insert, update, delete on public.results, public.feedback to service_role;
+    grant select, insert, update, delete on public.results, public.feedback, public.contests to service_role;
     grant select on public.bigfive_norms to service_role;
     grant usage, select on all sequences in schema public to service_role;
   end if;

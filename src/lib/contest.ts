@@ -55,7 +55,7 @@ export function isContestPart(module: ContestModule, part: unknown): part is Con
 }
 
 /** Códigos aceitos como escolha: sempre completos (no Eneagrama, instinto + tipo). */
-function choiceOptions(module: ContestModule): string[] {
+export function choiceOptions(module: ContestModule): string[] {
   const all = declaredOptions(module);
   return module === 'eneagrama' ? all.filter((c) => c.length === 3) : all;
 }
