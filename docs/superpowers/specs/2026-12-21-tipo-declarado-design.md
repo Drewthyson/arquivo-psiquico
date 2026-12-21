@@ -24,7 +24,9 @@ isso **depois** do resultado, e a resposta vem contaminada pelo que a pessoa aca
 
 - Big Five: não tem tipo, não pergunta.
 - Contestação, rasura no dossiê e leituras da comunidade (peças 2 e 3).
-- Mostrar o tipo declarado no link de compartilhamento.
+- Mostrar o tipo declarado no link de compartilhamento. Decisão do dono (21/12/2026): o palpite aparece
+  **só no dossiê da própria pessoa**; a página pública `/r/…` não mostra o palpite nem o cartão de
+  comparação, nem como opção.
 
 ## O que não pode acontecer (antimetas)
 
