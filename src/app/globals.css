@@ -826,6 +826,13 @@ section {
 
 .notice p {
   margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Escolha da pessoa: destaque do mesmo tamanho do texto (o .notice strong é rótulo pequeno). */
+.choice-pick {
+  font-weight: 700;
+  font-size: inherit;
 }
 
 .notice ul {
@@ -838,10 +845,6 @@ section {
   text-decoration: line-through;
   text-decoration-thickness: 2px;
   opacity: 0.75;
-  overflow-wrap: anywhere;
-}
-
-.notice p {
   overflow-wrap: anywhere;
 }
 

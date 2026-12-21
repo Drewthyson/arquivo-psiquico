@@ -27,6 +27,12 @@ describe('ChoiceMark', () => {
     expect(t).toContain('&quot;Me vejo mais assim&quot; (só você vê)');
   });
 
+  it('a escolha usa classe própria, não o <strong> de rótulo dos avisos', () => {
+    const h = html({ result: MBTI_ISTP, revised: 0, choice: withChoice, audience: 'self' });
+    expect(h).toContain('<b class="choice-pick">INTP</b>');
+    expect(h).not.toContain('<strong>');
+  });
+
   it('public: sem motivo e com "escolha da pessoa"', () => {
     const t = text({ result: MBTI_ISTP, revised: 0, choice: withChoice, audience: 'public' });
     expect(t).toContain('escolha da pessoa');

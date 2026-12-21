@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   choiceBase,
+  choiceTopsOf,
+  contestPayload,
   composeChoice,
   CONTEST_PARTS,
   contestLeituras,
@@ -255,14 +257,54 @@ describe('contestação: escolha', () => {
     expect(n.some((x) => x.code === 'VLEF')).toBe(false);
   });
 
-  it('otherOptions exclui o oficial e só tem códigos completos', () => {
+  it('otherOptions: MBTI e AP sem o oficial', () => {
     expect(otherOptions(MBTI_ISTP, 'EI')).not.toContain('ISTP');
     expect(otherOptions(MBTI_ISTP, 'EI')).toHaveLength(15);
-    const e = otherOptions(ENNEA_SP8, 'tipo');
-    expect(e).not.toContain('sp8');
-    expect(e).toHaveLength(26);
-    expect(e.every((c) => c.length === 3 && declaredOptions('eneagrama').includes(c))).toBe(true);
     expect(otherOptions(AP_VLEF, 'ordem')).toHaveLength(23);
+  });
+
+  it('otherOptions do Eneagrama: tipo muda só o número, instinto só o instinto', () => {
+    const t = otherOptions(ENNEA_SP8, 'tipo');
+    expect(t).toHaveLength(8);
+    expect(t.every((c) => c.startsWith('sp') && c !== 'sp8')).toBe(true);
+    const i = otherOptions(ENNEA_SP8, 'instinto');
+    expect(i.sort()).toEqual(['so8', 'sx8']);
+    const chosen = withChoice(ENNEA_SP8, 'tipo', 'sx7', '', T0)!;
+    const t2 = otherOptions(chosen, 'tipo');
+    expect(t2).toHaveLength(8);
+    expect(t2.every((c) => c.startsWith('sx'))).toBe(true);
+    expect(t2).not.toContain('sx7');
+    expect(t2).toContain('sx8');
+    const i2 = otherOptions(chosen, 'instinto');
+    expect(i2.sort()).toEqual(['so7', 'sp7']);
+  });
+
+  it('vizinhos do Eneagrama: com escolha de outro instinto, o tipo oficial volta a ser alcançável', () => {
+    const chosen = withChoice(ENNEA_SP8, 'instinto', 'sx8', '', T0)!;
+    const codes = neighborsForPart(chosen, 'tipo').map((x) => x.code);
+    expect(codes.every((c) => c.startsWith('sx'))).toBe(true);
+    expect(codes).toContain('sx8');
+  });
+
+  it('choiceTopsOf: pula o módulo cuja escolha não muda as leituras', () => {
+    expect(choiceTopsOf({ mbti: MBTI_ISTP, eneagrama: ENNEA_SP8 })).toBeNull();
+    const sameType = withChoice(ENNEA_SP8, 'instinto', 'sx8', '', T0)!;
+    expect(choiceTopsOf({ eneagrama: sameType })).toBeNull();
+    const mbti = withChoice(MBTI_ISTP, 'EI', 'ESTP', '', T0)!;
+    expect(choiceTopsOf({ mbti, eneagrama: ENNEA_SP8 })).toEqual({ system: 'mbti', code: 'ESTP' });
+    // instinto igual ao oficial no tipo: tenta o próximo módulo com escolha
+    const ap = withChoice(AP_VLEF, 'ordem', 'VLFE', '', T0)!;
+    expect(choiceTopsOf({ eneagrama: sameType, ap })).toEqual({ system: 'ap', code: 'VLFE' });
+    const other = withChoice(ENNEA_SP8, 'tipo', 'sp7', '', T0)!;
+    expect(choiceTopsOf({ eneagrama: other })).toEqual({ system: 'eneagrama', code: '7' });
+  });
+
+  it('contestPayload: só 5 chaves, nunca o motivo', () => {
+    const r = withChoice(MBTI_ISTP, 'EI', 'ESTP', 'segredo', T0)!;
+    const p = contestPayload(r, 'EI', 'ESTP');
+    expect(Object.keys(p).sort()).toEqual(['chosen', 'module', 'official', 'part', 'revised']);
+    expect(p).toEqual({ module: 'mbti', part: 'EI', official: 'ISTP', chosen: 'ESTP', revised: 0 });
+    expect(JSON.stringify(p)).not.toContain('segredo');
   });
 });
 
@@ -300,10 +342,16 @@ describe('contestação: validação e link', () => {
     expect(sanitizeContestFields('mbti', { revised: { count: 1.5, at: T0 }, firstAnswers: a } as never, a)).toEqual({});
     expect(sanitizeContestFields('mbti', { revised: { count: 1, at: 'ontem' }, firstAnswers: a } as never, a)).toEqual({});
     const out = sanitizeContestFields('mbti', { revised: { count: 1, at: T0 }, firstAnswers: { [eiIds[0]]: 1 } } as never, a);
-    expect(out.revised).toEqual({ count: 1, at: T0 });
+    expect(out.revised).toBeUndefined();
     expect(out.firstAnswers).toBeUndefined();
     // firstAnswers sem revised não fica
     expect(sanitizeContestFields('mbti', { firstAnswers: a } as never, a)).toEqual({});
+  });
+
+  it('sanitizeContestFields: revised cai junto com firstAnswers inválido ou ausente', () => {
+    const a = MBTI_ISTP.answers;
+    expect(sanitizeContestFields('mbti', { revised: { count: 1, at: T0 }, firstAnswers: { [eiIds[0]]: 1 } } as never, a)).toEqual({});
+    expect(sanitizeContestFields('mbti', { revised: { count: 1, at: T0 } } as never, a)).toEqual({});
   });
 
   it('shareChoices nunca leva o motivo', () => {

@@ -1,8 +1,7 @@
 // Validação e recálculo do que chega para ser salvo online.
 // O servidor NUNCA confia no resumo enviado pelo navegador: recalcula tudo a partir das respostas.
 
-import { isContestModule, isContestPart, officialCode, type ContestPart, type ShareChoices } from './contest';
-import { declaredOptions } from './declared';
+import { choiceOptions, isContestModule, isContestPart, officialCode, type ContestPart, type ShareChoices } from './contest';
 import { buildResult, getItems, isModuleId, MODULE_IDS, MODULES, sanitizeNumberMap, validateAnswers } from './modules';
 import type { Answers, BigFiveFactor, BigFiveSummary, ModuleId, QualityReport, SharedModules } from './types';
 
@@ -59,7 +58,7 @@ export function parseChoices(raw: unknown, modules: SharedModules): ShareChoices
       if (
         isContestPart(id, c.part) &&
         typeof c.code === 'string' &&
-        declaredOptions(id).includes(c.code) &&
+        choiceOptions(id).includes(c.code) &&
         c.code !== officialCode(modules[id]!)
       ) {
         picked = { part: c.part, code: c.code };

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
   contestLeituras,
+  contestPayload,
   isContestModule,
   isContestPart,
   MAX_REASON,
@@ -146,14 +147,7 @@ export function Revisao({
         await fetchJson('/api/contests', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          // Só módulo, parte, códigos e contagem. O motivo nunca sai do navegador.
-          body: JSON.stringify({
-            module,
-            part,
-            official: officialCode(r),
-            chosen,
-            revised: r.revised?.count ?? 0,
-          }),
+          body: JSON.stringify(contestPayload(r, part, chosen)),
         });
       } catch (e) {
         // A escolha já está salva: o envio que falhou não bloqueia nada.
@@ -202,7 +196,7 @@ export function Revisao({
       {preview && (
         <div className="notice notice-info" role="status">
           <p>
-            Com essas mudanças: <strong>{fullText(preview)}</strong> (antes {fullText(r)})
+            Com essas mudanças: <b className="choice-pick">{fullText(preview)}</b> (antes {fullText(r)})
           </p>
         </div>
       )}
@@ -284,7 +278,11 @@ export function Revisao({
 
           <div className="btn-row" style={{ marginTop: 16 }}>
             <button type="button" className="btn btn-primary" disabled={!chosen || busy || saved} onClick={mark}>
-              {busy ? 'Salvando…' : 'Marcar como minha leitura'}
+              {busy
+                ? 'Salvando…'
+                : changed
+                  ? 'Marcar como minha leitura (as mudanças não salvas serão descartadas)'
+                  : 'Marcar como minha leitura'}
             </button>
           </div>
         </section>

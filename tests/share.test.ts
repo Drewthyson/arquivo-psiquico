@@ -3,7 +3,7 @@ import { getItems } from '@/lib/modules';
 import { randomId, randomToken, safeEqualHex, sha256 } from '@/lib/server/api';
 import { DELETE_TOKEN_RE, parseChoices, prepareShare, resultsInsert, SHARE_ID_RE } from '@/lib/share';
 import type { Answers, ModuleId } from '@/lib/types';
-import { MBTI_ISTP, MBTI_ISTP_ANSWERS } from './contest-fixtures';
+import { ENNEA_SP8, MBTI_ISTP, MBTI_ISTP_ANSWERS } from './contest-fixtures';
 
 function fill(id: ModuleId, value: (i: number) => number): Answers {
   return Object.fromEntries(getItems(id).map((it, i) => [it.id, value(i)]));
@@ -121,6 +121,11 @@ describe('escolhas no link (contestação)', () => {
   it('descarta parte e código inválidos', () => {
     expect(prepare({ mbti: { revised: 1, choice: { part: 'tipo', code: 'INTP' } } }).choices.mbti?.choice).toBeNull();
     expect(prepare({ mbti: { revised: 1, choice: { part: 'TF', code: 'ZZZZ' } } }).choices.mbti?.choice).toBeNull();
+  });
+
+  it('descarta código de Eneagrama sem instinto (só o dígito)', () => {
+    const out = parseChoices({ eneagrama: { revised: 0, choice: { part: 'tipo', code: '8' } } }, { eneagrama: ENNEA_SP8 });
+    expect(out).toEqual({});
   });
 
   it('nunca guarda o motivo nem outras chaves', () => {

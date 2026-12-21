@@ -115,8 +115,8 @@ export default async function SharedPage({ params }: { params: Promise<{ id: str
         const entry = isContestModule(mid) ? choices[mid] : undefined;
         return (
           <article key={mid} id={mid} className="result-block">
-            <ModuleBody result={r} labels={labels} norms={norms} />
             {entry && <ChoiceMark result={r} revised={entry.revised} choice={entry.choice} audience="public" />}
+            <ModuleBody result={r} labels={labels} norms={norms} />
             <QualityNotice quality={r.quality} />
           </article>
         );

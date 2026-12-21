@@ -43,7 +43,7 @@ export function ChoiceMark({
   return (
     <div className="notice">
       <p>
-        <s className="rasura">{official}</s> <strong>{declaredLabel(mid, choice.code)}</strong> ·{' '}
+        <s className="rasura">{official}</s> <b className="choice-pick">{declaredLabel(mid, choice.code)}</b> ·{' '}
         {audience === 'self' ? 'escolha sua' : 'escolha da pessoa'}
       </p>
       <p className="muted">

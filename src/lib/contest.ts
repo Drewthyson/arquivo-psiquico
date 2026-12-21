@@ -13,7 +13,7 @@ import { AP_QUESTIONS } from './data/questions/ap';
 import { LIKERT_LABELS } from './data/questions/bigfive';
 import { ENNEA_QUESTIONS } from './data/questions/eneagrama';
 import { MBTI_QUESTIONS } from './data/questions/mbti';
-import { leiturasFor, topsOf, type Leitura } from './leituras';
+import { leiturasFor, topsOf, type Leitura, type LeituraSystem } from './leituras';
 import { buildResult, getItems, validateAnswers } from './modules';
 import { positionsOf } from './scoring/ap';
 import { MBTI_AXES, MBTI_VALUES } from './scoring/mbti';
@@ -271,7 +271,6 @@ export function neighborsForPart(r: StoredResult, part: ContestPart): { code: st
     const base = choiceBase(r);
     if (part === 'tipo') {
       out = s.types
-        .filter((t) => t.type !== s.top)
         .sort((a, b) => b.p - a.p)
         .map((t) => ({ code: composeChoice('eneagrama', 'tipo', base, String(t.type)), p: t.p }));
     } else {
@@ -289,11 +288,20 @@ export function neighborsForPart(r: StoredResult, part: ContestPart): { code: st
     .map((x) => ({ code: x.code, p: x.p }));
 }
 
-/** Lista completa de códigos válidos do módulo, sem o oficial. */
-export function otherOptions(r: StoredResult, _part: ContestPart): string[] {
+/**
+ * Códigos que a pessoa pode marcar na parte, sem o oficial. No Eneagrama a parte manda:
+ * contestar o tipo troca só o número (com o instinto da base); contestar o instinto, só o instinto.
+ */
+export function otherOptions(r: StoredResult, part: ContestPart): string[] {
   if (!isContestModule(r.module)) return [];
   const official = officialCode(r);
-  return choiceOptions(r.module).filter((c) => c !== official);
+  if (r.module !== 'eneagrama') return choiceOptions(r.module).filter((c) => c !== official);
+  const base = choiceBase(r);
+  const current = r.choice?.code;
+  const picks = part === 'tipo' ? Array.from({ length: 9 }, (_, i) => String(i + 1)) : INSTINCTS;
+  return picks
+    .map((p) => composeChoice('eneagrama', part, base, p))
+    .filter((c) => c !== official && c !== current);
 }
 
 /** No Eneagrama as leituras olham só o tipo: "sp8" vira "8". */
@@ -378,8 +386,11 @@ export function sanitizeContestFields(
     rv.count <= getItems(id).length &&
     isDate(rv.at)
   ) {
-    out.revised = { count: rv.count, at: rv.at };
-    if (validateAnswers(id, raw.firstAnswers) === null) out.firstAnswers = { ...(raw.firstAnswers as Answers) };
+    // Sem as primeiras respostas válidas a contagem não tem de onde partir: cai junto.
+    if (validateAnswers(id, raw.firstAnswers) === null) {
+      out.revised = { count: rv.count, at: rv.at };
+      out.firstAnswers = { ...(raw.firstAnswers as Answers) };
+    }
   }
 
   const ch = raw.choice as { part?: unknown; code?: unknown; reason?: unknown; at?: unknown } | undefined;
@@ -402,6 +413,34 @@ export function sanitizeContestFields(
     };
   }
   return out;
+}
+
+// ---------------------------------------------------------------- Leituras e envio
+
+/**
+ * Escolha que entra na linha à parte das leituras: a do primeiro módulo com escolha (MBTI, Eneagrama,
+ * Psicosofia) que muda de fato o que as leituras olham. No Eneagrama as leituras olham só o tipo;
+ * escolher só o instinto repetiria as leituras oficiais, então esse módulo é pulado.
+ */
+export function choiceTopsOf(results: ResultsMap): { system: LeituraSystem; code: string } | null {
+  for (const id of ['mbti', 'eneagrama', 'ap'] as const) {
+    const r = results[id] as StoredResult | undefined;
+    const code = r?.choice?.code;
+    if (!r || !code) continue;
+    const reading = leituraCode(id, code);
+    if (reading === leituraCode(id, officialCode(r))) continue;
+    return { system: id, code: reading };
+  }
+  return null;
+}
+
+/** Corpo do envio anônimo: só módulo, parte, códigos e contagem. O motivo nunca sai do navegador. */
+export function contestPayload(
+  r: StoredResult,
+  part: ContestPart,
+  chosen: string,
+): { module: ContestModule; part: ContestPart; official: string; chosen: string; revised: number } {
+  return { module: r.module as ContestModule, part, official: officialCode(r), chosen, revised: r.revised?.count ?? 0 };
 }
 
 // ---------------------------------------------------------------- Link
