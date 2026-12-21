@@ -10,6 +10,7 @@ import { ExportImport } from './ExportImport';
 import { FeedbackBox } from './FeedbackBox';
 import { QualityNotice } from './results/common';
 import { DeclaredCard } from './results/DeclaredCard';
+import { LeiturasCard } from './results/LeiturasCard';
 import { ModuleBody } from './results/ModuleBody';
 import { CrossCheck } from './results/ModuleResults';
 import { SafeBlock } from './results/SafeBlock';
@@ -130,6 +131,22 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
               <h2 id="auditoria">MBTI × Big Five</h2>
               <SafeBlock fallback={<p>Não foi possível montar a comparação.</p>}>
                 <CrossCheck mbti={results.mbti.summary} bigfive={results.bigfive.summary} />
+              </SafeBlock>
+            </section>
+          )}
+
+          {[results.mbti, results.eneagrama, results.ap].filter(Boolean).length >= 2 && (
+            <section className="result-block" aria-labelledby="leituras">
+              <p className="eyebrow">Tipologia cruzada · só informativa</p>
+              <h2 id="leituras">Como seus tipos conversam</h2>
+              <SafeBlock fallback={<p>Não foi possível montar as leituras.</p>}>
+                <LeiturasCard
+                  summaries={{
+                    mbti: results.mbti?.summary,
+                    eneagrama: results.eneagrama?.summary,
+                    ap: results.ap?.summary,
+                  }}
+                />
               </SafeBlock>
             </section>
           )}
