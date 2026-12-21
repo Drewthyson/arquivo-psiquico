@@ -7,8 +7,8 @@ import { CrossCheck } from '@/components/results/ModuleResults';
 import { getResultLabels } from '@/lib/data/labels';
 import { MODULE_IDS, MODULES } from '@/lib/modules';
 import { getNorms } from '@/lib/server/norms';
-import { SHARE_ID_RE } from '@/lib/share';
-import { getSupabase, isMissingTable } from '@/lib/supabase-server';
+import { parseChoices, SHARE_ID_RE } from '@/lib/share';
+import { getSupabase, isMissingColumn, isMissingTable } from '@/lib/supabase-server';
 import type { ModuleId, ModuleResult, SharedModules } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -46,7 +46,16 @@ export default async function SharedPage({ params }: { params: Promise<{ id: str
   const db = getSupabase();
   if (!db) return <Unavailable text="O salvamento online não está ativado neste site." />;
 
-  const { data, error } = await db.from('results').select('created_at, modules').eq('id', id).maybeSingle();
+  type Row = { created_at: string; modules: unknown; choices?: unknown };
+  let { data, error } = (await db.from('results').select('created_at, modules, choices').eq('id', id).maybeSingle()) as {
+    data: Row | null;
+    error: { code?: string; message?: string } | null;
+  };
+  if (isMissingColumn(error)) {
+    // Banco sem a migração de `choices`: abre o dossiê sem elas.
+    const retry = await db.from('results').select('created_at, modules').eq('id', id).maybeSingle<Row>();
+    ({ data, error } = retry);
+  }
   if (error) {
     console.error('[r/:id]', error.code, error.message);
     return (
@@ -70,6 +79,9 @@ export default async function SharedPage({ params }: { params: Promise<{ id: str
     else outdated.push(mid);
   }
   const ids = MODULE_IDS.filter((m) => modules[m]);
+  // Nunca confia no que está guardado. A exibição entra na tarefa 5.
+  const choices = parseChoices(data.choices, modules);
+  void choices;
   const labels = getResultLabels();
   const norms = modules.bigfive ? await getNorms().catch(() => null) : null;
   const created = new Date(String(data.created_at));

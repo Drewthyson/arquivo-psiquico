@@ -1,7 +1,9 @@
 // Validação e recálculo do que chega para ser salvo online.
 // O servidor NUNCA confia no resumo enviado pelo navegador: recalcula tudo a partir das respostas.
 
-import { buildResult, isModuleId, MODULE_IDS, MODULES, sanitizeNumberMap, validateAnswers } from './modules';
+import { isContestModule, isContestPart, officialCode, type ContestPart, type ShareChoices } from './contest';
+import { declaredOptions } from './declared';
+import { buildResult, getItems, isModuleId, MODULE_IDS, MODULES, sanitizeNumberMap, validateAnswers } from './modules';
 import type { Answers, BigFiveFactor, BigFiveSummary, ModuleId, QualityReport, SharedModules } from './types';
 
 export const SHARE_ID_RE = /^[A-Za-z0-9]{10}$/;
@@ -14,6 +16,59 @@ export interface PreparedShare {
   /** Só preenchidos com consentimento. */
   answers: Partial<Record<ModuleId, Answers>> | null;
   bigfive: Partial<Record<BigFiveFactor, number>> | null;
+  /** Revisões e escolhas validadas contra o resultado recalculado. Nunca inclui o motivo. */
+  choices: ShareChoices;
+}
+
+/** Linha da tabela `results`; `choices` só existe depois da migração. */
+export interface ResultsRow {
+  app_version: string;
+  modules: SharedModules;
+  quality: PreparedShare['quality'];
+  research_consent: boolean;
+  answers: PreparedShare['answers'];
+  bigfive: PreparedShare['bigfive'];
+  delete_token_hash: string;
+  choices?: ShareChoices;
+}
+
+/** Monta a linha do insert. Sem escolhas, omite `choices` (banco antigo, sem a coluna, continua aceitando). */
+export function resultsInsert(row: Omit<ResultsRow, 'choices'>, choices: ShareChoices): ResultsRow {
+  return Object.keys(choices).length > 0 ? { ...row, choices } : { ...row };
+}
+
+/**
+ * Valida as escolhas contra os módulos recalculados (também usado ao ler do banco: o que
+ * está guardado não é confiável). Só sobram contagem e escolha; o motivo e qualquer outra chave caem.
+ */
+export function parseChoices(raw: unknown, modules: SharedModules): ShareChoices {
+  const out: ShareChoices = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [id, entry] of Object.entries(raw as Record<string, unknown>)) {
+    if (!isContestModule(id) || !modules[id]) continue;
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    const e = entry as { revised?: unknown; choice?: unknown };
+
+    const max = getItems(id).length;
+    const revised =
+      typeof e.revised === 'number' && Number.isFinite(e.revised) ? Math.min(max, Math.max(0, Math.trunc(e.revised))) : 0;
+
+    let picked: { part: ContestPart; code: string } | null = null;
+    if (e.choice && typeof e.choice === 'object' && !Array.isArray(e.choice)) {
+      const c = e.choice as { part?: unknown; code?: unknown };
+      if (
+        isContestPart(id, c.part) &&
+        typeof c.code === 'string' &&
+        declaredOptions(id).includes(c.code) &&
+        c.code !== officialCode(modules[id]!)
+      ) {
+        picked = { part: c.part, code: c.code };
+      }
+    }
+    if (revised === 0 && picked === null) continue;
+    out[id] = { revised, choice: picked };
+  }
+  return out;
 }
 
 const EARLIEST = Date.parse('2025-01-01T00:00:00Z');
@@ -26,7 +81,7 @@ function safeDate(x: unknown, now: number): string {
 
 export function prepareShare(body: unknown, now = Date.now()): { ok: true; value: PreparedShare } | { ok: false; error: string } {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { ok: false, error: 'Pedido em formato inválido.' };
-  const { modules, consent } = body as { modules?: unknown; consent?: unknown };
+  const { modules, consent, choices } = body as { modules?: unknown; consent?: unknown; choices?: unknown };
   if (!modules || typeof modules !== 'object' || Array.isArray(modules)) {
     return { ok: false, error: 'Nenhum módulo enviado.' };
   }
@@ -62,6 +117,13 @@ export function prepareShare(body: unknown, now = Date.now()): { ok: true; value
 
   return {
     ok: true,
-    value: { modules: out, quality, consent: allow, answers: allow ? answersOut : null, bigfive },
+    value: {
+      modules: out,
+      quality,
+      consent: allow,
+      answers: allow ? answersOut : null,
+      bigfive,
+      choices: parseChoices(choices, out),
+    },
   };
 }

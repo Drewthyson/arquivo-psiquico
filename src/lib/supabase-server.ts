@@ -29,3 +29,8 @@ export function isMissingTable(error: { code?: string; message?: string } | null
   if (!error) return false;
   return error.code === '42P01' || error.code === 'PGRST205' || /does not exist|schema cache/i.test(error.message ?? '');
 }
+
+/** Erro "coluna não existe" (42703): banco ainda sem a migração mais recente. */
+export function isMissingColumn(error: { code?: string } | null): boolean {
+  return error?.code === '42703';
+}

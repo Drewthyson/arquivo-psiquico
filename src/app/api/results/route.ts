@@ -1,5 +1,5 @@
 import { BodyError, clientKey, json, randomId, randomToken, rateLimit, readJsonBody, sameOrigin, sha256 } from '@/lib/server/api';
-import { prepareShare } from '@/lib/share';
+import { prepareShare, resultsInsert } from '@/lib/share';
 import { SITE } from '@/lib/site';
 import { getSupabase, isMissingTable } from '@/lib/supabase-server';
 
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   const p = prepared.value;
 
   const token = randomToken();
-  const row = {
+  const row = resultsInsert({
     app_version: SITE.version,
     modules: p.modules,
     quality: p.quality,
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     answers: p.answers,
     bigfive: p.bigfive,
     delete_token_hash: sha256(token),
-  };
+  }, p.choices);
 
   for (let attempt = 0; attempt < 3; attempt++) {
     const id = randomId(10);

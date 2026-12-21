@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { fetchJson, HttpError } from '@/lib/http';
+import { shareChoices } from '@/lib/contest';
 import { MODULE_IDS } from '@/lib/modules';
 import { loadShare, resultsSignature, sameSignature, saveShare, type ShareInfo } from '@/lib/storage';
 import type { ResultsMap } from '@/lib/types';
@@ -53,7 +54,7 @@ export function ShareBox({ results }: { results: ResultsMap }) {
       const data = await fetchJson<{ id: string; token: string }>('/api/results', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ consent, modules }),
+        body: JSON.stringify({ consent, modules, choices: shareChoices(results) }),
       });
       const info: ShareInfo = { id: data.id, token: data.token, savedAt: new Date().toISOString(), signature };
       saveShare(info);

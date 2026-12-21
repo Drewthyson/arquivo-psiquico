@@ -36,6 +36,9 @@ create table if not exists public.feedback (
 -- Palpite declarado antes do resultado (peça 1). Idempotente: o arquivo é reaplicado a cada build.
 alter table public.feedback add column if not exists self_type_before boolean;
 
+-- Revisões e escolhas da pessoa (contestação): só contagem e escolha, nunca o motivo.
+alter table public.results add column if not exists choices jsonb;
+
 create index if not exists feedback_module_idx on public.feedback (module, created_at desc);
 
 alter table public.results enable row level security;

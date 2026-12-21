@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { getItems } from '@/lib/modules';
 import { randomId, randomToken, safeEqualHex, sha256 } from '@/lib/server/api';
-import { DELETE_TOKEN_RE, prepareShare, SHARE_ID_RE } from '@/lib/share';
+import { DELETE_TOKEN_RE, parseChoices, prepareShare, resultsInsert, SHARE_ID_RE } from '@/lib/share';
 import type { Answers, ModuleId } from '@/lib/types';
+import { MBTI_ISTP, MBTI_ISTP_ANSWERS } from './contest-fixtures';
 
 function fill(id: ModuleId, value: (i: number) => number): Answers {
   return Object.fromEntries(getItems(id).map((it, i) => [it.id, value(i)]));
@@ -83,5 +84,61 @@ describe('assinatura do link salvo', () => {
     expect(sameSignature(antiga, nova)).toBe(true);
     expect(sameSignature(antiga, 'bigfive@2026-12-21T09:00:00.000Z|mbti@2026-12-20T10:00:00.000Z')).toBe(false);
     expect(sameSignature(antiga, 'mbti@2026-12-20T10:00:00.000Z')).toBe(false);
+  });
+});
+
+describe('escolhas no link (contestação)', () => {
+  const sent = { mbti: { answers: MBTI_ISTP_ANSWERS } };
+  const prepare = (choices: unknown) => {
+    const res = prepareShare({ modules: sent, choices });
+    if (!res.ok) throw new Error(res.error);
+    return res.value;
+  };
+
+  it('mantém uma escolha válida', () => {
+    const v = prepare({ mbti: { revised: 2, choice: { part: 'TF', code: 'INTP' } } });
+    expect(v.choices).toEqual({ mbti: { revised: 2, choice: { part: 'TF', code: 'INTP' } } });
+  });
+
+  it('descarta escolha de módulo que não foi enviado', () => {
+    expect(prepare({ eneagrama: { revised: 1, choice: { part: 'tipo', code: 'sp7' } } }).choices).toEqual({});
+  });
+
+  it('código igual ao oficial recalculado vira choice null e some se não houve revisão', () => {
+    expect(prepare({ mbti: { revised: 0, choice: { part: 'TF', code: 'ISTP' } } }).choices).toEqual({});
+    expect(prepare({ mbti: { revised: 3, choice: { part: 'TF', code: 'ISTP' } } }).choices).toEqual({
+      mbti: { revised: 3, choice: null },
+    });
+  });
+
+  it('limita revised ao número de itens e trata não-números como 0', () => {
+    const n = getItems('mbti').length;
+    expect(prepare({ mbti: { revised: 999, choice: null } }).choices.mbti?.revised).toBe(n);
+    expect(prepare({ mbti: { revised: 'x', choice: { part: 'TF', code: 'INTP' } } }).choices.mbti?.revised).toBe(0);
+    expect(prepare({ mbti: { revised: -4, choice: { part: 'TF', code: 'INTP' } } }).choices.mbti?.revised).toBe(0);
+  });
+
+  it('descarta parte e código inválidos', () => {
+    expect(prepare({ mbti: { revised: 1, choice: { part: 'tipo', code: 'INTP' } } }).choices.mbti?.choice).toBeNull();
+    expect(prepare({ mbti: { revised: 1, choice: { part: 'TF', code: 'ZZZZ' } } }).choices.mbti?.choice).toBeNull();
+  });
+
+  it('nunca guarda o motivo nem outras chaves', () => {
+    const v = prepare({ mbti: { revised: 1, reason: 'x', choice: { part: 'TF', code: 'INTP', reason: 'y' }, extra: 1 } });
+    expect(JSON.stringify(v.choices)).not.toContain('reason');
+    expect(JSON.stringify(v.choices)).not.toContain('extra');
+  });
+
+  it('sem choices continua funcionando e devolve {}', () => {
+    const res = prepareShare({ modules: sent });
+    expect(res.ok && res.value.choices).toEqual({});
+    expect(parseChoices('lixo', { mbti: MBTI_ISTP })).toEqual({});
+  });
+
+  it('resultsInsert omite a chave choices quando vazio', () => {
+    const row = { app_version: '1' } as Parameters<typeof resultsInsert>[0];
+    expect('choices' in resultsInsert(row, {})).toBe(false);
+    const full = resultsInsert(row, { mbti: { revised: 1, choice: null } });
+    expect(full.choices).toEqual({ mbti: { revised: 1, choice: null } });
   });
 });
