@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LIKERT_LABELS } from '@/lib/data/questions/bigfive';
+import { isDeclarable } from '@/lib/declared';
 import { getItems, MODULES } from '@/lib/modules';
 import { hashString, seededShuffle } from '@/lib/scoring/stats';
 import {
@@ -13,10 +14,12 @@ import {
   loadProgress,
   loadResults,
   newProgress,
+  saveDeclared,
   saveProgress,
   type Progress,
 } from '@/lib/storage';
 import type { ModuleId, QuizItem } from '@/lib/types';
+import { DeclareStep } from './DeclareStep';
 
 const BIPOLAR_LABELS: [string, string][] = [
   ['Com certeza', 'A'],
@@ -68,6 +71,8 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
   const [persist, setPersist] = useState(true);
   const [finishing, setFinishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Resultado já salvo; falta só a pergunta do palpite. */
+  const [declaring, setDeclaring] = useState(false);
 
   const shownAt = useRef(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -134,6 +139,21 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [items]);
 
+  if (declaring) {
+    latest.current = { p: null, answer: () => {}, go: () => {}, finish: () => {} }; // teclado do questionário desligado
+    return (
+      <div className="quiz">
+        <DeclareStep
+          moduleId={moduleId}
+          onDone={(declared) => {
+            saveDeclared(moduleId, declared);
+            router.push(`/resultado#${moduleId}`);
+          }}
+        />
+      </div>
+    );
+  }
+
   if (!p) {
     return (
       <div className="quiz">
@@ -190,6 +210,11 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
     setError(null);
     try {
       completeModule(progress);
+      if (isDeclarable(moduleId)) {
+        setDeclaring(true);
+        window.scrollTo({ top: 0 });
+        return;
+      }
       router.push(`/resultado#${moduleId}`);
     } catch (e) {
       console.error(e);
