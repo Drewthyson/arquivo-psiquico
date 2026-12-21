@@ -5,10 +5,14 @@
  * ou nos alertas de qualidade. Fica guardado no navegador, junto do resultado
  * do módulo, e não vai para o link de compartilhamento.
  */
-import { AP_ASPECTS } from './scoring/ap';
-import { MBTI_AXES } from './scoring/mbti';
+import { AP_QUESTIONS } from './data/questions/ap';
+import { LIKERT_LABELS } from './data/questions/bigfive';
+import { ENNEA_QUESTIONS } from './data/questions/eneagrama';
+import { MBTI_QUESTIONS } from './data/questions/mbti';
+import { AP_ASPECTS, positionsOf } from './scoring/ap';
+import { MBTI_AXES, MBTI_VALUES } from './scoring/mbti';
 import { permutations } from './scoring/stats';
-import type { ModuleId } from './types';
+import type { ApSummary, EnneaSummary, Instinct, MbtiSummary, ModuleId, StoredResult } from './types';
 
 /** Módulos que perguntam o palpite. O Big Five não tem "tipo" para declarar. */
 export const DECLARABLE: readonly ModuleId[] = ['mbti', 'eneagrama', 'ap'];
@@ -55,4 +59,124 @@ export function declaredLabel(id: ModuleId, code: string): string {
   const type = code.slice(-1);
   const inst = code.length > 1 ? code.slice(0, -1) : null;
   return inst ? `Tipo ${type} · ${inst}` : `Tipo ${type}`;
+}
+
+// ---------------------------------------------------------------- Comparação com o resultado
+
+export interface AgainstItem {
+  id: string;
+  /** Frase ou situação do item, como aparece no teste. */
+  text: string;
+  /** O que a pessoa respondeu. */
+  answer: string;
+}
+
+export interface DeclaredComparison {
+  module: ModuleId;
+  code: string;
+  label: string;
+  /** Chance do tipo do palpite segundo as respostas (0–1). */
+  p: number;
+  /** O palpite é o tipo mais provável. */
+  agrees: boolean;
+  /** Só no Eneagrama, quando o palpite inclui instinto. */
+  instinct?: { inst: Instinct; p: number };
+  /** Até 3 respostas que mais pesaram contra o palpite (vazio quando concorda). */
+  against: AgainstItem[];
+}
+
+const MAX_AGAINST = 3;
+
+interface Weighted extends AgainstItem {
+  weight: number;
+  order: number;
+}
+
+/** Maiores pesos primeiro; empate fica na ordem do questionário; só peso > 0. */
+function pickTop(items: Weighted[]): AgainstItem[] {
+  return items
+    .filter((x) => x.weight > 0)
+    .sort((x, y) => y.weight - x.weight || x.order - y.order)
+    .slice(0, MAX_AGAINST)
+    .map(({ id, text, answer }) => ({ id, text, answer }));
+}
+
+function mbtiAgainst(s: MbtiSummary, code: string, answers: StoredResult['answers']): AgainstItem[] {
+  const out: Weighted[] = [];
+  s.axes.forEach((axis, i) => {
+    const mine = code[i];
+    if (mine === axis.letter) return;
+    const mineIsFirst = mine === axis.first;
+    MBTI_QUESTIONS.forEach((q, order) => {
+      if (q.axis !== axis.axis) return;
+      const v = answers[q.id];
+      const toFirst = MBTI_VALUES[v];
+      out.push({
+        id: q.id,
+        text: v <= 1 ? q.a : q.b,
+        answer: v === 0 || v === 3 ? 'com certeza' : 'mais para esta',
+        weight: mineIsFirst ? -toFirst : toFirst,
+        order,
+      });
+    });
+  });
+  return pickTop(out);
+}
+
+function enneaAgainst(s: EnneaSummary, type: number, answers: StoredResult['answers']): AgainstItem[] {
+  const out: Weighted[] = [];
+  ENNEA_QUESTIONS.forEach((q, order) => {
+    const v = answers[q.id];
+    const weight = q.target === type ? 3 - v : q.target === s.top ? v - 3 : 0;
+    out.push({ id: q.id, text: q.text, answer: LIKERT_LABELS[v - 1], weight, order });
+  });
+  return pickTop(out);
+}
+
+function apAgainst(code: string, answers: StoredResult['answers']): AgainstItem[] {
+  const pos = positionsOf(code);
+  return pickTop(
+    AP_QUESTIONS.map((q, order) => {
+      const v = answers[q.id];
+      return { id: q.id, text: q.prompt, answer: q.options[v - 1], weight: Math.abs(v - pos[q.aspect]), order };
+    }),
+  );
+}
+
+/**
+ * Compara o palpite com o resultado. Só lê: não muda nada no resultado.
+ * Devolve null sem palpite, com "Não sei" ou em módulo que não pergunta.
+ */
+export function declaredComparison(r: StoredResult): DeclaredComparison | null {
+  const id = r.module;
+  if (!isDeclarable(id)) return null;
+  const code = sanitizeDeclared(id, r.declared);
+  if (typeof code !== 'string') return null;
+  const base = { module: id, code, label: declaredLabel(id, code) };
+
+  if (id === 'mbti') {
+    const s = r.summary as MbtiSummary;
+    const agrees = code === s.top;
+    const p = s.ranking.find((x) => x.code === code)?.p ?? 0;
+    return { ...base, p, agrees, against: agrees ? [] : mbtiAgainst(s, code, r.answers) };
+  }
+  if (id === 'eneagrama') {
+    const s = r.summary as EnneaSummary;
+    const type = Number(code.slice(-1));
+    const agrees = type === s.top;
+    const p = s.types.find((t) => t.type === type)?.p ?? 0;
+    const inst = code.length > 1 ? (code.slice(0, -1) as Instinct) : null;
+    const instinct = inst ? { inst, p: s.instincts.find((x) => x.inst === inst)?.p ?? 0 } : undefined;
+    return {
+      ...base,
+      p,
+      agrees,
+      ...(instinct ? { instinct } : {}),
+      against: agrees ? [] : enneaAgainst(s, type, r.answers),
+    };
+  }
+  const s = r.summary as ApSummary;
+  const agrees = code === s.top;
+  const p = s.ranking.find((x) => x.code === code)?.p ?? 0;
+  return { ...base, p, agrees, against: agrees ? [] : apAgainst(code, r.answers) };
 }

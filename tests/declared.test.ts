@@ -1,7 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DECLARABLE, declaredLabel, declaredOptions, isDeclarable, sanitizeDeclared } from '../src/lib/declared';
-import { getItems } from '../src/lib/modules';
-import type { Answers, ModuleId } from '../src/lib/types';
+import { LIKERT_LABELS } from '../src/lib/data/questions/bigfive';
+import { AP_QUESTIONS } from '../src/lib/data/questions/ap';
+import { ENNEA_QUESTIONS } from '../src/lib/data/questions/eneagrama';
+import { MBTI_QUESTIONS } from '../src/lib/data/questions/mbti';
+import {
+  DECLARABLE,
+  declaredComparison,
+  declaredLabel,
+  declaredOptions,
+  isDeclarable,
+  sanitizeDeclared,
+} from '../src/lib/declared';
+import { buildResult, getItems } from '../src/lib/modules';
+import type { Answers, ModuleId, StoredResult } from '../src/lib/types';
 
 // ---------------------------------------------------------------- localStorage em memória
 
@@ -149,5 +160,107 @@ describe('palpite: armazenamento no navegador', () => {
     expect(r.mbti!.declared).toBe('INFP');
     expect(r.ap).toBeDefined();
     expect(r.ap!.declared).toBeUndefined();
+  });
+});
+
+// ---------------------------------------------------------------- Comparação
+
+function stored(id: ModuleId, answers: Answers, declared?: string | null): StoredResult {
+  const base = buildResult(id, answers, {}, {}, '2026-12-21T00:00:00.000Z');
+  const r = { ...base, answers, picks: {}, times: {} } as StoredResult;
+  if (declared !== undefined) r.declared = declared;
+  return r;
+}
+
+describe('palpite: comparação com o resultado', () => {
+  const mbtiAllA = answersFor('mbti', 0); // "com certeza" na frase A (1ª letra) em tudo
+
+  it('MBTI: palpite diferente mostra as 3 respostas que mais pesaram contra', () => {
+    const r = stored('mbti', mbtiAllA, 'INFP');
+    expect((r.summary as { top: unknown }).top).toBe('ESTJ');
+    const c = declaredComparison(r)!;
+    expect(c.agrees).toBe(false);
+    expect(c.code).toBe('INFP');
+    expect(c.label).toBe('INFP');
+    expect(c.p).toBe((r.summary as { ranking: { code: string; p: number }[] }).ranking.find((x) => x.code === 'INFP')!.p);
+    expect(c.against).toHaveLength(3);
+    for (const a of c.against) {
+      expect(a.answer).toBe('com certeza');
+      const q = MBTI_QUESTIONS.find((x) => x.id === a.id)!;
+      expect(a.text).toBe(q.a);
+    }
+  });
+
+  it('MBTI: palpite igual ao resultado concorda e não lista nada', () => {
+    const c = declaredComparison(stored('mbti', mbtiAllA, 'ESTJ'))!;
+    expect(c.agrees).toBe(true);
+    expect(c.against).toEqual([]);
+  });
+
+  it('MBTI: só lista itens dos eixos em que o palpite perde', () => {
+    const c = declaredComparison(stored('mbti', mbtiAllA, 'ESTP'))!;
+    expect(c.agrees).toBe(false);
+    for (const a of c.against) expect(MBTI_QUESTIONS.find((x) => x.id === a.id)!.axis).toBe('JP');
+  });
+
+  it('Eneagrama: lista respostas baixas do tipo do palpite e altas do tipo vencedor', () => {
+    const ans: Answers = Object.fromEntries(ENNEA_QUESTIONS.map((q) => [q.id, q.target === 8 ? 5 : 1]));
+    const r = stored('eneagrama', ans, '4');
+    expect((r.summary as { top: unknown }).top).toBe(8);
+    const c = declaredComparison(r)!;
+    expect(c.agrees).toBe(false);
+    expect(c.label).toBe('Tipo 4');
+    expect(c.against).toHaveLength(3);
+    for (const a of c.against) {
+      expect([LIKERT_LABELS[0], LIKERT_LABELS[4]]).toContain(a.answer);
+      expect([4, 8]).toContain(ENNEA_QUESTIONS.find((x) => x.id === a.id)!.target);
+    }
+  });
+
+  it('Eneagrama: tipo certo concorda e o instinto do palpite ganha sua chance', () => {
+    const ans: Answers = Object.fromEntries(ENNEA_QUESTIONS.map((q) => [q.id, q.target === 8 ? 5 : 1]));
+    const c = declaredComparison(stored('eneagrama', ans, 'sx8'))!;
+    expect(c.agrees).toBe(true);
+    expect(c.against).toEqual([]);
+    expect(c.instinct?.inst).toBe('sx');
+    expect(c.instinct!.p).toBeGreaterThan(0);
+    expect(declaredComparison(stored('eneagrama', ans, '8'))!.instinct).toBeUndefined();
+  });
+
+  it('Psicosofia: com tudo na 1ª posição, nunca lista o aspecto que o palpite põe em 1º', () => {
+    const r = stored('ap', answersFor('ap', 1), 'FELV');
+    const c = declaredComparison(r)!;
+    expect(c.against.length).toBeLessThanOrEqual(3);
+    for (const a of c.against) {
+      const q = AP_QUESTIONS.find((x) => x.id === a.id)!;
+      expect(q.aspect).not.toBe('F');
+      expect(a.answer).toBe(q.options[0]);
+      expect(a.text).toBe(q.prompt);
+    }
+  });
+
+  it('Psicosofia: respostas que seguem VLEF contra o palpite FELV', () => {
+    const pos = { V: 1, L: 2, E: 3, F: 4 } as const;
+    const ans: Answers = Object.fromEntries(AP_QUESTIONS.map((q) => [q.id, pos[q.aspect]]));
+    const r = stored('ap', ans, 'FELV');
+    expect((r.summary as { top: unknown }).top).toBe('VLEF');
+    const c = declaredComparison(r)!;
+    expect(c.agrees).toBe(false);
+    expect(c.against).toHaveLength(3);
+    // V (1ª → palpite 4ª) e F (4ª → palpite 1ª) distam 3 posições; L e E distam 1.
+    for (const a of c.against) expect(['V', 'F']).toContain(AP_QUESTIONS.find((x) => x.id === a.id)!.aspect);
+  });
+
+  it('sem palpite, "Não sei" ou Big Five não há comparação', () => {
+    expect(declaredComparison(stored('mbti', mbtiAllA))).toBeNull();
+    expect(declaredComparison(stored('mbti', mbtiAllA, null))).toBeNull();
+    expect(declaredComparison(stored('bigfive', answersFor('bigfive', 3), 'INFP'))).toBeNull();
+  });
+
+  it('não altera o resultado recebido', () => {
+    const r = stored('mbti', mbtiAllA, 'INFP');
+    const copy = structuredClone(r);
+    declaredComparison(r);
+    expect(r).toEqual(copy);
   });
 });
