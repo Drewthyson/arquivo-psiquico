@@ -1,0 +1,29 @@
+# dependências
+node_modules/
+
+# build
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# testes
+coverage/
+
+# ambiente (nunca versionar chaves)
+.env
+.env*.local
+.env.development
+.env.production
+
+# vercel
+.vercel/
+
+# sistema
+.DS_Store
+Thumbs.db
+npm-debug.log*
+
+# Configuração local do Claude
+.claude/

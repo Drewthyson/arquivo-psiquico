@@ -1,0 +1,21 @@
+import Link from 'next/link';
+import { BASIS_INFO, SYSTEM_BY_ID, type CardData } from '@/lib/data/systems';
+
+export function BasisTag({ basis }: { basis: CardData['basis'] }) {
+  return <span className={`tag basis-${basis}`}>{BASIS_INFO[basis].label}</span>;
+}
+
+export function FichaCard({ card }: { card: CardData }) {
+  return (
+    <Link href={`/ficha/${card.slug}`} className="ficha-card">
+      <span className="code">{card.code}</span>
+      <span className="title">{card.title}</span>
+      <span className="tagline">{card.tagline}</span>
+      <p className="summary">{card.summary}</p>
+      <span className="meta">
+        <span className="tag tag-ink">{SYSTEM_BY_ID[card.system].name}</span>
+        <BasisTag basis={card.basis} />
+      </span>
+    </Link>
+  );
+}

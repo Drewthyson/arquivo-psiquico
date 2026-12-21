@@ -1,0 +1,408 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { LIKERT_LABELS } from '@/lib/data/questions/bigfive';
+import { getItems, MODULES } from '@/lib/modules';
+import { hashString, seededShuffle } from '@/lib/scoring/stats';
+import {
+  clearProgress,
+  completeModule,
+  isPersistent,
+  loadProgress,
+  loadResults,
+  newProgress,
+  saveProgress,
+  type Progress,
+} from '@/lib/storage';
+import type { ModuleId, QuizItem } from '@/lib/types';
+
+const BIPOLAR_LABELS: [string, string][] = [
+  ['Com certeza', 'A'],
+  ['Mais para', 'A'],
+  ['Mais para', 'B'],
+  ['Com certeza', 'B'],
+];
+
+interface DisplayOption {
+  display: number;
+  value: number;
+  label: string;
+  sub?: string;
+}
+
+interface Display {
+  options: DisplayOption[];
+  left?: string;
+  right?: string;
+}
+
+/** Monta as opções na ordem de tela (sorteada de forma estável para cada pessoa). */
+function buildDisplay(item: QuizItem, seed: number): Display {
+  const h = hashString(`${seed}:${item.id}`);
+  if (item.kind === 'bipolar') {
+    const swap = (h & 1) === 1;
+    return {
+      left: swap ? item.b : item.a,
+      right: swap ? item.a : item.b,
+      options: BIPOLAR_LABELS.map(([label, sub], d) => ({ display: d, value: swap ? 3 - d : d, label, sub })),
+    };
+  }
+  if (item.kind === 'likert') {
+    return { options: LIKERT_LABELS.map((label, d) => ({ display: d, value: d + 1, label })) };
+  }
+  return {
+    options: seededShuffle(item.options, h).map((o, d) => ({ display: d, value: o.value, label: o.text })),
+  };
+}
+
+export function Quiz({ moduleId }: { moduleId: ModuleId }) {
+  const def = MODULES[moduleId];
+  const items = useMemo(() => getItems(moduleId), [moduleId]);
+  const router = useRouter();
+
+  const [p, setP] = useState<Progress | null>(null);
+  const [resumed, setResumed] = useState(false);
+  const [hasResult, setHasResult] = useState(false);
+  const [persist, setPersist] = useState(true);
+  const [finishing, setFinishing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const shownAt = useRef(0);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const timer = useRef<number | null>(null);
+  const latest = useRef<{ p: Progress | null; answer: (o: DisplayOption) => void; go: (i: number) => void; finish: () => void }>({
+    p: null,
+    answer: () => {},
+    go: () => {},
+    finish: () => {},
+  });
+
+  // Carrega progresso salvo (só no navegador, depois da hidratação).
+  useEffect(() => {
+    const saved = loadProgress(moduleId);
+    const prog = saved ?? newProgress(moduleId);
+    prog.index = Math.min(Math.max(0, prog.index), items.length - 1);
+    setResumed(Boolean(saved && Object.keys(saved.answers).length > 0));
+    setHasResult(Boolean(loadResults()[moduleId]));
+    setPersist(isPersistent());
+    setP(prog);
+  }, [moduleId, items.length]);
+
+  // A cada pergunta nova: zera o cronômetro e leva o foco ao enunciado (leitores de tela anunciam a pergunta).
+  const firstShow = useRef(true);
+  useEffect(() => {
+    if (p === null) return;
+    shownAt.current = performance.now();
+    if (firstShow.current) {
+      firstShow.current = false;
+      return;
+    }
+    headingRef.current?.focus();
+  }, [p?.index, p === null]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(
+    () => () => {
+      if (timer.current) window.clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  // Atalhos de teclado: 1–5 respondem, ← → navegam, Enter avança.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const cur = latest.current;
+      if (!cur.p || e.altKey || e.ctrlKey || e.metaKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      const item = items[cur.p.index];
+      const display = buildDisplay(item, cur.p.seed);
+      const n = Number(e.key);
+      if (Number.isInteger(n) && n >= 1 && n <= display.options.length) {
+        e.preventDefault();
+        cur.answer(display.options[n - 1]);
+      } else if (e.key === 'ArrowLeft') {
+        cur.go(cur.p.index - 1);
+      } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+        if (cur.p.answers[item.id] === undefined) return;
+        if (cur.p.index < items.length - 1) cur.go(cur.p.index + 1);
+        else if (e.key === 'Enter') cur.finish();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [items]);
+
+  if (!p) {
+    return (
+      <div className="quiz">
+        <p className="muted mono">Carregando o questionário…</p>
+      </div>
+    );
+  }
+
+  const progress = p;
+  const ids = new Set(items.map((i) => i.id));
+  const answeredCount = Object.keys(progress.answers).filter((k) => ids.has(k)).length;
+  const firstUnanswered = items.findIndex((i) => progress.answers[i.id] === undefined);
+  const maxReachable = firstUnanswered === -1 ? items.length - 1 : firstUnanswered;
+  const item = items[progress.index];
+  const display = buildDisplay(item, progress.seed);
+  const value = progress.answers[item.id];
+  const allDone = answeredCount === items.length;
+  const isLast = progress.index === items.length - 1;
+
+  const commit = (next: Progress) => {
+    setP(next);
+    saveProgress(next);
+  };
+
+  const go = (index: number, base: Progress = progress) => {
+    if (timer.current) window.clearTimeout(timer.current);
+    const i = Math.min(Math.max(0, index), items.length - 1);
+    const pending = items.findIndex((it) => base.answers[it.id] === undefined);
+    const max = pending === -1 ? items.length - 1 : pending;
+    if (i > max || i === base.index) return; // não pula perguntas sem resposta
+    commit({ ...base, index: i });
+  };
+
+  const answer = (opt: DisplayOption) => {
+    const first = progress.answers[item.id] === undefined;
+    const elapsed = Math.round(performance.now() - shownAt.current);
+    const next: Progress = {
+      ...progress,
+      answers: { ...progress.answers, [item.id]: opt.value },
+      picks: { ...progress.picks, [item.id]: opt.display },
+      times: first ? { ...progress.times, [item.id]: elapsed } : progress.times,
+    };
+    commit(next);
+    if (timer.current) window.clearTimeout(timer.current);
+    if (progress.index < items.length - 1) {
+      timer.current = window.setTimeout(() => go(next.index + 1, next), 260);
+    }
+  };
+
+  const finish = () => {
+    if (!allDone || finishing) return;
+    if (timer.current) window.clearTimeout(timer.current);
+    setFinishing(true);
+    setError(null);
+    try {
+      completeModule(progress);
+      router.push(`/resultado#${moduleId}`);
+    } catch (e) {
+      console.error(e);
+      setError('Não foi possível calcular o resultado. Suas respostas continuam salvas — tente de novo ou recomece o módulo.');
+      setFinishing(false);
+    }
+  };
+
+  const restart = () => {
+    if (!window.confirm('Apagar as respostas deste módulo e começar de novo?')) return;
+    clearProgress(moduleId);
+    const fresh = newProgress(moduleId);
+    setResumed(false);
+    commit(fresh);
+  };
+
+  latest.current = { p: progress, answer, go: (i) => go(i), finish };
+
+  const groupLabel = `pergunta-${item.id}`;
+
+  return (
+    <div className="quiz">
+      <div className="quiz-top">
+        <div>
+          <p className="eyebrow">
+            Módulo {def.short} · {def.minutes} min
+          </p>
+          <h1 style={{ fontSize: 'clamp(1.5rem, 4vw, 2.2rem)', margin: 0 }}>{def.title}</h1>
+        </div>
+        <span className="mono" aria-live="polite">
+          {String(answeredCount).padStart(2, '0')} / {items.length} respondidas
+        </span>
+      </div>
+      <div
+        className="progress"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={items.length}
+        aria-valuenow={answeredCount}
+        aria-label="Progresso"
+      >
+        <span style={{ width: `${(answeredCount / items.length) * 100}%` }} />
+      </div>
+
+      {progress.index === 0 && answeredCount === 0 && (
+        <div className="notice notice-info">
+          <strong>Como responder</strong>
+          <p>{def.instructions}</p>
+        </div>
+      )}
+      {resumed && (
+        <div className="notice notice-ok">
+          <strong>Continuando de onde você parou</strong>
+          <p>
+            Suas respostas anteriores foram recuperadas.{' '}
+            <button type="button" className="btn btn-link" onClick={restart}>
+              Prefiro recomeçar
+            </button>
+          </p>
+        </div>
+      )}
+      {hasResult && answeredCount === 0 && (
+        <div className="notice notice-warn">
+          <strong>Você já tem um resultado neste módulo</strong>
+          <p>
+            Ao concluir de novo, ele será substituído. <Link href="/resultado">Ver o dossiê atual</Link>
+          </p>
+        </div>
+      )}
+      {!persist && (
+        <div className="notice notice-bad">
+          <strong>Seu navegador não está deixando salvar</strong>
+          <p>Talvez seja uma aba anônima. Você pode responder normalmente, mas não feche a aba até ver o resultado.</p>
+        </div>
+      )}
+
+      <div className="question">
+        <p className="eyebrow">
+          Pergunta {progress.index + 1} de {items.length}
+        </p>
+
+        {item.kind === 'bipolar' && (
+          <>
+            <h2 id={groupLabel} ref={headingRef} tabIndex={-1}>
+              {item.prompt}
+            </h2>
+            <div className="bipolar">
+              <div className="statement">
+                <span className="letter">A</span>
+                <span>{display.left}</span>
+              </div>
+              <div className="statement">
+                <span className="letter">B</span>
+                <span>{display.right}</span>
+              </div>
+            </div>
+            <div className="scale4" role="radiogroup" aria-labelledby={groupLabel}>
+              {display.options.map((o) => (
+                <button
+                  key={o.display}
+                  type="button"
+                  role="radio"
+                  aria-checked={value === o.value}
+                  className="opt"
+                  onClick={() => answer(o)}
+                >
+                  <span>{o.label}</span>
+                  <strong className="mono">{o.sub}</strong>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {item.kind === 'likert' && (
+          <>
+            <h2 id={groupLabel} ref={headingRef} tabIndex={-1}>
+              “{item.text}”
+            </h2>
+            <div className="scale5" role="radiogroup" aria-labelledby={groupLabel}>
+              {display.options.map((o) => (
+                <button
+                  key={o.display}
+                  type="button"
+                  role="radio"
+                  aria-checked={value === o.value}
+                  className="opt"
+                  onClick={() => answer(o)}
+                >
+                  <span className="key">{o.display + 1}</span>
+                  <span>{o.label}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {item.kind === 'choice' && (
+          <>
+            <h2 id={groupLabel} ref={headingRef} tabIndex={-1}>
+              {item.prompt}
+            </h2>
+            <div className="choice-list" role="radiogroup" aria-labelledby={groupLabel}>
+              {display.options.map((o) => (
+                <button
+                  key={o.display}
+                  type="button"
+                  role="radio"
+                  aria-checked={value === o.value}
+                  className="opt"
+                  onClick={() => answer(o)}
+                >
+                  <span className="key">{'ABCD'[o.display]}</span>
+                  <span>{o.label}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      {error && (
+        <div className="notice notice-bad" role="alert">
+          <p>{error}</p>
+        </div>
+      )}
+
+      <div className="quiz-nav">
+        <button type="button" className="btn" onClick={() => go(progress.index - 1)} disabled={progress.index === 0}>
+          ← Voltar
+        </button>
+        {isLast || allDone ? (
+          <button type="button" className="btn btn-primary" onClick={finish} disabled={!allDone || finishing}>
+            {finishing ? 'Calculando…' : allDone ? 'Concluir e ver resultado →' : `Faltam ${items.length - answeredCount}`}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-blue"
+            onClick={() => go(progress.index + 1)}
+            disabled={value === undefined}
+          >
+            Próxima →
+          </button>
+        )}
+      </div>
+
+      <div className="dots" aria-label="Ir para a pergunta">
+        {items.map((it, i) => (
+          <button
+            key={it.id}
+            type="button"
+            className="dot"
+            data-done={progress.answers[it.id] !== undefined}
+            aria-current={i === progress.index ? 'step' : undefined}
+            disabled={i > maxReachable}
+            onClick={() => go(i)}
+            aria-label={`Pergunta ${i + 1}${progress.answers[it.id] !== undefined ? ' (respondida)' : ''}`}
+          >
+            {i + 1}
+          </button>
+        ))}
+      </div>
+
+      <p className="kbd-hint">
+        Atalhos: teclas 1–{display.options.length} respondem · ← → navegam · o progresso é salvo a cada resposta.
+      </p>
+      <p className="kbd-hint">
+        <button type="button" className="btn btn-link" onClick={restart}>
+          Recomeçar este módulo
+        </button>{' '}
+        · <Link href="/teste">Voltar para os módulos</Link>
+      </p>
+    </div>
+  );
+}

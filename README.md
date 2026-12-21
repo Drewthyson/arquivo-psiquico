@@ -1,0 +1,91 @@
+# Arquivo Psíquico · Ed. #02
+
+Almanaque independente de tipologia — MBTI, Big Five, Eneagrama, Psicosofia, Socionics e Signos — com **selo de base
+teórica em cada ficha** e **a probabilidade real de cada resultado**, em vez de rótulos com falsa certeza.
+
+## O que este projeto faz diferente
+
+| Problema comum em testes online | Como este site resolve |
+| --- | --- |
+| Porcentagens de confiança que se contradizem | Uma única medida: a probabilidade de cada hipótese, calculada a partir das respostas |
+| Um sistema “corrige” o outro para parecer coerente | Cada módulo é calculado sozinho; MBTI × Big Five é só um comentário |
+| Perguntas diferentes a cada vez | Conjunto fixo por versão; só a posição das opções é embaralhada |
+| Clicar sempre na mesma opção gera um tipo “confiante” | Alertas de pressa, padrão repetitivo, aquiescência e autoimagem |
+| Empate técnico vira resultado definitivo | Eixos indefinidos aparecem como “x” e o veredito diz “inconclusivo” |
+| Dados presos no navegador | Exportar / importar arquivo e link opcional, com exclusão pelo próprio usuário |
+| Resultado calculado no navegador e aceito pelo servidor | O servidor recalcula tudo a partir das respostas brutas |
+
+## Stack (tudo no plano gratuito)
+
+- **Next.js 16** (App Router) + React 19 + TypeScript — hospedado na **Vercel** (Hobby).
+- **Supabase** (Postgres) — opcional; só é usado para links compartilháveis, retorno dos usuários e médias da
+  comunidade. Sem ele, o site funciona inteiro no navegador.
+- **Vitest** para os testes do motor de pontuação e do conteúdo.
+
+## Rodar no computador
+
+Requer Node.js 20.9 ou mais novo.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm test           # testes automáticos
+npm run typecheck  # checagem de tipos
+npm run build      # build de produção (aplica o esquema do banco se houver variáveis)
+```
+
+Para testar os recursos online localmente, copie `.env.example` para `.env.local` e preencha com os dados do seu
+projeto Supabase. **Nunca faça commit de `.env.local`.**
+
+## Publicar (GitHub → Vercel → Supabase)
+
+1. Envie o repositório para o GitHub.
+2. Na Vercel: **Add New → Project → Import** o repositório. Framework: Next.js (detectado sozinho).
+3. Na Vercel, aba **Storage** (ou **Integrations**) do projeto: adicione **Supabase**. A integração cria o banco e
+   as variáveis de ambiente (`SUPABASE_URL`, chave secreta, `POSTGRES_URL_NON_POOLING`…) automaticamente.
+4. Faça um novo deploy (Deployments → Redeploy). O build roda `scripts/migrate.mjs`, que cria as tabelas.
+5. Confira `https://SEU-SITE.vercel.app/api/health` — deve responder `"db":"ok"`.
+
+Se o passo 4 não conseguir criar as tabelas, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) no
+**SQL Editor** do Supabase e rode. O script é idempotente.
+
+O arquivo `vercel.json` agenda uma chamada diária a `/api/health`, o que mantém o projeto gratuito do Supabase ativo
+(projetos sem uso por 7 dias são pausados).
+
+## Segurança e privacidade
+
+- As tabelas têm **RLS ativado sem políticas**: as chaves públicas não acessam nada. Só o servidor, com a chave
+  secreta (nunca exposta ao navegador), lê e grava.
+- Respostas individuais só são guardadas com consentimento explícito (caixa desmarcada por padrão).
+- O link de exclusão usa um código secreto de 32 caracteres; o banco guarda apenas o hash SHA-256.
+- Corpo das requisições limitado, validação estrita das respostas, limite de envios por IP (sem gravar o IP).
+- Cabeçalhos de segurança em `next.config.ts`.
+
+## Editar perguntas ou o cálculo
+
+As perguntas ficam em `src/lib/data/questions/` e o cálculo em `src/lib/scoring/`.
+**Sempre que mudar perguntas ou cálculo, altere a `version` do módulo em `src/lib/modules.ts`.** Isso invalida
+progresso e resultados antigos no navegador, em vez de misturar versões. Depois rode `npm test`.
+
+## Estrutura
+
+```
+src/
+  app/                 páginas (acervo, fichas, testes, dossiê, metodologia…) e rotas de API
+  components/          interface (questionário, dossiê, compartilhamento…)
+  lib/
+    data/              fichas, perguntas, glossário e fontes
+    scoring/           estatística e pontuação de cada módulo
+    modules.ts         registro dos módulos, validação e cálculo
+    storage.ts         armazenamento local à prova de falhas
+    share.ts           validação e recálculo do que vai para o servidor
+supabase/schema.sql    esquema do banco
+scripts/migrate.mjs    aplica o esquema no build
+tests/                 testes automáticos
+```
+
+## Aviso
+
+Conteúdo educativo e de autoconhecimento. Não é diagnóstico psicológico. MBTI e Myers-Briggs Type Indicator são
+marcas da The Myers-Briggs Company; este projeto não tem afiliação com ela e não usa o instrumento oficial. Os itens do
+Big Five vêm do International Personality Item Pool (IPIP), de domínio público.

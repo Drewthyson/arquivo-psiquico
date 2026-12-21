@@ -1,0 +1,284 @@
+// Armazenamento no navegador, à prova de falhas:
+// - toda leitura/escrita tem try/catch (modo anônimo, armazenamento cheio ou bloqueado);
+// - dados de versões antigas do teste são descartados em vez de quebrar a página;
+// - se o localStorage não funcionar, usamos memória e avisamos a interface.
+
+import { buildResult, getItems, isModuleId, MODULE_IDS, MODULES, sanitizeNumberMap, validateAnswers } from './modules';
+import type { Answers, ModuleId, ResultsMap, StoredResult } from './types';
+
+const PREFIX = 'arquivo-psiquico:v2:';
+const memory = new Map<string, string>();
+let persistent: boolean | null = null;
+
+function storageOk(): boolean {
+  if (persistent !== null) return persistent;
+  try {
+    const k = PREFIX + '__teste__';
+    window.localStorage.setItem(k, '1');
+    window.localStorage.removeItem(k);
+    persistent = true;
+  } catch {
+    persistent = false;
+  }
+  return persistent;
+}
+
+/** false quando o navegador não deixa salvar (os dados somem ao fechar a aba). */
+export function isPersistent(): boolean {
+  return typeof window !== 'undefined' && storageOk();
+}
+
+function readRaw(key: string): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return storageOk() ? window.localStorage.getItem(PREFIX + key) : memory.get(key) ?? null;
+  } catch {
+    return memory.get(key) ?? null;
+  }
+}
+
+function writeRaw(key: string, value: string | null): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (storageOk()) {
+      if (value === null) window.localStorage.removeItem(PREFIX + key);
+      else window.localStorage.setItem(PREFIX + key, value);
+      return true;
+    }
+  } catch {
+    // cai para a memória
+  }
+  if (value === null) memory.delete(key);
+  else memory.set(key, value);
+  return false;
+}
+
+function readJson<T>(key: string): T | null {
+  const raw = readRaw(key);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    writeRaw(key, null); // dado corrompido: descarta
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------- Progresso
+
+export interface Progress {
+  module: ModuleId;
+  version: string;
+  seed: number;
+  answers: Answers;
+  picks: Record<string, number>;
+  times: Record<string, number>;
+  index: number;
+  startedAt: string;
+  updatedAt: string;
+}
+
+export function newProgress(module: ModuleId): Progress {
+  const now = new Date().toISOString();
+  return {
+    module,
+    version: MODULES[module].version,
+    seed: Math.floor(Math.random() * 2 ** 31),
+    answers: {},
+    picks: {},
+    times: {},
+    index: 0,
+    startedAt: now,
+    updatedAt: now,
+  };
+}
+
+export function loadProgress(module: ModuleId): Progress | null {
+  const p = readJson<Progress>(`progress:${module}`);
+  if (!p || p.module !== module || p.version !== MODULES[module].version) return null;
+  if (typeof p.seed !== 'number' || typeof p.answers !== 'object' || p.answers === null) return null;
+  return {
+    ...p,
+    picks: p.picks ?? {},
+    times: p.times ?? {},
+    index: Number.isInteger(p.index) && p.index >= 0 ? p.index : 0,
+  };
+}
+
+export function saveProgress(p: Progress): boolean {
+  return writeRaw(`progress:${p.module}`, JSON.stringify({ ...p, updatedAt: new Date().toISOString() }));
+}
+
+export function clearProgress(module: ModuleId): void {
+  writeRaw(`progress:${module}`, null);
+}
+
+// ---------------------------------------------------------------- Resultados
+
+/** Lê resultados salvos, descartando os de versões antigas ou inválidos. */
+export function loadResults(): ResultsMap {
+  const raw = readJson<Record<string, StoredResult>>('results');
+  const out: ResultsMap = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const id of MODULE_IDS) {
+    const r = raw[id];
+    if (!r || r.module !== id || r.version !== MODULES[id].version) continue;
+    if (validateAnswers(id, r.answers) !== null) continue;
+    (out as Record<ModuleId, StoredResult>)[id] = r;
+  }
+  return out;
+}
+
+export function saveResult(result: StoredResult): boolean {
+  const all = loadResults() as Record<string, StoredResult>;
+  all[result.module] = result;
+  return writeRaw('results', JSON.stringify(all));
+}
+
+export function removeResult(module: ModuleId): void {
+  const all = loadResults() as Record<string, StoredResult>;
+  delete all[module];
+  writeRaw('results', JSON.stringify(all));
+}
+
+/**
+ * Lê os resultados e RECALCULA resumo e qualidade a partir das respostas.
+ * Assim um dado corrompido ou editado à mão nunca chega à tela.
+ */
+export function loadVerifiedResults(): ResultsMap {
+  const raw = loadResults();
+  const out: ResultsMap = {};
+  for (const id of MODULE_IDS) {
+    const r = raw[id];
+    if (!r) continue;
+    try {
+      const picks = sanitizeNumberMap(id, r.picks, 10);
+      const times = sanitizeNumberMap(id, r.times, 3_600_000);
+      const completedAt = typeof r.completedAt === 'string' ? r.completedAt : new Date().toISOString();
+      const base = buildResult(id, r.answers, picks, times, completedAt);
+      (out as Record<ModuleId, StoredResult>)[id] = { ...base, answers: r.answers, picks, times };
+    } catch {
+      // módulo ilegível: ignorado
+    }
+  }
+  return out;
+}
+
+/** Finaliza um módulo: calcula e guarda o resultado, e apaga o progresso. */
+export function completeModule(p: Progress): StoredResult {
+  const known = new Set(getItems(p.module).map((i) => i.id));
+  const answers: Answers = {};
+  for (const [k, v] of Object.entries(p.answers)) if (known.has(k)) answers[k] = v;
+  const problem = validateAnswers(p.module, answers);
+  if (problem) throw new Error(problem);
+  const picks = sanitizeNumberMap(p.module, p.picks, 10);
+  const times = sanitizeNumberMap(p.module, p.times, 3_600_000);
+  const base = buildResult(p.module, answers, picks, times);
+  const stored: StoredResult = { ...base, answers, picks, times };
+  saveResult(stored);
+  clearProgress(p.module);
+  return stored;
+}
+
+// ---------------------------------------------------------------- Pequenos registros locais
+
+export function readLocal<T>(key: string): T | null {
+  return readJson<T>(`x:${key}`);
+}
+
+export function writeLocal(key: string, value: unknown): void {
+  writeRaw(`x:${key}`, value === null || value === undefined ? null : JSON.stringify(value));
+}
+
+/** Apaga tudo o que este site guardou neste navegador. */
+export function clearAll(): void {
+  memory.clear();
+  if (typeof window === 'undefined' || !storageOk()) return;
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const k = window.localStorage.key(i);
+      if (k && k.startsWith(PREFIX)) keys.push(k);
+    }
+    keys.forEach((k) => window.localStorage.removeItem(k));
+  } catch {
+    // nada a fazer
+  }
+}
+
+// ---------------------------------------------------------------- Link compartilhado
+
+export interface ShareInfo {
+  id: string;
+  token: string;
+  savedAt: string;
+  /** Quais módulos (e de quando) estão no link salvo. */
+  signature: string;
+}
+
+export function resultsSignature(results: ResultsMap): string {
+  return MODULE_IDS.filter((id) => results[id])
+    .map((id) => `${id}@${results[id]!.completedAt}`)
+    .join('|');
+}
+
+export function loadShare(): ShareInfo | null {
+  const s = readJson<ShareInfo>('share');
+  if (!s || typeof s.id !== 'string' || typeof s.token !== 'string') return null;
+  return s;
+}
+
+export function saveShare(s: ShareInfo | null): void {
+  writeRaw('share', s ? JSON.stringify(s) : null);
+}
+
+// ---------------------------------------------------------------- Exportar / importar
+
+export interface ExportFile {
+  app: 'arquivo-psiquico';
+  format: 2;
+  exportedAt: string;
+  results: ResultsMap;
+}
+
+export function exportResults(): ExportFile {
+  return { app: 'arquivo-psiquico', format: 2, exportedAt: new Date().toISOString(), results: loadResults() };
+}
+
+/** Importa um arquivo exportado. Recalcula tudo a partir das respostas (nunca confia no resumo do arquivo). */
+export function importResults(text: string): { imported: ModuleId[]; skipped: string[] } {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('O arquivo não é um JSON válido.');
+  }
+  const file = data as Partial<ExportFile>;
+  if (!file || file.app !== 'arquivo-psiquico' || !file.results || typeof file.results !== 'object') {
+    throw new Error('Este arquivo não parece ser uma exportação do Arquivo Psíquico.');
+  }
+  const imported: ModuleId[] = [];
+  const skipped: string[] = [];
+  for (const [id, r] of Object.entries(file.results as Record<string, Partial<StoredResult>>)) {
+    if (!isModuleId(id) || !r) {
+      skipped.push(id);
+      continue;
+    }
+    if (r.version !== MODULES[id].version) {
+      skipped.push(`${MODULES[id].short} (versão antiga do teste)`);
+      continue;
+    }
+    if (validateAnswers(id, r.answers) !== null) {
+      skipped.push(`${MODULES[id].short} (respostas incompletas)`);
+      continue;
+    }
+    const answers = r.answers as Answers;
+    const picks = sanitizeNumberMap(id, r.picks, 10);
+    const times = sanitizeNumberMap(id, r.times, 3_600_000);
+    const completedAt = typeof r.completedAt === 'string' ? r.completedAt : new Date().toISOString();
+    const base = buildResult(id, answers, picks, times, completedAt);
+    saveResult({ ...base, answers, picks, times });
+    imported.push(id);
+  }
+  return { imported, skipped };
+}

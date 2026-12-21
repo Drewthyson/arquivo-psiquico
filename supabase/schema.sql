@@ -1,0 +1,65 @@
+-- Arquivo Psíquico — esquema do banco (Supabase / PostgreSQL).
+-- Idempotente: pode rodar quantas vezes quiser. É aplicado automaticamente a cada build
+-- (scripts/migrate.mjs) e também pode ser colado no SQL Editor do Supabase.
+--
+-- Segurança: RLS ligado e SEM políticas => as chaves públicas (anon/authenticated) não leem
+-- nem escrevem nada. Só o servidor do site, com a chave secreta, acessa as tabelas.
+
+begin;
+
+create table if not exists public.results (
+  id                text primary key check (id ~ '^[A-Za-z0-9]{10}$'),
+  created_at        timestamptz not null default now(),
+  app_version       text not null,
+  modules           jsonb not null,
+  quality           jsonb,
+  research_consent  boolean not null default false,
+  answers           jsonb,     -- só com consentimento
+  bigfive           jsonb,     -- médias por fator, só com consentimento
+  delete_token_hash text not null check (char_length(delete_token_hash) = 64)
+);
+
+create index if not exists results_created_at_idx on public.results (created_at desc);
+create index if not exists results_consent_idx on public.results (research_consent) where research_consent;
+
+create table if not exists public.feedback (
+  id          bigint generated always as identity primary key,
+  created_at  timestamptz not null default now(),
+  module      text not null check (module in ('mbti', 'bigfive', 'eneagrama', 'ap')),
+  result_code text check (char_length(result_code) <= 60),
+  rating      text not null check (rating in ('bateu', 'parcial', 'nao')),
+  self_type   text check (char_length(self_type) <= 40),
+  comment     text check (char_length(comment) <= 500),
+  app_version text
+);
+
+create index if not exists feedback_module_idx on public.feedback (module, created_at desc);
+
+alter table public.results enable row level security;
+alter table public.feedback enable row level security;
+
+revoke all on public.results from anon, authenticated;
+revoke all on public.feedback from anon, authenticated;
+
+-- Médias da comunidade (Big Five), só de quem autorizou e sem alerta grave de qualidade.
+create or replace view public.bigfive_norms with (security_invoker = true) as
+select
+  count(*)::int                                as n,
+  avg((bigfive ->> 'O')::float8)               as o_mean,
+  stddev_samp((bigfive ->> 'O')::float8)       as o_sd,
+  avg((bigfive ->> 'C')::float8)               as c_mean,
+  stddev_samp((bigfive ->> 'C')::float8)       as c_sd,
+  avg((bigfive ->> 'E')::float8)               as e_mean,
+  stddev_samp((bigfive ->> 'E')::float8)       as e_sd,
+  avg((bigfive ->> 'A')::float8)               as a_mean,
+  stddev_samp((bigfive ->> 'A')::float8)       as a_sd,
+  avg((bigfive ->> 'N')::float8)               as n_mean,
+  stddev_samp((bigfive ->> 'N')::float8)       as n_sd
+from public.results
+where research_consent
+  and bigfive is not null
+  and coalesce(quality ->> 'bigfive', 'ok') <> 'baixa';
+
+revoke all on public.bigfive_norms from anon, authenticated;
+
+commit;
