@@ -38,9 +38,6 @@ create index if not exists feedback_module_idx on public.feedback (module, creat
 alter table public.results enable row level security;
 alter table public.feedback enable row level security;
 
-revoke all on public.results from anon, authenticated;
-revoke all on public.feedback from anon, authenticated;
-
 -- Médias da comunidade (Big Five), só de quem autorizou e sem alerta grave de qualidade.
 create or replace view public.bigfive_norms with (security_invoker = true) as
 select
@@ -60,6 +57,26 @@ where research_consent
   and bigfive is not null
   and coalesce(quality ->> 'bigfive', 'ok') <> 'baixa';
 
-revoke all on public.bigfive_norms from anon, authenticated;
+-- Permissões explícitas (não dependem dos padrões do projeto). Os papéis só existem no
+-- Supabase; num PostgreSQL comum (desenvolvimento local) este bloco simplesmente não faz nada.
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke all on public.results, public.feedback, public.bigfive_norms from anon;
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    revoke all on public.results, public.feedback, public.bigfive_norms from authenticated;
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    grant usage on schema public to service_role;
+    grant select, insert, update, delete on public.results, public.feedback to service_role;
+    grant select on public.bigfive_norms to service_role;
+    grant usage, select on all sequences in schema public to service_role;
+  end if;
+end
+$$;
+
+-- Avisa a API do Supabase (PostgREST) para enxergar as tabelas na hora.
+notify pgrst, 'reload schema';
 
 commit;
