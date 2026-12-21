@@ -3,6 +3,8 @@
 Almanaque independente de tipologia — MBTI, Big Five, Eneagrama, Psicosofia, Socionics e Signos — com **selo de base
 teórica em cada ficha** e **a probabilidade real de cada resultado**, em vez de rótulos com falsa certeza.
 
+**No ar:** <https://arquivo-psiquico.vercel.app>
+
 ## O que este projeto faz diferente
 
 | Problema comum em testes online | Como este site resolve |
@@ -41,12 +43,19 @@ projeto Supabase. **Nunca faça commit de `.env.local`.**
 
 1. Envie o repositório para o GitHub.
 2. Na Vercel: **Add New → Project → Import** o repositório. Framework: Next.js (detectado sozinho).
-3. Na Vercel, aba **Storage** (ou **Integrations**) do projeto: adicione **Supabase**. A integração cria o banco e
-   as variáveis de ambiente (`SUPABASE_URL`, chave secreta, `POSTGRES_URL_NON_POOLING`…) automaticamente.
-4. Faça um novo deploy (Deployments → Redeploy). O build roda `scripts/migrate.mjs`, que cria as tabelas.
-5. Confira `https://SEU-SITE.vercel.app/api/health` — deve responder `"db":"ok"`.
+3. No Supabase, crie um projeto **só para este site** (não reaproveite o banco de outro sistema: a chave do servidor
+   tem acesso total ao projeto). Sugestão: região São Paulo, Data API ligada e “Grant API access to new tables
+   automatically” desligado — o `schema.sql` concede só o que o servidor usa.
+4. No Supabase, **Settings → Integrations → Vercel → Add new project connection**: ligue o projeto do Supabase ao
+   projeto da Vercel. As variáveis (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `POSTGRES_URL_NON_POOLING`…) são copiadas
+   sozinhas — ninguém precisa colar chave nenhuma.
+5. Faça um novo deploy (ou um `git push`). O build roda `scripts/migrate.mjs`, que cria as tabelas.
+6. Confira `https://SEU-SITE.vercel.app/api/health` — deve responder `"db":"ok"`.
 
-Se o passo 4 não conseguir criar as tabelas, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) no
+As funções rodam em São Paulo (`"regions": ["gru1"]` no `vercel.json`), perto do banco. Se o banco ficar em outra
+região, troque para a região da Vercel mais próxima dele.
+
+Se o passo 5 não conseguir criar as tabelas, cole o conteúdo de [`supabase/schema.sql`](supabase/schema.sql) no
 **SQL Editor** do Supabase e rode. O script é idempotente.
 
 O arquivo `vercel.json` agenda uma chamada diária a `/api/health`, o que mantém o projeto gratuito do Supabase ativo
