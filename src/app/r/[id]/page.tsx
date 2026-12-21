@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { QualityNotice } from '@/components/results/common';
+import { ChoiceMark } from '@/components/results/ChoiceMark';
 import { ModuleBody } from '@/components/results/ModuleBody';
 import { CrossCheck } from '@/components/results/ModuleResults';
+import { isContestModule } from '@/lib/contest';
 import { getResultLabels } from '@/lib/data/labels';
 import { MODULE_IDS, MODULES } from '@/lib/modules';
 import { getNorms } from '@/lib/server/norms';
@@ -79,9 +81,8 @@ export default async function SharedPage({ params }: { params: Promise<{ id: str
     else outdated.push(mid);
   }
   const ids = MODULE_IDS.filter((m) => modules[m]);
-  // Nunca confia no que está guardado. A exibição entra na tarefa 5.
+  // Nunca confia no que está guardado.
   const choices = parseChoices(data.choices, modules);
-  void choices;
   const labels = getResultLabels();
   const norms = modules.bigfive ? await getNorms().catch(() => null) : null;
   const created = new Date(String(data.created_at));
@@ -111,9 +112,11 @@ export default async function SharedPage({ params }: { params: Promise<{ id: str
 
       {ids.map((mid) => {
         const r = modules[mid]!;
+        const entry = isContestModule(mid) ? choices[mid] : undefined;
         return (
           <article key={mid} id={mid} className="result-block">
             <ModuleBody result={r} labels={labels} norms={norms} />
+            {entry && <ChoiceMark result={r} revised={entry.revised} choice={entry.choice} audience="public" />}
             <QualityNotice quality={r.quality} />
           </article>
         );

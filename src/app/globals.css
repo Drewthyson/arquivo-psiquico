@@ -833,6 +833,18 @@ section {
   padding-left: 1.2em;
 }
 
+/* Resultado oficial riscado ao lado da escolha da pessoa: continua legível e quebra linha em 375px. */
+.rasura {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  opacity: 0.75;
+  overflow-wrap: anywhere;
+}
+
+.notice p {
+  overflow-wrap: anywhere;
+}
+
 .notice-ok {
   background: var(--green-soft);
 }
