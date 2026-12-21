@@ -13,6 +13,7 @@ import { AP_QUESTIONS } from './data/questions/ap';
 import { LIKERT_LABELS } from './data/questions/bigfive';
 import { ENNEA_QUESTIONS } from './data/questions/eneagrama';
 import { MBTI_QUESTIONS } from './data/questions/mbti';
+import { leiturasFor, topsOf, type Leitura } from './leituras';
 import { buildResult, getItems, validateAnswers } from './modules';
 import { positionsOf } from './scoring/ap';
 import { MBTI_AXES, MBTI_VALUES } from './scoring/mbti';
@@ -293,6 +294,36 @@ export function otherOptions(r: StoredResult, _part: ContestPart): string[] {
   if (!isContestModule(r.module)) return [];
   const official = officialCode(r);
   return choiceOptions(r.module).filter((c) => c !== official);
+}
+
+/** No Eneagrama as leituras olham só o tipo: "sp8" vira "8". */
+function leituraCode(module: ContestModule, code: string): string {
+  return module === 'eneagrama' ? code.slice(-1) : code;
+}
+
+/** Leituras da comunidade que tocam o oficial ou algum vizinho (trocando só este módulo), sem repetir. */
+export function contestLeituras(
+  results: ResultsMap,
+  module: ContestModule,
+  neighbors: readonly { code: string; p: number }[],
+  list?: readonly Leitura[],
+): Leitura[] {
+  const tops = topsOf({
+    mbti: results.mbti?.summary,
+    eneagrama: results.eneagrama?.summary,
+    ap: results.ap?.summary,
+  });
+  const seen = new Set<string>();
+  const out: Leitura[] = [];
+  const variants = [tops, ...neighbors.map((n) => ({ ...tops, [module]: leituraCode(module, n.code) }))];
+  for (const t of variants) {
+    for (const l of leiturasFor(t, list)) {
+      if (seen.has(l.id)) continue;
+      seen.add(l.id);
+      out.push(l);
+    }
+  }
+  return out;
 }
 
 function cleanReason(raw: string): string {

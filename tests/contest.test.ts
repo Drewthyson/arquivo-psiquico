@@ -3,6 +3,7 @@ import {
   choiceBase,
   composeChoice,
   CONTEST_PARTS,
+  contestLeituras,
   isContestModule,
   isContestPart,
   MAX_REASON,
@@ -26,6 +27,7 @@ import { declaredOptions } from '../src/lib/declared';
 import { ENNEA_QUESTIONS } from '../src/lib/data/questions/eneagrama';
 import { MBTI_QUESTIONS } from '../src/lib/data/questions/mbti';
 import { getItems } from '../src/lib/modules';
+import type { Leitura } from '../src/lib/leituras';
 import { AP_VLEF, ENNEA_SP8, MBTI_ISTP, T0, T1 } from './contest-fixtures';
 
 const eiIds = MBTI_QUESTIONS.filter((q) => q.axis === 'EI').map((q) => q.id);
@@ -314,5 +316,35 @@ describe('contestação: validação e link', () => {
   it('shareChoices leva só a contagem quando há revisão sem escolha', () => {
     const r = withRevision(MBTI_ISTP, { [eiIds[0]]: 0 }, T1).result;
     expect(shareChoices({ mbti: r, ap: AP_VLEF })).toEqual({ mbti: { revised: 1, choice: null } });
+  });
+});
+
+describe('contestação: leituras do último recurso', () => {
+  const base: Omit<Leitura, 'id' | 'a'> = {
+    kind: 'tensao',
+    b: { system: 'eneagrama', types: [8] },
+    titulo: 'Teste',
+    porque: 'Teste.',
+    deducao: true,
+    fontes: [],
+  };
+  const both: Leitura = { ...base, id: 'istp-intp-8', a: { system: 'mbti', codes: ['ISTP', 'INTP'] } };
+  const estp: Leitura = { ...base, id: 'estp-8', a: { system: 'mbti', codes: ['ESTP'] } };
+  const enfj: Leitura = { ...base, id: 'enfj-8', a: { system: 'mbti', codes: ['ENFJ'] } };
+  const results = { mbti: MBTI_ISTP, eneagrama: ENNEA_SP8 };
+  const neighbors = [
+    { code: 'INTP', p: 0.2 },
+    { code: 'ESTP', p: 0.1 },
+  ];
+
+  it('une oficial e vizinhos sem repetir', () => {
+    const got = contestLeituras(results, 'mbti', neighbors, [both, estp, enfj]);
+    expect(got.map((l) => l.id)).toEqual(['istp-intp-8', 'estp-8']);
+  });
+
+  it('no Eneagrama troca só o dígito do tipo', () => {
+    const nine: Leitura = { ...base, id: 'istp-9', a: { system: 'mbti', codes: ['ISTP'] }, b: { system: 'eneagrama', types: [9] } };
+    const got = contestLeituras(results, 'eneagrama', [{ code: 'sp9', p: 0.1 }], [both, nine]);
+    expect(got.map((l) => l.id)).toEqual(['istp-intp-8', 'istp-9']);
   });
 });

@@ -47,6 +47,32 @@ describe('cartão das leituras', () => {
     expect(html({ mbti: INFP_5.mbti }, [TENSAO_FI_5])).toBe('');
   });
 
+  it('com a escolha: linha à parte com as leituras da combinação trocada', () => {
+    const t = renderToStaticMarkup(
+      createElement(LeiturasCard, {
+        summaries: INFP_5,
+        list: [TENSAO_FI_5, AFINIDADE_INFP_4],
+        choiceTops: { system: 'eneagrama', code: '4' },
+      }),
+    )
+      .replace(/<[^>]+>/g, '')
+      .replace(/\s+/g, ' ');
+    expect(t).toContain('Com a sua escolha (Eneagrama 4), a comunidade diz…');
+    expect(t).toContain(AFINIDADE_INFP_4.titulo);
+  });
+
+  it('com a escolha sem leitura curada', () => {
+    const t = renderToStaticMarkup(
+      createElement(LeiturasCard, { summaries: INFP_5, list: [TENSAO_FI_5], choiceTops: { system: 'mbti', code: 'ESTJ' } }),
+    ).replace(/<[^>]+>/g, '');
+    expect(t).toContain('Com a sua escolha (ESTJ), a comunidade diz…');
+    expect(t).toContain('Nada curado para essa combinação ainda.');
+  });
+
+  it('sem escolha, sem a linha', () => {
+    expect(text(INFP_5, [TENSAO_FI_5])).not.toContain('Com a sua escolha');
+  });
+
   it('não mexe nos resultados', () => {
     const before = JSON.stringify(INFP_5);
     html(INFP_5, [TENSAO_FI_5, AFINIDADE_INFP_4]);

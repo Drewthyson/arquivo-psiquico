@@ -2,30 +2,84 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CONTEST_PARTS, isContestModule, officialCode } from '@/lib/contest';
 import type { ResultLabels } from '@/lib/data/labels';
+import type { LeituraSystem } from '@/lib/leituras';
 import { MODULE_IDS, MODULES } from '@/lib/modules';
-import { isPersistent, loadVerifiedResults, removeResult } from '@/lib/storage';
-import type { ModuleId, Norms, ResultsMap } from '@/lib/types';
+import { clearChoice, isPersistent, loadVerifiedResults, removeResult } from '@/lib/storage';
+import type { ContestModule, ModuleId, Norms, ResultsMap, StoredResult } from '@/lib/types';
 import { ExportImport } from './ExportImport';
 import { FeedbackBox } from './FeedbackBox';
 import { QualityNotice } from './results/common';
 import { DeclaredCard } from './results/DeclaredCard';
 import { LeiturasCard } from './results/LeiturasCard';
 import { ModuleBody } from './results/ModuleBody';
+import { ChoiceMark } from './results/ChoiceMark';
 import { CrossCheck } from './results/ModuleResults';
 import { SafeBlock } from './results/SafeBlock';
 import { ShareBox } from './ShareBox';
+
+/** "Não me reconheço nisso": no MBTI e no Eneagrama abre a escolha da parte; na Psicosofia vai direto. */
+function ContestLinks({ id, result }: { id: ContestModule; result: StoredResult }) {
+  const [open, setOpen] = useState(false);
+  if (id === 'ap') {
+    return (
+      <Link href="/revisar/ap?parte=ordem" className="btn btn-small btn-link">
+        Não me reconheço nisso
+      </Link>
+    );
+  }
+  const code = officialCode(result);
+  const links =
+    id === 'mbti'
+      ? CONTEST_PARTS.mbti.map((axis, i) => ({ part: axis, label: code[i] }))
+      : [
+          { part: 'tipo', label: 'o tipo' },
+          { part: 'instinto', label: 'o instinto' },
+        ];
+  return (
+    <span className="btn-row">
+      <button type="button" className="btn btn-small btn-link" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        Não me reconheço nisso
+      </button>
+      {open && (
+        <span className="mono" style={{ fontSize: '0.85rem' }}>
+          {id === 'mbti' ? 'Qual letra não bate?' : 'O que não bate?'}{' '}
+          {links.map((l, i) => (
+            <span key={l.part}>
+              {i > 0 && ' · '}
+              <Link href={`/revisar/${id}?parte=${l.part}`}>{l.label}</Link>
+            </span>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** Escolha que entra na linha à parte das leituras: a do primeiro módulo com escolha (MBTI, Eneagrama, Psicosofia). */
+function choiceTopsOf(results: ResultsMap): { system: LeituraSystem; code: string } | null {
+  for (const id of ['mbti', 'eneagrama', 'ap'] as const) {
+    const code = results[id]?.choice?.code;
+    if (code) return { system: id, code: id === 'eneagrama' ? code.slice(-1) : code };
+  }
+  return null;
+}
 
 export function Dossie({ labels }: { labels: ResultLabels }) {
   const [results, setResults] = useState<ResultsMap | null>(null);
   const [norms, setNorms] = useState<Norms | null>(null);
   const [persist, setPersist] = useState(true);
+  const [notice, setNotice] = useState<{ revisado: boolean; chegou: boolean }>({ revisado: false, chegou: false });
 
   const reload = useCallback(() => setResults(loadVerifiedResults()), []);
 
   useEffect(() => {
     reload();
     setPersist(isPersistent());
+    // Volta da página de revisão: /resultado?revisado=mbti(&chegou=1)#mbti
+    const q = new URLSearchParams(window.location.search);
+    setNotice({ revisado: isContestModule(q.get('revisado')), chegou: q.get('chegou') === '1' });
   }, [reload]);
 
   const hasBigFive = Boolean(results?.bigfive);
@@ -77,6 +131,17 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
         </div>
       )}
 
+      {notice.revisado && (
+        <div className="notice notice-info" role="status">
+          <p>Revisão salva. O resultado foi recalculado.</p>
+        </div>
+      )}
+      {notice.chegou && (
+        <div className="notice notice-info" role="status">
+          <p>Sua revisão chegou no tipo que você tinha escolhido.</p>
+        </div>
+      )}
+
       {done.length === 0 ? (
         <div className="empty" style={{ margin: '28px 0' }}>
           <p>Seu dossiê ainda está em branco.</p>
@@ -107,12 +172,35 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
                   <ModuleBody result={r} labels={labels} norms={norms} />
                   <QualityNotice quality={r.quality} />
                   <DeclaredCard result={r} />
+                  {isContestModule(id) && (
+                    <ChoiceMark
+                      result={r}
+                      revised={r.revised?.count ?? 0}
+                      choice={r.choice ?? null}
+                      audience="self"
+                      actions={
+                        <div className="btn-row no-print">
+                          <button
+                            type="button"
+                            className="btn btn-small btn-link"
+                            onClick={() => {
+                              clearChoice(id);
+                              reload();
+                            }}
+                          >
+                            voltar ao oficial
+                          </button>
+                        </div>
+                      }
+                    />
+                  )}
                 </SafeBlock>
                 <div className="btn-row no-print" style={{ justifyContent: 'space-between' }}>
                   <span className="mono muted" style={{ fontSize: '0.75rem' }}>
                     Concluído em {new Date(r.completedAt).toLocaleString('pt-BR')}
                   </span>
                   <span className="btn-row">
+                    {isContestModule(id) && <ContestLinks id={id} result={r} />}
                     <Link href={`/teste/${id}`} className="btn btn-small">
                       Refazer
                     </Link>
@@ -146,6 +234,7 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
                     eneagrama: results.eneagrama?.summary,
                     ap: results.ap?.summary,
                   }}
+                  choiceTops={choiceTopsOf(results)}
                 />
               </SafeBlock>
             </section>

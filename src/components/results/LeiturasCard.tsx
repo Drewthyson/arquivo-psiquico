@@ -11,6 +11,7 @@ import {
   type Leitura,
   type LeituraSummaries,
   type LeituraSystem,
+  type Tops,
 } from '@/lib/leituras';
 
 function Marks({ l }: { l: Leitura }) {
@@ -56,11 +57,43 @@ function Neighbors({ l, summaries }: { l: Leitura; summaries: LeituraSummaries }
   );
 }
 
+/** Linha à parte para a escolha da pessoa: as leituras trocando aquele sistema pelo código escolhido. */
+function ChoiceLine({ tops, choice, list }: { tops: Tops; choice: { system: LeituraSystem; code: string }; list?: Leitura[] }) {
+  const hits = leiturasFor({ ...tops, [choice.system]: choice.code }, list);
+  return (
+    <div className="notice">
+      <p>
+        <b>Com a sua escolha ({systemLabel(choice.system, choice.code)}), a comunidade diz…</b>
+      </p>
+      {hits.length === 0 ? (
+        <p>Nada curado para essa combinação ainda.</p>
+      ) : (
+        <ul>
+          {hits.map((l) => (
+            <li key={l.id}>
+              {l.kind === 'tensao' ? 'Tensão' : 'Afinidade'}: {l.titulo}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /**
  * Leituras da comunidade sobre a combinação de tipos da pessoa. Só no dossiê.
- * Nunca entra no cálculo: recebe os resultados prontos e só lê.
+ * Nunca entra no cálculo: recebe os resultados prontos e só lê. As tensões usam sempre o oficial;
+ * `choiceTops` (escolha da pessoa, no código das leituras) só acrescenta uma linha à parte.
  */
-export function LeiturasCard({ summaries, list }: { summaries: LeituraSummaries; list?: Leitura[] }) {
+export function LeiturasCard({
+  summaries,
+  list,
+  choiceTops,
+}: {
+  summaries: LeituraSummaries;
+  list?: Leitura[];
+  choiceTops?: { system: LeituraSystem; code: string } | null;
+}) {
   const [open, setOpen] = useState(false);
   const tops = topsOf(summaries);
   if (Object.keys(tops).length < 2) return null;
@@ -82,6 +115,8 @@ export function LeiturasCard({ summaries, list }: { summaries: LeituraSummaries;
           <p>Isso não muda o seu resultado.</p>
         </div>
       ))}
+
+      {choiceTops && <ChoiceLine tops={tops} choice={choiceTops} list={list} />}
 
       <div className="btn-row no-print" style={{ justifyContent: 'space-between' }}>
         <button type="button" className="btn btn-small" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
