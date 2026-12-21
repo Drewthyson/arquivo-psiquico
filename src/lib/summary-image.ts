@@ -36,7 +36,8 @@ function pctShort(p: number): string {
 function withChoice(row: SummaryRow, module: ModuleId, r: StoredResult): SummaryRow {
   const code = r.choice?.code;
   if (typeof code !== 'string' || !code) return row;
-  const official = officialCode(r);
+  // No MBTI o valor da linha já é o oficial certo (com "x" quando inconclusivo).
+  const official = module === 'mbti' ? '' : officialCode(r);
   return {
     label: row.label,
     value: declaredLabel(module, code),
@@ -82,7 +83,9 @@ export function summaryData(results: ResultsMap): SummaryData {
     eneagrama: results.eneagrama?.summary as EnneaSummary | undefined,
     ap: results.ap?.summary as ApSummary | undefined,
   });
-  const t = Object.keys(tops).length >= 2 ? leiturasFor(tops).find((l) => l.kind === 'tensao') : undefined;
+  // A tensão vem do resultado oficial; com uma escolha marcada ela contradiria a linha de cima.
+  const hasChoice = rows.some((row) => row.struck);
+  const t = !hasChoice && Object.keys(tops).length >= 2 ? leiturasFor(tops).find((l) => l.kind === 'tensao') : undefined;
   const tension = t ? (t.titulo.length > MAX_TENSION ? t.titulo.slice(0, MAX_TENSION - 1) + '…' : t.titulo) : null;
 
   return { rows, tension };
@@ -125,7 +128,9 @@ export function summarySvg(data: SummaryData, host: string): string {
   for (const row of data.rows) {
     const head = row.struck
       ? `${text(L, y, 28, row.label.toUpperCase(), `font-family="${MONO}" letter-spacing="3" fill="${MUTED}"`)}` +
-        text(L + 260, y, 28, row.struck, `font-family="${MONO}" fill="${MUTED}" text-decoration="line-through"`)
+        text(L + 260, y, 28, row.struck, `font-family="${MONO}" fill="${MUTED}"`) +
+        // Risco desenhado à mão: nem todo navegador aplica text-decoration ao rasterizar SVG.
+        `<line data-strike="1" x1="${L + 255}" y1="${y - 9}" x2="${L + 265 + Math.round(row.struck.length * 0.6 * 28)}" y2="${y - 9}" stroke="${MUTED}" stroke-width="3"/>`
       : text(L, y, 28, row.label.toUpperCase(), `font-family="${MONO}" letter-spacing="3" fill="${MUTED}"`);
     parts.push(head);
     const size = row.value.length > 24 ? 40 : 60;

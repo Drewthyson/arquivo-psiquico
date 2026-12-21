@@ -85,6 +85,29 @@ describe('summaryData', () => {
     expect(row.chance).toBe('escolha sua');
     expect(summarySvg(d, 'h')).not.toContain('segredo do motivo');
   });
+
+  it('com escolha, a tensão (que vem do oficial) some para não contradizer a escolha', () => {
+    const d = summaryData({
+      ...THREE,
+      mbti: stored('mbti', mbti('INFP', [['INFP', 0.62]]), {
+        choice: { part: 'EI', code: 'ESTP', at: '2026-12-21T11:00:00.000Z' },
+      } as Partial<StoredResult>) as ResultsMap['mbti'],
+    });
+    expect(d.tension).toBeNull();
+  });
+
+  it('MBTI inconclusivo com escolha risca o código com x', () => {
+    const s = { ...mbti('INFP', [['INFP', 0.3]]), display: 'INxP', verdict: 'inconclusivo' };
+    const d = summaryData({
+      mbti: stored('mbti', s, { choice: { part: 'TF', code: 'INTP', at: 'x' } } as Partial<StoredResult>) as ResultsMap['mbti'],
+    });
+    expect(d.rows[0].struck).toBe('INxP');
+  });
+
+  it('o risco é desenhado com uma linha própria', () => {
+    const svg = summarySvg({ rows: [{ label: 'MBTI', value: 'INTP', struck: 'ISTP' }], tension: null }, 'h');
+    expect(svg).toContain('data-strike="1"');
+  });
 });
 
 describe('summarySvg', () => {
