@@ -60,7 +60,22 @@ where research_consent
 -- Permissões explícitas (não dependem dos padrões do projeto). Os papéis só existem no
 -- Supabase; num PostgreSQL comum (desenvolvimento local) este bloco simplesmente não faz nada.
 do $$
+declare
+  fn regprocedure;
 begin
+  -- Função do Supabase que liga RLS automaticamente em tabelas novas (SECURITY DEFINER).
+  -- Ninguém de fora precisa chamá-la: tira a permissão das chaves públicas.
+  if exists (select 1 from pg_roles where rolname = 'anon')
+     and exists (select 1 from pg_roles where rolname = 'authenticated') then
+    for fn in
+      select p.oid::regprocedure
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public' and p.proname = 'rls_auto_enable'
+    loop
+      execute format('revoke execute on function %s from public, anon, authenticated', fn);
+    end loop;
+  end if;
+
   if exists (select 1 from pg_roles where rolname = 'anon') then
     revoke all on public.results, public.feedback, public.bigfive_norms from anon;
   end if;
