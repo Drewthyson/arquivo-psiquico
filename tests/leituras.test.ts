@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { leiturasFor, matchesCode, neighborsOf, systemLabel, topsOf } from '../src/lib/leituras';
+import { AFINIDADE_INFP_4, ap, ennea, INFP_5, mbti, TENSAO_FI_5, TENSAO_INVERTIDA } from './leituras-fixtures';
+
+describe('matchesCode', () => {
+  it('MBTI por função dominante', () => {
+    const m = { system: 'mbti', dominant: 'Fi' } as const;
+    expect(matchesCode(m, 'INFP')).toBe(true);
+    expect(matchesCode(m, 'ISFP')).toBe(true);
+    expect(matchesCode(m, 'ENFP')).toBe(false);
+  });
+  it('Psicosofia por posição de aspecto', () => {
+    const m = { system: 'ap', aspect: 'F', positions: [1] } as const;
+    expect(matchesCode(m, 'FVLE')).toBe(true);
+    expect(matchesCode(m, 'VLEF')).toBe(false);
+  });
+  it('Eneagrama por tipo', () => {
+    const m = { system: 'eneagrama', types: [5] } as const;
+    expect(matchesCode(m, '5')).toBe(true);
+    expect(matchesCode(m, '4')).toBe(false);
+  });
+});
+
+describe('leiturasFor', () => {
+  const list = [AFINIDADE_INFP_4, TENSAO_FI_5];
+  it('casa os dois lados', () => {
+    expect(leiturasFor({ mbti: 'INFP', eneagrama: '5' }, [TENSAO_FI_5])).toEqual([TENSAO_FI_5]);
+  });
+  it('com um sistema só, nada', () => {
+    expect(leiturasFor({ mbti: 'INFP' }, list)).toEqual([]);
+  });
+  it('sem bater, nada', () => {
+    expect(leiturasFor({ mbti: 'ENTJ', eneagrama: '5' }, list)).toEqual([]);
+  });
+  it('a ordem a/b da leitura não importa', () => {
+    expect(leiturasFor({ mbti: 'INFP', eneagrama: '5' }, [TENSAO_INVERTIDA])).toEqual([TENSAO_INVERTIDA]);
+  });
+  it('tensões antes das afinidades', () => {
+    expect(leiturasFor({ mbti: 'INFP', eneagrama: '5' }, list).map((l) => l.id)).toEqual(['teste-fi-5', 'teste-infp-4']);
+  });
+});
+
+describe('neighborsOf', () => {
+  it('Eneagrama: dois vizinhos com pelo menos 5%, sem o principal', () => {
+    expect(neighborsOf('eneagrama', INFP_5)).toEqual([
+      { code: '4', p: 0.31 },
+      { code: '9', p: 0.12 },
+    ]);
+  });
+  it('MBTI: empate em ordem alfabética, no máximo 2', () => {
+    const s = { mbti: mbti('INFP', [['INFP', 0.4], ['INTP', 0.2], ['INFJ', 0.2], ['ISFP', 0.1]]) };
+    expect(neighborsOf('mbti', s).map((n) => n.code)).toEqual(['INFJ', 'INTP']);
+  });
+  it('sem resultado, sem vizinhos', () => {
+    expect(neighborsOf('ap', INFP_5)).toEqual([]);
+  });
+  it('Psicosofia pelo ranking', () => {
+    const s = { ap: ap([['VLFE', 0.5], ['VFLE', 0.2], ['LVFE', 0.04]]) };
+    expect(neighborsOf('ap', s)).toEqual([{ code: 'VFLE', p: 0.2 }]);
+  });
+});
+
+describe('topsOf e systemLabel', () => {
+  it('tipos principais, mesmo com MBTI indefinido', () => {
+    const s = { mbti: mbti('INFP', [['INFP', 0.3]], 0.3), eneagrama: ennea({ 5: 0.5, 4: 0.3 }) };
+    expect(topsOf(s)).toEqual({ mbti: 'INFP', eneagrama: '5' });
+  });
+  it('rótulos', () => {
+    expect(systemLabel('eneagrama', '4')).toBe('Eneagrama 4');
+    expect(systemLabel('ap', 'VLFE')).toBe('Psicosofia VLFE');
+    expect(systemLabel('mbti', 'INTP')).toBe('INTP');
+  });
+});
