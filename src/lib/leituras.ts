@@ -1,6 +1,7 @@
 // Leituras da comunidade: o que comunidades de tipologia dizem sobre combinações de tipos entre
 // sistemas. Ficam fora da escala A–E e nunca entram no cálculo de nenhum resultado.
 import { LEITURAS } from './data/leituras';
+import { declaredOptions } from './declared';
 import { positionsOf } from './scoring/ap';
 import { functionStack } from './scoring/mbti';
 import type { ApAspect, ApSummary, EnneaSummary, MbtiSummary, Ranked } from './types';
@@ -96,4 +97,45 @@ export function systemLabel(system: LeituraSystem, code: string): string {
   if (system === 'eneagrama') return `Eneagrama ${code}`;
   if (system === 'ap') return `Psicosofia ${code}`;
   return code;
+}
+
+const FUNCTIONS = ['Ne', 'Ni', 'Se', 'Si', 'Te', 'Ti', 'Fe', 'Fi'];
+const ABSOLUTE = /\b(nunca|jamais|sempre|imposs[ií]vel)\b|não pode/i;
+
+function matchErrors(m: LeituraMatch): string[] {
+  const errs: string[] = [];
+  if ('codes' in m) {
+    const valid = declaredOptions(m.system);
+    for (const c of m.codes) if (!valid.includes(c)) errs.push(`código inválido: ${c}`);
+    if (!m.codes.length) errs.push('lista de códigos vazia');
+  } else if ('dominant' in m) {
+    if (!FUNCTIONS.includes(m.dominant)) errs.push(`função inválida: ${m.dominant}`);
+  } else if ('types' in m) {
+    for (const t of m.types) if (!Number.isInteger(t) || t < 1 || t > 9) errs.push(`tipo inválido: ${t}`);
+    if (!m.types.length) errs.push('lista de tipos vazia');
+  } else {
+    for (const p of m.positions) if (!Number.isInteger(p) || p < 1 || p > 4) errs.push(`posição inválida: ${p}`);
+    if (!m.positions.length) errs.push('lista de posições vazia');
+  }
+  return errs;
+}
+
+/** Problemas de conteúdo de uma leitura (lista vazia = válida). */
+export function leituraErrors(l: Leitura): string[] {
+  const errs = [...matchErrors(l.a), ...matchErrors(l.b)];
+  if (l.a.system === l.b.system) errs.push('os dois lados são do mesmo sistema');
+  if (!l.titulo.trim()) errs.push('título vazio');
+  if (!l.porque.trim()) errs.push('porquê vazio');
+  for (const text of [l.titulo, l.porque, l.contestada ?? '']) {
+    if (ABSOLUTE.test(text)) errs.push(`linguagem absoluta: ${text}`);
+  }
+  if (!l.deducao && l.fontes.length === 0) errs.push('sem fonte e sem marca de dedução');
+  for (const f of l.fontes) {
+    if (!f.label.trim()) errs.push('fonte sem nome');
+    if (f.url === undefined) continue;
+    if (!f.url.startsWith('https://')) errs.push(`link sem https: ${f.url}`);
+    if (/discord\.(gg|com)/i.test(f.url)) errs.push(`link de Discord: ${f.url}`);
+    if (/\.pdf([?#]|$)/i.test(f.url)) errs.push(`link de PDF: ${f.url}`);
+  }
+  return errs;
 }

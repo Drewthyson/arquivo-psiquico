@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { leiturasFor, matchesCode, neighborsOf, systemLabel, topsOf } from '../src/lib/leituras';
+import { leituraErrors, leiturasFor, matchesCode, neighborsOf, systemLabel, topsOf } from '../src/lib/leituras';
+import { LEITURAS } from '../src/lib/data/leituras';
+import type { Leitura } from '../src/lib/leituras';
 import { AFINIDADE_INFP_4, ap, ennea, INFP_5, mbti, TENSAO_FI_5, TENSAO_INVERTIDA } from './leituras-fixtures';
 
 describe('matchesCode', () => {
@@ -69,5 +71,36 @@ describe('topsOf e systemLabel', () => {
     expect(systemLabel('eneagrama', '4')).toBe('Eneagrama 4');
     expect(systemLabel('ap', 'VLFE')).toBe('Psicosofia VLFE');
     expect(systemLabel('mbti', 'INTP')).toBe('INTP');
+  });
+});
+
+describe('leituraErrors', () => {
+  const ok = AFINIDADE_INFP_4;
+  const bad = (patch: Partial<Leitura>) => leituraErrors({ ...ok, ...patch });
+  it('leitura válida não tem erro', () => {
+    expect(leituraErrors(ok)).toEqual([]);
+    expect(leituraErrors(TENSAO_FI_5)).toEqual([]);
+  });
+  it.each<[string, Partial<Leitura>]>([
+    ['MBTI inexistente', { a: { system: 'mbti', codes: ['XXXX'] } }],
+    ['Eneagrama 10', { b: { system: 'eneagrama', types: [10] } }],
+    ['código AP inválido', { b: { system: 'ap', codes: ['VVLE'] } }],
+    ['posição AP fora de 1–4', { b: { system: 'ap', aspect: 'F', positions: [5] } }],
+    ['função dominante inválida', { a: { system: 'mbti', dominant: 'Zz' } }],
+    ['mesmo sistema dos dois lados', { b: { system: 'mbti', codes: ['INTP'] } }],
+    ['porquê vazio', { porque: '  ' }],
+    ['absoluto "nunca"', { porque: 'Um INFP nunca seria 5.' }],
+    ['absoluto "Não pode"', { titulo: 'Não pode ser 5' }],
+    ['absoluto na contestação', { contestada: 'Isso é impossível de medir.' }],
+    ['sem fonte e sem dedução', { deducao: false, fontes: [] }],
+    ['link http', { fontes: [{ label: 'x', url: 'http://example.org' }] }],
+    ['link de Discord', { fontes: [{ label: 'x', url: 'https://discord.gg/abc' }] }],
+    ['link de PDF', { fontes: [{ label: 'x', url: 'https://example.org/livro.pdf' }] }],
+  ])('%s gera erro', (_, patch) => {
+    expect(bad(patch).length).toBeGreaterThan(0);
+  });
+  it('a lista real é válida e sem id repetido', () => {
+    expect(LEITURAS.flatMap((l) => leituraErrors(l).map((e) => `${l.id}: ${e}`))).toEqual([]);
+    expect(new Set(LEITURAS.map((l) => l.id)).size).toBe(LEITURAS.length);
   });
 });
