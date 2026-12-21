@@ -220,3 +220,10 @@ describe('ordem de credibilidade', () => {
     for (const id of MODULE_IDS) expect(MODULES[id].basis, id).toBe(SYSTEMS.find((s) => s.id === id)!.basis);
   });
 });
+
+describe('banco: palpite no retorno', () => {
+  it('o esquema cria a coluna self_type_before sem quebrar bancos já existentes', () => {
+    const sql = readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8');
+    expect(sql).toContain('alter table public.feedback add column if not exists self_type_before boolean;');
+  });
+});

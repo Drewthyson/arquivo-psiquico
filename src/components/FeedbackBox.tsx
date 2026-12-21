@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { declaredLabel } from '@/lib/declared';
 import { fetchJson } from '@/lib/http';
 import { MODULE_IDS, MODULES } from '@/lib/modules';
 import { resultCode } from '@/lib/result-code';
@@ -26,8 +27,10 @@ function Row({ id, results }: { id: ModuleId; results: ResultsMap }) {
   const r = results[id]!;
   const key = `${id}@${r.completedAt}`;
   const code = resultCode(r);
+  /** Palpite declarado antes do resultado, se houver ("Não sei" não preenche nada). */
+  const declared = typeof r.declared === 'string' ? declaredLabel(id, r.declared) : null;
   const [rating, setRating] = useState<Rating | null>(null);
-  const [selfType, setSelfType] = useState('');
+  const [selfType, setSelfType] = useState(declared ?? '');
   const [comment, setComment] = useState('');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -46,7 +49,14 @@ function Row({ id, results }: { id: ModuleId; results: ResultsMap }) {
       await fetchJson('/api/feedback', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ module: id, code, rating, selfType: selfType.trim(), comment: comment.trim() }),
+        body: JSON.stringify({
+          module: id,
+          code,
+          rating,
+          selfType: selfType.trim(),
+          comment: comment.trim(),
+          ...(declared ? { selfTypeBefore: selfType.trim() === declared } : {}),
+        }),
       });
       const done = readLocal<Record<string, string>>('feedback') ?? {};
       writeLocal('feedback', { ...done, [key]: rating });
@@ -80,9 +90,11 @@ function Row({ id, results }: { id: ModuleId; results: ResultsMap }) {
           </button>
         ))}
       </div>
-      {rating && rating !== 'bateu' && (
+      {rating && (declared || rating !== 'bateu') && (
         <div className="field">
-          <label htmlFor={`self-${id}`}>O que você acha que é? (opcional)</label>
+          <label htmlFor={`self-${id}`}>
+            {declared ? 'Seu palpite antes do resultado (pode apagar ou mudar)' : 'O que você acha que é? (opcional)'}
+          </label>
           <input
             id={`self-${id}`}
             maxLength={40}
@@ -121,7 +133,7 @@ export function FeedbackBox({ results }: { results: ResultsMap }) {
       <h3>O resultado bateu com você?</h3>
       <p>
         Seu retorno anônimo ajuda a encontrar perguntas confusas e a melhorar a precisão. Só enviamos o módulo, o código
-        do resultado e o que você escrever aqui.
+        do resultado e o que você preencher aqui.
       </p>
       {done.map((id) => (
         <Row key={`${id}@${results[id]!.completedAt}`} id={id} results={results} />

@@ -33,6 +33,9 @@ create table if not exists public.feedback (
   app_version text
 );
 
+-- Palpite declarado antes do resultado (peça 1). Idempotente: o arquivo é reaplicado a cada build.
+alter table public.feedback add column if not exists self_type_before boolean;
+
 create index if not exists feedback_module_idx on public.feedback (module, created_at desc);
 
 alter table public.results enable row level security;
