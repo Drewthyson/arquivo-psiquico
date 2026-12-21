@@ -1,3 +1,4 @@
+import { readFileSync } from 'fs';
 import { describe, expect, it } from 'vitest';
 import { groupByPair, leituraErrors, leiturasFor, matchesCode, neighborsOf, systemLabel, topsOf } from '../src/lib/leituras';
 import { LEITURAS } from '../src/lib/data/leituras';
@@ -114,5 +115,24 @@ describe('groupByPair', () => {
   });
   it('lista vazia', () => {
     expect(groupByPair([])).toEqual([]);
+  });
+});
+
+describe('linguagem absoluta', () => {
+  it.each(['O 5 nem sempre se afasta dos sentimentos.', 'Não podemos afirmar isso.', 'Isso não poderia ser medido aqui.'])(
+    'aceita a ressalva: %s',
+    (porque) => {
+      expect(leituraErrors({ ...AFINIDADE_INFP_4, porque })).toEqual([]);
+    },
+  );
+  it.each(['Combinações impossíveis.', 'É impossi\u0301vel.', 'Ele sempre foge.'])('barra: %s', (porque) => {
+    expect(leituraErrors({ ...AFINIDADE_INFP_4, porque }).length).toBeGreaterThan(0);
+  });
+});
+
+describe('página pública', () => {
+  it('/r/[id] não usa nada das leituras', () => {
+    const src = readFileSync('src/app/r/[id]/page.tsx', 'utf8');
+    expect(src).not.toMatch(/LeiturasCard|lib\/leituras|data\/leituras/);
   });
 });

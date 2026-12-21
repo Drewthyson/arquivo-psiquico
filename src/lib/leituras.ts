@@ -100,7 +100,9 @@ export function systemLabel(system: LeituraSystem, code: string): string {
 }
 
 const FUNCTIONS = ['Ne', 'Ni', 'Se', 'Si', 'Te', 'Ti', 'Fe', 'Fi'];
-const ABSOLUTE = /\b(nunca|jamais|sempre|imposs[ií]vel)\b|não pode/i;
+// Palavras absolutas. "nem sempre" é ressalva e passa; "não pode" barra, "não podemos" não.
+// O texto é normalizado (NFC) antes, para acentos colados de outros editores.
+const ABSOLUTE = /(?<![\p{L}])(nunca|jamais|imposs[ií]ve(l|is)|não pode)(?![\p{L}])|(?<!nem )(?<![\p{L}])sempre(?![\p{L}])/iu;
 
 function matchErrors(m: LeituraMatch): string[] {
   const errs: string[] = [];
@@ -127,7 +129,7 @@ export function leituraErrors(l: Leitura): string[] {
   if (!l.titulo.trim()) errs.push('título vazio');
   if (!l.porque.trim()) errs.push('porquê vazio');
   for (const text of [l.titulo, l.porque, l.contestada ?? '']) {
-    if (ABSOLUTE.test(text)) errs.push(`linguagem absoluta: ${text}`);
+    if (ABSOLUTE.test(text.normalize('NFC'))) errs.push(`linguagem absoluta: ${text}`);
   }
   if (!l.deducao && l.fontes.length === 0) errs.push('sem fonte e sem marca de dedução');
   for (const f of l.fontes) {
