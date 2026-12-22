@@ -10,14 +10,14 @@ export interface ProbItem {
   title?: string;
 }
 
-export function ProbList({ items, color = 'pink' }: { items: ProbItem[]; color?: 'pink' | 'blue' }) {
+export function ProbList({ items, color = 'tone' }: { items: ProbItem[]; color?: 'tone' | 'alt' }) {
   const max = Math.max(...items.map((i) => i.p), 0.0001);
   return (
     <div className="prob-list">
       {items.map((i) => (
         <div className="prob-row" key={i.key} title={i.title}>
           <span className="label">{i.href ? <Link href={i.href}>{i.label}</Link> : i.label}</span>
-          <span className={`bar ${color === 'blue' ? 'blue' : ''}`} aria-hidden="true">
+          <span className={`bar ${color === 'alt' ? 'alt' : ''}`} aria-hidden="true">
             <span style={{ width: `${(i.p / max) * 100}%` }} />
           </span>
           <span className="value">{pct(i.p)}</span>

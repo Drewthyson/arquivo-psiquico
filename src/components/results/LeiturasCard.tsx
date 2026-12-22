@@ -26,7 +26,7 @@ function Marks({ l }: { l: Leitura }) {
 function Fontes({ l }: { l: Leitura }) {
   if (!l.fontes.length) return null;
   return (
-    <p className="mono" style={{ fontSize: '0.8rem' }}>
+    <p>
       Fontes:{' '}
       {l.fontes.map((f, i) => (
         <span key={i}>
@@ -122,7 +122,7 @@ export function LeiturasCard({
         <button type="button" className="btn btn-small" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           Ver compatibilidade completa
         </button>
-        <Link href="/leituras" className="mono" style={{ fontSize: '0.8rem' }}>
+        <Link href="/leituras">
           ver todas as leituras →
         </Link>
       </div>

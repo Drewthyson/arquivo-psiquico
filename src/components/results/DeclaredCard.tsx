@@ -26,7 +26,7 @@ export function DeclaredCard({ result }: { result: StoredResult }) {
         </p>
       )}
       {c.instinct && (
-        <p className="mono" style={{ fontSize: '0.85rem' }}>
+        <p>
           Instinto {c.instinct.inst}: {chanceText(c.instinct.p)}
         </p>
       )}
@@ -42,7 +42,7 @@ export function DeclaredCard({ result }: { result: StoredResult }) {
           </ul>
         </>
       )}
-      <p className="muted" style={{ fontSize: '0.8rem' }}>
+      <p className="muted" style={{ fontSize: '0.92rem' }}>
         O palpite não muda o resultado e só aparece aqui no seu dossiê, não no link de compartilhamento.
       </p>
     </div>

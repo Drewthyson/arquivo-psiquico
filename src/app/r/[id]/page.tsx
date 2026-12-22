@@ -11,6 +11,7 @@ import { MODULE_IDS, MODULES } from '@/lib/modules';
 import { getNorms } from '@/lib/server/norms';
 import { parseChoices, SHARE_ID_RE } from '@/lib/share';
 import { getSupabase, isMissingColumn, isMissingTable } from '@/lib/supabase-server';
+import { systemTone } from '@/lib/tone';
 import type { ModuleId, ModuleResult, SharedModules } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -28,7 +29,7 @@ function Unavailable({ text }: { text: string }) {
         <p>{text}</p>
       </div>
       <Link href="/teste" className="btn btn-primary">
-        Fazer o meu diagnóstico →
+        Fazer os testes
       </Link>
     </div>
   );
@@ -114,7 +115,7 @@ export default async function SharedPage({ params }: { params: Promise<{ id: str
         const r = modules[mid]!;
         const entry = isContestModule(mid) ? choices[mid] : undefined;
         return (
-          <article key={mid} id={mid} className="result-block">
+          <article key={mid} id={mid} className={`result-block tone-${systemTone(mid)}`}>
             {entry && <ChoiceMark result={r} revised={entry.revised} choice={entry.choice} audience="public" />}
             <ModuleBody result={r} labels={labels} norms={norms} />
             <QualityNotice quality={r.quality} />
@@ -132,7 +133,7 @@ export default async function SharedPage({ params }: { params: Promise<{ id: str
 
       <div className="btn-row no-print" style={{ marginTop: 24 }}>
         <Link href="/teste" className="btn btn-primary">
-          Fazer o meu diagnóstico →
+          Fazer os testes
         </Link>
         <Link href="/metodologia" className="btn">
           Como os resultados são calculados

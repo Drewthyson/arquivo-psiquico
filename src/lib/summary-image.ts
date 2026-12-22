@@ -100,9 +100,11 @@ export function escapeXml(s: string): string {
     .replace(/'/g, '&apos;');
 }
 
-const PAPER = '#f4efe4';
-const INK = '#1d1a16';
-const MUTED = '#6b6257';
+const PAPER = '#FFF9EF';
+const INK = '#201C1B';
+const MUTED = '#574F4A';
+const ORANGE = '#FF752D';
+const LILAC = '#C2AEFA';
 const SERIF = "Georgia, 'Times New Roman', serif";
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 
@@ -118,13 +120,16 @@ export function summarySvg(data: SummaryData, host: string): string {
   const parts: string[] = [];
 
   parts.push(`<rect width="${W}" height="${H}" fill="${PAPER}"/>`);
-  parts.push(`<rect x="40" y="40" width="${W - 80}" height="${H - 80}" fill="none" stroke="${INK}" stroke-width="3"/>`);
-  parts.push(text(L, 150, 56, 'ARQUIVO PSÍQUICO', `font-family="${SERIF}" font-weight="700" letter-spacing="4"`));
-  parts.push(text(L, 200, 30, 'resumo dos resultados', `font-family="${SERIF}" font-style="italic" fill="${MUTED}"`));
-  parts.push(`<line x1="${L}" y1="240" x2="${R}" y2="240" stroke="${INK}" stroke-width="2"/>`);
+  parts.push(`<rect x="50" y="52" width="${W - 90}" height="${H - 76}" rx="28" fill="${INK}"/>`);
+  parts.push(`<rect x="40" y="40" width="${W - 90}" height="${H - 76}" rx="28" fill="${PAPER}" stroke="${INK}" stroke-width="5"/>`);
+  // Faixa lilás do topo, com os cantos de cima acompanhando a moldura.
+  parts.push(`<path d="M40 226V68a28 28 0 0 1 28-28H${W - 78}a28 28 0 0 1 28 28V226Z" fill="${LILAC}" stroke="${INK}" stroke-width="5"/>`);
+  parts.push(text(L, 130, 58, 'GATO SOQUETE', `font-family="${SERIF}" font-weight="700"`));
+  parts.push(text(L, 186, 28, 'ARQUIVO PSÍQUICO · resumo dos resultados', `font-family="${MONO}"`));
+  parts.push(`<rect x="${L}" y="254" width="120" height="10" fill="${ORANGE}"/>`);
 
   const step = data.rows.length > 4 ? 150 : 170;
-  let y = 320;
+  let y = 324;
   for (const row of data.rows) {
     const head = row.struck
       ? `${text(L, y, 28, row.label.toUpperCase(), `font-family="${MONO}" letter-spacing="3" fill="${MUTED}"`)}` +
@@ -141,7 +146,7 @@ export function summarySvg(data: SummaryData, host: string): string {
     y += step;
   }
 
-  const footY = H - 150;
+  const footY = H - 160;
   if (data.tension) {
     parts.push(`<line x1="${L}" y1="${footY - 150}" x2="${R}" y2="${footY - 150}" stroke="${INK}" stroke-width="1"/>`);
     parts.push(text(L, footY - 95, 34, `Tensão: ${data.tension}`, `font-family="${SERIF}"`));

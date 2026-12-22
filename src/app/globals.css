@@ -1680,6 +1680,7 @@ section {
   display: flex;
   gap: 18px;
   align-items: flex-start;
+  flex: 1 1 300px;
   min-width: 0;
 }
 
@@ -2004,6 +2005,20 @@ section {
   .result-block,
   .card {
     box-shadow: none;
+  }
+  .card,
+  .notice,
+  .axis,
+  .prob-row,
+  .result-head {
     break-inside: avoid;
+  }
+  /* Sem isto o navegador imprime as barras vazias. */
+  .bar,
+  .bar > span,
+  .axis-track,
+  .axis-track span {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }

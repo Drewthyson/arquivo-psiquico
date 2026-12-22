@@ -6,7 +6,9 @@ import { CONTEST_PARTS, choiceTopsOf, isContestModule, officialCode } from '@/li
 import type { ResultLabels } from '@/lib/data/labels';
 import { MODULE_IDS, MODULES } from '@/lib/modules';
 import { clearChoice, isPersistent, loadVerifiedResults, removeResult } from '@/lib/storage';
+import { systemTone } from '@/lib/tone';
 import type { ContestModule, ModuleId, Norms, ResultsMap, StoredResult } from '@/lib/types';
+import { ModuleHub } from './ModuleHub';
 import { ExportImport } from './ExportImport';
 import { FeedbackBox } from './FeedbackBox';
 import { QualityNotice } from './results/common';
@@ -43,7 +45,7 @@ function ContestLinks({ id, result }: { id: ContestModule; result: StoredResult 
         Não me reconheço nisso
       </button>
       {open && (
-        <span className="mono" style={{ fontSize: '0.85rem' }}>
+        <span>
           {id === 'mbti' ? 'Qual letra não bate?' : 'O que não bate?'}{' '}
           {links.map((l, i) => (
             <span key={l.part}>
@@ -138,28 +140,32 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
       )}
 
       {done.length === 0 ? (
-        <div className="empty" style={{ margin: '28px 0' }}>
-          <p>Seu dossiê ainda está em branco.</p>
-          <Link href="/teste" className="btn btn-primary">
-            Fazer o primeiro módulo →
-          </Link>
-        </div>
+        <>
+          <p className="lead">Seu dossiê ainda está em branco. Escolha um teste para começar.</p>
+          <ModuleHub />
+        </>
       ) : (
         <>
-          <p className="mono muted" style={{ fontSize: '0.85rem' }}>
-            {done.length} de {MODULE_IDS.length} módulos concluídos · cada resultado foi recalculado agora a partir das suas
-            respostas.
+          <p className="muted">
+            {done.length} de {MODULE_IDS.length} testes concluídos · cada resultado foi recalculado agora a partir das
+            suas respostas.
           </p>
           {done.map((id) => {
             const r = results[id]!;
             return (
-              <article key={id} id={id} className="result-block" aria-label={`Resultado: ${MODULES[id].title}`}>
+              <article
+                key={id}
+                id={id}
+                className={`result-block tone-${systemTone(id)}`}
+                aria-label={`Resultado: ${MODULES[id].title}`}
+              >
                 <SafeBlock
                   fallback={
                     <div className="notice notice-bad">
                       <strong>Não foi possível exibir este módulo</strong>
                       <p>
-                        Refaça o teste para gerar um resultado novo. <Link href={`/teste/${id}`}>Refazer {MODULES[id].short}</Link>
+                        Refaça o teste para gerar um resultado novo.{' '}
+                        <Link href={`/teste/${id}`}>Refazer {MODULES[id].short}</Link>
                       </p>
                     </div>
                   }
@@ -191,9 +197,7 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
                   <DeclaredCard result={r} />
                 </SafeBlock>
                 <div className="btn-row no-print" style={{ justifyContent: 'space-between' }}>
-                  <span className="mono muted" style={{ fontSize: '0.75rem' }}>
-                    Concluído em {new Date(r.completedAt).toLocaleString('pt-BR')}
-                  </span>
+                  <span className="muted">Concluído em {new Date(r.completedAt).toLocaleString('pt-BR')}</span>
                   <span className="btn-row">
                     {isContestModule(id) && <ContestLinks id={id} result={r} />}
                     <Link href={`/teste/${id}`} className="btn btn-small">
@@ -237,25 +241,9 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
         </>
       )}
 
-      {missing.length > 0 && (
-        <section aria-labelledby="faltando" className="no-print">
-          <div className="section-head">
-            <h2 id="faltando">{done.length ? 'Ainda falta' : 'Módulos disponíveis'}</h2>
-          </div>
-          <div className="module-tiles">
-            {missing.map((id) => (
-              <div key={id} className="card module-tile">
-                <span className="tag tag-ink" style={{ alignSelf: 'flex-start' }}>
-                  {MODULES[id].short}
-                </span>
-                <p style={{ margin: 0 }}>{MODULES[id].blurb}</p>
-                <Link href={`/teste/${id}`} className="btn btn-small btn-primary" style={{ marginTop: 'auto' }}>
-                  Fazer agora · {MODULES[id].minutes} min
-                </Link>
-              </div>
-            ))}
-          </div>
-        </section>
+      {missing.length > 0 && done.length > 0 && (
+        // A chave relê o andamento quando um resultado é removido.
+        <ModuleHub key={missing.join()} title="Ainda falta" only={missing} />
       )}
 
       <section className="grid-2 no-print" aria-label="Ações do dossiê">
