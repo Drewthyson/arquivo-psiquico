@@ -1921,13 +1921,16 @@ section {
 /* ---------------------------------------------------------------- Certificado */
 
 .certificate {
+  margin: 12px 0 40px;
+  padding-bottom: 48px;
+  border-bottom: 2px solid var(--line);
+}
+
+.certificate-main {
   display: grid;
   grid-template-columns: 1.7fr 1fr;
   gap: clamp(24px, 5%, 56px);
   align-items: center;
-  margin: 12px 0 40px;
-  padding-bottom: 48px;
-  border-bottom: 2px solid var(--line);
 }
 
 .certificate .paper {
@@ -1942,7 +1945,7 @@ section {
   background: #fff9ef;
 }
 
-.certificate .btn-row {
+.certificate-controls .btn-row {
   margin-top: 20px;
 }
 
@@ -1950,10 +1953,276 @@ section {
   background: var(--info-soft);
 }
 
+.certificate-failed {
+  margin-top: 20px;
+}
+
+/* Com o editor aberto, o certificado fica à vista enquanto os controles rolam. */
+@media (min-width: 861px) {
+  .certificate[data-editing='true'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 24px clamp(24px, 4%, 48px);
+    align-items: start;
+  }
+  .certificate[data-editing='true'] .certificate-main {
+    display: block;
+    grid-row: 1 / span 2;
+  }
+  .certificate[data-editing='true'] .certificate-controls {
+    margin-top: 28px;
+  }
+  .certificate[data-editing='true'] .certificate-controls > h2,
+  .certificate[data-editing='true'] .certificate-controls > h2 + p {
+    display: none;
+  }
+  .certificate[data-editing='true'] .certificate-failed {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 861px) and (min-height: 640px) {
+  .certificate[data-editing='true'] .certificate-main {
+    position: sticky;
+    top: 100px;
+  }
+}
+
 @media (max-width: 860px) {
   .certificate {
-    grid-template-columns: 1fr;
     padding-bottom: 32px;
+  }
+  .certificate-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .certificate[data-editing='true'] {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .certificate[data-editing='true'] .certificate-main {
+    display: contents;
+  }
+  .certificate[data-editing='true'] .certificate-controls {
+    display: none;
+  }
+  .certificate-failed {
+    margin: 20px 0 0;
+  }
+}
+
+@media (max-width: 860px) and (min-height: 640px) {
+  .certificate[data-editing='true'] .paper {
+    position: sticky;
+    top: 78px;
+    z-index: 4;
+    width: min(100%, 460px);
+    align-self: center;
+    /* A segunda sombra tapa a fresta entre o cabeçalho e o cartão. */
+    box-shadow:
+      5px 6px 0 var(--shadow-color),
+      0 0 0 14px var(--paper);
+  }
+  /* Quem navega por teclado não perde o foco atrás do cartão preso. */
+  .avatar-editor :is(input, button) {
+    scroll-margin-top: 250px;
+  }
+}
+
+/* ---------------------------------------------------------------- Editor do gato */
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 2px solid var(--line);
+}
+
+.tabs button {
+  font: inherit;
+  font-weight: 700;
+  min-height: 46px;
+  padding: 8px 16px;
+  margin-bottom: -2px;
+  border: 2px solid var(--line);
+  border-radius: 12px 12px 0 0;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  background: var(--paper-2);
+}
+
+.tabs button[aria-selected='true'] {
+  background: var(--lilac);
+  color: var(--on-color);
+}
+
+.tab-panel {
+  display: grid;
+  gap: 20px;
+  padding-top: 18px;
+  animation: enter var(--enter);
+}
+
+.pick {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.pick legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.pick-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.pick-tile,
+.swatch {
+  position: relative;
+  cursor: pointer;
+}
+
+.pick-tile input,
+.swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pick-face {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  height: 100%;
+  padding: 5px 4px 8px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  transition:
+    transform var(--press),
+    box-shadow var(--press);
+}
+
+.pick-face img,
+.pick-blank {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* O contorno das peças é escuro: no modo escuro ele precisa de papel claro atrás. */
+.pick-face img {
+  border-radius: 8px;
+  background: #fff9ef;
+}
+
+.pick-tile input:checked + .pick-face {
+  background: var(--lilac);
+  color: var(--on-color);
+  box-shadow: 0 0 0 2px var(--line);
+}
+
+.pick-tile input:active + .pick-face {
+  transform: translate(1px, 2px);
+}
+
+.pick-tile input:focus-visible + .pick-face,
+.swatch input:focus-visible + .swatch-dot,
+.swatch-other:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.pick-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.swatch-dot {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  transition: transform var(--press);
+}
+
+.swatch input:checked + .swatch-dot {
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0 0 6px var(--line);
+}
+
+.swatch input:active + .swatch-dot {
+  transform: scale(0.92);
+}
+
+.swatch-other {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  margin-left: 6px;
+  padding: 5px 12px 5px 7px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.swatch-other[data-on='true'] {
+  background: var(--lilac);
+  color: var(--on-color);
+  box-shadow: 0 0 0 2px var(--line);
+}
+
+.swatch-other input {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.editor-actions {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 2px solid var(--line);
+}
+
+@media (max-width: 400px) {
+  .tabs button {
+    padding-inline: 11px;
   }
 }
 

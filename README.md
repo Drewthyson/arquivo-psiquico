@@ -88,6 +88,7 @@ src/
   components/art.tsx   ícones e desenhos da marca (imagens em public/marca/)
   lib/
     certificate*.ts    textos e desenho do certificado dos quatro testes (o apelido nunca é salvo)
+    avatar*.ts         gato personalizado do certificado: opções, cores e montagem das peças
     example.ts         pessoa fictícia do /exemplo
     data/              fichas, perguntas, glossário e fontes
     scoring/           estatística e pontuação de cada módulo
