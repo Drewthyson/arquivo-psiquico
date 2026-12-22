@@ -245,3 +245,45 @@ export function avatarText(a: Avatar): string {
   if (a.extra !== 'nenhum') text.push(name('extra'));
   return `Gato personalizado: ${text.join(', ')}`;
 }
+
+/** Nome do seletor de cor, de acordo com o que ela pinta no gato atual. */
+export function colorLabel(a: Avatar, key: ColorKey): string {
+  switch (key) {
+    case 'pelo':
+      return 'Cor do pelo';
+    case 'desenho':
+      return {
+        lisa: '',
+        listras: 'Cor das listras',
+        bolinhas: 'Cor das bolinhas',
+        malhado: 'Cor da primeira mancha',
+        mascara: 'Cor da máscara',
+      }[a.pelagem];
+    case 'mancha':
+      return 'Cor da segunda mancha';
+    case 'claro':
+      return 'Partes claras';
+    case 'irisE':
+      if (a.olhos === 'piscando') return 'Cor do olho';
+      return a.cores.irisE === a.cores.irisD ? 'Cor dos olhos' : 'Olho da esquerda';
+    case 'irisD':
+      return 'Olho da direita';
+    case 'tecido':
+      return {
+        nenhum: '',
+        lenco: 'Cor do lenço',
+        gravata: 'Cor da gravata',
+        guizo: 'Cor da coleira',
+        estrela: 'Cor da coleira',
+      }[a.pescoco];
+    case 'metal': {
+      const parts: string[] = [];
+      if (a.pescoco === 'guizo') parts.push('do guizo');
+      if (a.pescoco === 'estrela') parts.push('da estrela');
+      if (a.extra === 'presilha') parts.push('da presilha');
+      return `Cor ${parts.join(' e ')}`;
+    }
+    case 'almofada':
+      return 'Cor das almofadinhas';
+  }
+}

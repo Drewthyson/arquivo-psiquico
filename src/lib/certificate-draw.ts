@@ -1,4 +1,5 @@
 // Desenho do certificado num canvas 1600×1040. Só no navegador; a prévia e o PNG usam o mesmo canvas.
+import type { Avatar } from './avatar';
 import type { CertificateRow } from './certificate';
 import { SITE } from './site';
 
@@ -23,6 +24,27 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
   img.src = src;
   await img.decode();
   return img;
+}
+
+let lastAvatar: { key: string; image: Promise<HTMLImageElement> } | null = null;
+
+/** Imagem do gato personalizado. Guarda só a última, para não refazer o gato a cada letra do apelido. */
+function avatarImage(a: Avatar): Promise<HTMLImageElement> {
+  const key = JSON.stringify(a);
+  if (lastAvatar?.key === key) return lastAvatar.image;
+  const image = import('./avatar-svg').then(async ({ avatarSvg }) => {
+    const url = URL.createObjectURL(new Blob([avatarSvg(a, 1200)], { type: 'image/svg+xml' }));
+    try {
+      return await loadImage(url);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  });
+  lastAvatar = { key, image };
+  image.catch(() => {
+    if (lastAvatar?.image === image) lastAvatar = null; // permite tentar de novo
+  });
+  return image;
 }
 
 /** O next/font gera nomes próprios de fonte, então eles são lidos das variáveis do CSS. */
@@ -56,6 +78,8 @@ export interface CertificateDrawing {
   rows: CertificateRow[];
   hide: boolean;
   example: boolean;
+  /** Gato montado pela pessoa; nulo usa a ilustração original. */
+  avatar: Avatar | null;
 }
 
 /** `stillWanted` evita que um desenho atrasado passe por cima de outro mais novo. */
@@ -69,6 +93,7 @@ export async function drawCertificate(
     throw e;
   });
   const { cat, logo, fonts } = await resources;
+  const custom = o.avatar && (await avatarImage(o.avatar));
   if (!stillWanted()) return;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('sem canvas');
@@ -140,10 +165,18 @@ export async function drawCertificate(
     for (let x = 942; x <= 1540; x += 12) circle(x, y, (y - 515) / 75, '#665491');
   }
   ctx.restore();
-  ctx.drawImage(cat, 942, 223, 587, 587);
-  star(1022, 282, 56);
-  star(966, 352, 29);
-  star(1484, 748, 54);
+  if (custom) {
+    // As orelhas e a pata do kit ocupam os cantos, então as estrelas ficam mais para fora.
+    ctx.drawImage(custom, 942, 250, 587, 587);
+    star(962, 296, 46);
+    star(1528, 296, 30);
+    star(1540, 846, 38);
+  } else {
+    ctx.drawImage(cat, 942, 223, 587, 587);
+    star(1022, 282, 56);
+    star(966, 352, 29);
+    star(1484, 748, 54);
+  }
 
   rect(10, 909, 1580, 6, INK);
   rect(10, 915, 1580, 115, ORANGE);

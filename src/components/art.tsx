@@ -77,6 +77,11 @@ const ICONS = {
       <path d="M4 12h15M13 6l6 6-6 6" />
     </>
   ),
+  shuffle: (
+    <>
+      <path d="M2 7h4c5 0 7 10 12 10h3M2 17h4c2 0 3.5-1.6 4.8-3.7M13.5 9.400C14.700 8 16 7 18 7h3M18.5 4 21.5 7l-3 3M18.5 14l3 3-3 3" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof ICONS;
