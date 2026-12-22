@@ -1,6 +1,6 @@
 # Identidade Gato Soquete — design
 
-**Situação:** caminho aprovado na conversa ("Seguir esse caminho"); este documento aguarda aprovação final.
+**Situação:** aprovado ("Aprovar e começar"), 22/12/2026.
 
 ## Intenção
 Deixar o site mais bonito, visual e gostoso de usar, com animações nos botões e nas telas, aplicando a
