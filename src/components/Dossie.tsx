@@ -1,15 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { certificateDate, certificateRows, certificateUnlocked } from '@/lib/certificate';
 import { CONTEST_PARTS, choiceTopsOf, isContestModule, officialCode } from '@/lib/contest';
 import type { ResultLabels } from '@/lib/data/labels';
 import { MODULE_IDS, MODULES } from '@/lib/modules';
 import { clearChoice, isPersistent, loadVerifiedResults, removeResult } from '@/lib/storage';
 import { systemTone } from '@/lib/tone';
 import type { ContestModule, ModuleId, Norms, ResultsMap, StoredResult } from '@/lib/types';
+import { CertificateCard } from './CertificateCard';
 import { ModuleHub } from './ModuleHub';
 import { ExportImport } from './ExportImport';
+import { Icon } from './art';
 import { FeedbackBox } from './FeedbackBox';
 import { QualityNotice } from './results/common';
 import { DeclaredCard } from './results/DeclaredCard';
@@ -106,6 +109,15 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
     return () => window.clearTimeout(t);
   }, [results]);
 
+  // Lista estável: o certificado só é redesenhado quando os resultados mudam.
+  const certificate = useMemo(
+    () =>
+      results && certificateUnlocked(results)
+        ? { rows: certificateRows(results), date: certificateDate(results) }
+        : null,
+    [results],
+  );
+
   if (!results) {
     return <p className="muted mono">Abrindo o dossiê…</p>;
   }
@@ -146,6 +158,17 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
         </>
       ) : (
         <>
+          {certificate ? (
+            <CertificateCard rows={certificate.rows} date={certificate.date} />
+          ) : (
+            <div className="notice certificate-locked no-print">
+              <p>
+                <Icon name="lock" /> <strong>Certificado:</strong>{' '}
+                {missing.length === 1 ? 'falta 1 teste' : `faltam ${missing.length} testes`} para liberar.{' '}
+                <Link href="/exemplo">Ver um exemplo</Link>
+              </p>
+            </div>
+          )}
           <p className="muted">
             {done.length} de {MODULE_IDS.length} testes concluídos · cada resultado foi recalculado agora a partir das
             suas respostas.

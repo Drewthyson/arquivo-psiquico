@@ -1,4 +1,4 @@
-# Arquivo Psíquico · Ed. #02
+# Gato Soquete · Arquivo Psíquico, Ed. #02
 
 Almanaque independente de tipologia — Big Five, MBTI, Eneagrama, Socionics, Psicosofia e Signos, nessa ordem de
 evidência científica — com **selo de evidência de A a E em cada ficha**, **fontes conferidas** (todo DOI checado no
@@ -23,6 +23,8 @@ Crossref) e **a probabilidade real de cada resultado**, em vez de rótulos com f
 - **Next.js 16** (App Router) + React 19 + TypeScript — hospedado na **Vercel** (Hobby).
 - **Supabase** (Postgres) — opcional; só é usado para links compartilháveis, retorno dos usuários e médias da
   comunidade. Sem ele, o site funciona inteiro no navegador.
+- **Motion** para três animações (entrada do gato na capa, carimbo do certificado e filtros do acervo). O resto é CSS,
+  em `src/app/globals.css`, onde ficam também as cores e fontes da marca.
 - **Vitest** para os testes do motor de pontuação e do conteúdo.
 
 ## Rodar no computador
@@ -83,7 +85,10 @@ progresso e resultados antigos no navegador, em vez de misturar versões. Depois
 src/
   app/                 páginas (acervo, fichas, testes, dossiê, metodologia…) e rotas de API
   components/          interface (questionário, dossiê, compartilhamento…)
+  components/art.tsx   ícones e desenhos da marca (imagens em public/marca/)
   lib/
+    certificate*.ts    textos e desenho do certificado dos quatro testes (o apelido nunca é salvo)
+    example.ts         pessoa fictícia do /exemplo
     data/              fichas, perguntas, glossário e fontes
     scoring/           estatística e pontuação de cada módulo
     modules.ts         registro dos módulos, validação e cálculo

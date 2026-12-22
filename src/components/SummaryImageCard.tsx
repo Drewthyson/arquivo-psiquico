@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { saveImage } from '@/lib/save-image';
+import { SITE } from '@/lib/site';
 import { IMAGE_HEIGHT, IMAGE_WIDTH, summaryData, summarySvg } from '@/lib/summary-image';
 import type { ResultsMap } from '@/lib/types';
 
@@ -28,17 +30,6 @@ export function svgToPngBlob(svg: string): Promise<Blob> {
   });
 }
 
-function download(blob: Blob) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = FILE_NAME;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
 /** Card do dossiê: gera um PNG com o resumo de todos os resultados, sem enviar nada a servidor. */
 export function SummaryImageCard({ results }: { results: ResultsMap }) {
   const [busy, setBusy] = useState(false);
@@ -50,16 +41,7 @@ export function SummaryImageCard({ results }: { results: ResultsMap }) {
     setFailed(false);
     try {
       const blob = await svgToPngBlob(summarySvg(summaryData(results), window.location.host));
-      const file = new File([blob], FILE_NAME, { type: 'image/png' });
-      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: 'Arquivo Psíquico' });
-        } catch (e) {
-          if ((e as Error)?.name !== 'AbortError') download(blob);
-        }
-      } else {
-        download(blob);
-      }
+      await saveImage(blob, FILE_NAME, SITE.brand);
     } catch {
       setFailed(true);
     } finally {

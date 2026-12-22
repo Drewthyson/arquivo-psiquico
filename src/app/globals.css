@@ -754,6 +754,11 @@ section {
   pointer-events: none;
 }
 
+.hero-pop {
+  position: absolute;
+  inset: 0;
+}
+
 .hero-cat {
   position: absolute;
   width: 82%;

@@ -1,9 +1,11 @@
 'use client';
 
+import * as m from 'motion/react-m';
 import { useMemo, useState } from 'react';
 import { BASIS_ORDER, seloText, SYSTEMS, type CardData } from '@/lib/data/systems';
 import type { Basis, SystemId } from '@/lib/types';
 import { Icon } from './art';
+import { MotionProvider } from './MotionProvider';
 import { FichaCard } from './FichaCard';
 
 const PAGE = 24;
@@ -77,7 +79,12 @@ export function Catalog({ cards }: { cards: CardData[] }) {
           </select>
         </div>
         <div className="chip-row" role="group" aria-label="Filtrar por sistema">
-          <button type="button" className="chip" aria-pressed={system === 'todos'} onClick={() => pick(() => setSystem('todos'))}>
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={system === 'todos'}
+            onClick={() => pick(() => setSystem('todos'))}
+          >
             Tudo<span className="count">{cards.length}</span>
           </button>
           {SYSTEMS.map((s) => (
@@ -110,11 +117,15 @@ export function Catalog({ cards }: { cards: CardData[] }) {
       {filtered.length === 0 ? (
         <div className="empty">Nada encontrado. Tente outra palavra ou limpe os filtros.</div>
       ) : (
-        <div className="grid">
-          {visible.map((c) => (
-            <FichaCard key={c.slug} card={c} />
-          ))}
-        </div>
+        <MotionProvider withLayout>
+          <div className="grid">
+            {visible.map((c) => (
+              <m.div key={c.slug} layout="position" transition={{ duration: 0.22, ease: 'easeOut' }}>
+                <FichaCard card={c} />
+              </m.div>
+            ))}
+          </div>
+        </MotionProvider>
       )}
 
       {filtered.length > limit && (
