@@ -18,10 +18,72 @@ export default function MetodologiaPage() {
           <span className="tag">Versão dos testes: {MODULE_IDS.map((id) => MODULES[id].version).join(' · ')}</span>
         </div>
         <h1>Como medimos</h1>
-        <p style={{ fontSize: '1.1rem' }}>
+        <p className="lead">
           Um teste de personalidade é uma estimativa feita a partir de poucas respostas. Este site mostra essa estimativa
           junto com a sua margem de erro — e prefere dizer “não deu para decidir” a inventar uma certeza.
         </p>
+      </section>
+
+      <section aria-labelledby="roteiro">
+        <div className="section-head">
+          <h2 id="roteiro">Por onde começar</h2>
+          <Link href="/glossario">
+            Dúvida nos termos? Abra o glossário →
+          </Link>
+        </div>
+        <div className="steps">
+          <div className="step">
+            <span className="num">01</span>
+            <h3>Escolha um módulo</h3>
+            <p>Quatro testes curtos e independentes, de 4 a 6 minutos. O progresso fica salvo se você fechar a aba.</p>
+          </div>
+          <div className="step">
+            <span className="num">02</span>
+            <h3>Leia as probabilidades</h3>
+            <p>Você vê a chance de cada tipo e o porquê. Quando há empate técnico, o resultado diz que é empate.</p>
+          </div>
+          <div className="step">
+            <span className="num">03</span>
+            <h3>Confira e discorde</h3>
+            <p>Compare com as fichas, gere um link para guardar o dossiê e conte se o resultado bateu com você.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="diferenca">
+        <div className="section-head">
+          <h2 id="diferenca">O que esta edição faz diferente</h2>
+        </div>
+        <div className="grid-2">
+          <div className="card card-flat">
+            <h3>Sem certeza inflada</h3>
+            <p>
+              A porcentagem de cada resultado é uma probabilidade calculada a partir das suas respostas e do quanto elas
+              variam entre si. Uma única métrica, sem números que se contradizem.
+            </p>
+          </div>
+          <div className="card card-flat">
+            <h3>Um sistema não força o outro</h3>
+            <p>
+              Cada teste é calculado sozinho. Comparações entre sistemas (como MBTI × Big Five) aparecem só como
+              comentário — divergir não “corrige” nenhum resultado.
+            </p>
+          </div>
+          <div className="card card-flat">
+            <h3>Alertas de qualidade</h3>
+            <p>
+              O site avisa quando as respostas parecem apressadas, repetitivas, com tendência a concordar com tudo ou
+              com viés de autoimagem.
+            </p>
+          </div>
+          <div className="card card-flat">
+            <h3>Seus dados são seus</h3>
+            <p>
+              Tudo fica no seu navegador. Salvar online para gerar um link é opcional, e você pode exportar, importar ou
+              apagar quando quiser.
+            </p>
+          </div>
+        </div>
       </section>
 
       <section>
@@ -77,6 +139,28 @@ export default function MetodologiaPage() {
           Na prática: quando dois resultados parecerem se contradizer, dê mais peso ao sistema de selo mais alto. As
           justificativas e as referências de cada selo estão em <Link href="/fontes">Fontes</Link>.
         </p>
+      </section>
+
+      <section aria-labelledby="colofao">
+        <div className="section-head">
+          <h2 id="colofao">Colofão: como ler os selos</h2>
+          <Link href="/fontes">
+            Ver as fontes de cada selo →
+          </Link>
+        </div>
+        <div className="grid">
+          {BASIS_ORDER.map((b) => (
+            <div key={b} className="card card-flat">
+              <BasisTag basis={b} />
+              <p style={{ marginTop: 12 }}>{BASIS_INFO[b].description}</p>
+              <p className="mono muted" style={{ fontSize: '0.8rem', margin: 0 }}>
+                {SYSTEMS.filter((s) => s.basis === b)
+                  .map((s) => s.name)
+                  .join(' · ')}
+              </p>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section>

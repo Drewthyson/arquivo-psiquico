@@ -13,7 +13,7 @@ export default function PrivacidadePage() {
       <section className="page-head">
         <p className="mast">Privacidade · LGPD</p>
         <h1>Privacidade</h1>
-        <p style={{ fontSize: '1.1rem' }}>
+        <p className="lead">
           Resumo: <span className="hl">você pode usar o site inteiro sem enviar nada para lugar nenhum</span>. Não há
           cadastro, anúncios, cookies de rastreamento nem ferramentas de análise de terceiros.
         </p>

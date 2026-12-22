@@ -1,83 +1,81 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { completedCount } from '@/lib/home-state';
 import { getItems, MODULE_IDS, MODULES } from '@/lib/modules';
-import { loadProgress, loadResults } from '@/lib/storage';
 import type { ModuleId } from '@/lib/types';
+import { Icon, ModuleBadge } from './art';
 import { BasisTag } from './FichaCard';
+import { useModuleStatus } from './useModuleStatus';
 
-interface Status {
-  answered: number;
-  total: number;
-  completedAt: string | null;
+const SHORT_BLURB: Record<ModuleId, string> = {
+  bigfive: 'Seus cinco grandes traços.',
+  mbti: 'Como você percebe e decide.',
+  eneagrama: 'Suas motivações e instintos.',
+  ap: 'A ordem das suas prioridades.',
+};
+
+export function DoneCount({ done }: { done: number }) {
+  return (
+    <p className="done-count" style={{ margin: 0 }}>
+      {done} de {MODULE_IDS.length} concluídos
+      <span className="track" aria-hidden="true">
+        {MODULE_IDS.map((id, i) => (
+          <i key={id} data-done={i < done} />
+        ))}
+      </span>
+    </p>
+  );
 }
 
-export function ModuleHub() {
-  const [status, setStatus] = useState<Record<ModuleId, Status> | null>(null);
-
-  useEffect(() => {
-    const results = loadResults();
-    const next = {} as Record<ModuleId, Status>;
-    for (const id of MODULE_IDS) {
-      const prog = loadProgress(id);
-      next[id] = {
-        answered: prog ? Object.keys(prog.answers).length : 0,
-        total: getItems(id).length,
-        completedAt: results[id]?.completedAt ?? null,
-      };
-    }
-    setStatus(next);
-  }, []);
-
-  const anyDone = status && MODULE_IDS.some((id) => status[id].completedAt);
+/** Cartões dos testes. `only` mostra uma parte deles (o dossiê usa para os que faltam). */
+export function ModuleHub({ title = 'Testes de personalidade', only }: { title?: string; only?: ModuleId[] }) {
+  const status = useModuleStatus();
+  const ids = only ?? MODULE_IDS;
 
   return (
-    <>
-      <div className="module-tiles">
-        {MODULE_IDS.map((id) => {
+    <section className="modules no-print" aria-labelledby="titulo-testes">
+      <div className="section-head">
+        <h2 id="titulo-testes">{title}</h2>
+        <DoneCount done={completedCount(status)} />
+      </div>
+      <div className="module-tiles" data-few={ids.length < MODULE_IDS.length}>
+        {ids.map((id) => {
           const def = MODULES[id];
           const s = status?.[id];
-          const inProgress = s && s.answered > 0;
-          const done = s?.completedAt;
+          const running = Boolean(s && s.answered > 0);
+          const done = Boolean(s?.completedAt);
+          const showResult = done && !running;
           return (
-            <div key={id} className="card module-tile">
-              <div className="kicker" style={{ marginBottom: 0 }}>
-                <span className="tag tag-ink">{def.short}</span>
-                <BasisTag basis={def.basis} />
-              </div>
-              <h3 style={{ margin: 0 }}>{def.title}</h3>
-              <p style={{ margin: 0 }}>{def.blurb}</p>
-              <p className="status muted">
-                {!s
-                  ? '…'
-                  : inProgress
-                    ? `Em andamento · ${s.answered}/${s.total}`
-                    : done
-                      ? `Concluído em ${new Date(done).toLocaleDateString('pt-BR')}`
-                      : `${s.total} perguntas · ~${def.minutes} min`}
+            <div key={id} className="module-tile" data-done={showResult}>
+              <ModuleBadge id={id} />
+              <h3>{def.short}</h3>
+              <p>{SHORT_BLURB[id]}</p>
+              <BasisTag basis={def.basis} />
+              <p className="status" style={{ paddingTop: 14 }}>
+                {running
+                  ? `${s!.answered} de ${s!.total} respondidas`
+                  : done
+                    ? `Concluído em ${new Date(s!.completedAt!).toLocaleDateString('pt-BR')}`
+                    : `${getItems(id).length} perguntas · ~${def.minutes} min`}
               </p>
-              <div className="btn-row" style={{ marginTop: 'auto' }}>
-                <Link href={`/teste/${id}`} className={`btn ${done && !inProgress ? '' : 'btn-primary'}`}>
-                  {inProgress ? 'Continuar' : done ? 'Refazer' : 'Começar'} →
+              <Link
+                className="go"
+                href={showResult ? `/resultado#${id}` : `/teste/${id}`}
+                aria-label={`${showResult ? 'Ver resultado' : running ? 'Continuar' : 'Começar'}: ${def.short}`}
+              >
+                {showResult ? 'Ver resultado' : running ? 'Continuar' : 'Começar'}
+                <Icon name={showResult ? 'check' : running ? 'time' : 'arrow'} />
+              </Link>
+              {showResult && (
+                <Link href={`/teste/${id}`} className="redo">
+                  Refazer {def.short}
                 </Link>
-                {done && (
-                  <Link href={`/resultado#${id}`} className="btn btn-link">
-                    Ver resultado
-                  </Link>
-                )}
-              </div>
+              )}
             </div>
           );
         })}
       </div>
-      {anyDone && (
-        <div className="btn-row" style={{ marginTop: 28 }}>
-          <Link href="/resultado" className="btn btn-blue">
-            Abrir meu dossiê →
-          </Link>
-        </div>
-      )}
-    </>
+    </section>
   );
 }

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ModuleHub } from '@/components/ModuleHub';
 
 export const metadata: Metadata = {
-  title: 'Diagnóstico',
+  title: 'Testes',
   description: 'Quatro testes curtos e independentes — Big Five (IPIP-50), MBTI, Eneagrama e Psicosofia —, em ordem de evidência científica e com probabilidades honestas.',
 };
 
@@ -11,12 +11,12 @@ export default function TestHubPage() {
   return (
     <div className="container">
       <section className="page-head">
-        <p className="mast">Sonda · anti-misstype</p>
+        <p className="mast">Arquivo Psíquico</p>
         <div className="kicker">
           <span className="tag">4 módulos independentes</span>
         </div>
-        <h1>Diagnóstico</h1>
-        <p className="lead" style={{ maxWidth: 720, fontSize: '1.1rem' }}>
+        <h1>Escolha um teste</h1>
+        <p className="lead">
           Faça os módulos na ordem que quiser. Cada um é calculado sozinho, mostra a probabilidade de cada resultado e
           avisa quando o empate é grande demais para dar um veredito. Nada é enviado para lugar nenhum enquanto você não
           pedir.

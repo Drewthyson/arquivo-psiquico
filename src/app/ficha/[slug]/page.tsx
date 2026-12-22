@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { BasisTag, FichaCard } from '@/components/FichaCard';
 import { ALL_FICHAS, basisOf, getFicha, seloText, SYSTEM_BY_ID, toCard } from '@/lib/data/fichas';
 import { doiUrl, fontesPrincipais, KIND_INFO, shortCite } from '@/lib/data/fontes';
+import { systemTone } from '@/lib/tone';
 import type { SystemId } from '@/lib/types';
 
 export const dynamicParams = false;
@@ -49,12 +50,12 @@ export default async function FichaPage({ params }: { params: Promise<{ slug: st
 
   return (
     <div className="container">
-      <header className="ficha-hero">
+      <header className={`ficha-hero tone-${systemTone(f.system)}`}>
         <nav className="breadcrumb" aria-label="Você está em">
-          <Link href="/#acervo">Acervo</Link> / {system.name} / Pág. {String(index + 1).padStart(2, '0')}
+          <Link href="/acervo">Acervo</Link> / {system.name} / Pág. {String(index + 1).padStart(2, '0')}
         </nav>
         <div className="kicker" style={{ marginBottom: 0 }}>
-          <span className="tag tag-ink">{system.name}</span>
+          <span className="tag">{system.name}</span>
           <BasisTag basis={basis} />
         </div>
         <p className="code">{f.code}</p>

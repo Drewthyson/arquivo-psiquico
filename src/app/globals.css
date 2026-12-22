@@ -959,6 +959,9 @@ section {
   .module-tile > * {
     grid-column: 2;
   }
+  .module-tile .tag {
+    justify-self: start;
+  }
   .module-tile .badge {
     grid-column: 1;
     grid-row: 1 / span 3;
