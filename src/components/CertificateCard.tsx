@@ -7,7 +7,6 @@ import { type Avatar, avatarText, DEFAULT_AVATAR, sanitizeAvatar } from '@/lib/a
 import { ANONYMOUS, certificateAlt, type CertificateRow, cleanNickname } from '@/lib/certificate';
 import { CERTIFICATE_HEIGHT, CERTIFICATE_WIDTH, drawCertificate } from '@/lib/certificate-draw';
 import { saveImage } from '@/lib/save-image';
-import { SITE } from '@/lib/site';
 import { readLocal, writeLocal } from '@/lib/storage';
 import { Icon } from './art';
 import { AvatarEditor } from './AvatarEditor';
@@ -102,7 +101,7 @@ export function CertificateCard({
     if (!ok) return setState('failed');
     canvas.current?.toBlob((blob) => {
       if (!blob) return setState('failed');
-      saveImage(blob, FILE_NAME, SITE.brand).catch(() => setState('failed'));
+      saveImage(blob, FILE_NAME);
     }, 'image/png');
   };
 

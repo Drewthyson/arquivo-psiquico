@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { saveImage } from '@/lib/save-image';
-import { SITE } from '@/lib/site';
 import { IMAGE_HEIGHT, IMAGE_WIDTH, summaryData, summarySvg } from '@/lib/summary-image';
 import type { ResultsMap } from '@/lib/types';
 
@@ -41,7 +40,7 @@ export function SummaryImageCard({ results }: { results: ResultsMap }) {
     setFailed(false);
     try {
       const blob = await svgToPngBlob(summarySvg(summaryData(results), window.location.host));
-      await saveImage(blob, FILE_NAME, SITE.brand);
+      saveImage(blob, FILE_NAME);
     } catch {
       setFailed(true);
     } finally {
