@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIKERT_LABELS } from '../src/lib/data/questions/bigfive';
 import { AP_QUESTIONS } from '../src/lib/data/questions/ap';
 import { ENNEA_QUESTIONS } from '../src/lib/data/questions/eneagrama';
-import { MBTI_QUESTIONS } from '../src/lib/data/questions/mbti';
+import { SOCIO_QUESTIONS } from '../src/lib/data/questions/socionics';
 import {
   chanceText,
   DECLARABLE,
@@ -14,6 +14,7 @@ import {
   sanitizeDeclared,
 } from '../src/lib/declared';
 import { buildResult, getItems } from '../src/lib/modules';
+import { idealAnswers } from './contest-fixtures';
 import type { Answers, ModuleId, StoredResult } from '../src/lib/types';
 
 // ---------------------------------------------------------------- localStorage em memória
@@ -48,15 +49,15 @@ function complete(id: ModuleId, value: number) {
 // ---------------------------------------------------------------- Opções e validação
 
 describe('palpite: opções por módulo', () => {
-  it('só MBTI, Eneagrama e Psicosofia perguntam', () => {
-    expect([...DECLARABLE]).toEqual(['mbti', 'eneagrama', 'ap']);
+  it('só Eneagrama, Sociônica e Psicosofia perguntam', () => {
+    expect([...DECLARABLE]).toEqual(['eneagrama', 'socionics', 'ap']);
     expect(isDeclarable('bigfive')).toBe(false);
-    expect(isDeclarable('mbti')).toBe(true);
+    expect(isDeclarable('socionics')).toBe(true);
   });
 
-  it('tem 16 tipos no MBTI, 9 + 27 no Eneagrama, 24 ordens na Psicosofia e nada no Big Five', () => {
-    expect(declaredOptions('mbti')).toHaveLength(16);
-    expect(new Set(declaredOptions('mbti')).size).toBe(16);
+  it('tem 16 tipos na Sociônica, 9 + 27 no Eneagrama, 24 ordens na Psicosofia e nada no Big Five', () => {
+    expect(declaredOptions('socionics')).toHaveLength(16);
+    expect(new Set(declaredOptions('socionics')).size).toBe(16);
     expect(declaredOptions('eneagrama')).toHaveLength(36);
     expect(declaredOptions('ap')).toHaveLength(24);
     expect(new Set(declaredOptions('ap')).size).toBe(24);
@@ -64,7 +65,7 @@ describe('palpite: opções por módulo', () => {
   });
 
   it('usa os mesmos códigos que o resultado', () => {
-    expect(declaredOptions('mbti')).toContain('INFP');
+    expect(declaredOptions('socionics')).toContain('EII');
     expect(declaredOptions('eneagrama')).toEqual(expect.arrayContaining(['1', '9', 'sp1', 'so5', 'sx4']));
     expect(declaredOptions('ap')).toEqual(expect.arrayContaining(['VLFE', 'FELV']));
   });
@@ -72,23 +73,23 @@ describe('palpite: opções por módulo', () => {
 
 describe('palpite: validação', () => {
   it('aceita só códigos do próprio módulo', () => {
-    expect(sanitizeDeclared('mbti', 'INFP')).toBe('INFP');
-    expect(sanitizeDeclared('ap', 'INFP')).toBeUndefined();
+    expect(sanitizeDeclared('socionics', 'EII')).toBe('EII');
+    expect(sanitizeDeclared('ap', 'EII')).toBeUndefined();
     expect(sanitizeDeclared('eneagrama', 'sx4')).toBe('sx4');
     expect(sanitizeDeclared('eneagrama', '4')).toBe('4');
-    expect(sanitizeDeclared('mbti', 'XXXX')).toBeUndefined();
+    expect(sanitizeDeclared('socionics', 'XXXX')).toBeUndefined();
     expect(sanitizeDeclared('bigfive', 'O')).toBeUndefined();
   });
 
   it('"Não sei" é null e qualquer outra coisa é descartada', () => {
-    expect(sanitizeDeclared('mbti', null)).toBeNull();
-    expect(sanitizeDeclared('mbti', undefined)).toBeUndefined();
-    expect(sanitizeDeclared('mbti', 42)).toBeUndefined();
-    expect(sanitizeDeclared('mbti', { code: 'INFP' })).toBeUndefined();
+    expect(sanitizeDeclared('socionics', null)).toBeNull();
+    expect(sanitizeDeclared('socionics', undefined)).toBeUndefined();
+    expect(sanitizeDeclared('socionics', 42)).toBeUndefined();
+    expect(sanitizeDeclared('socionics', { code: 'EII' })).toBeUndefined();
   });
 
   it('dá nomes legíveis', () => {
-    expect(declaredLabel('mbti', 'INFP')).toBe('INFP');
+    expect(declaredLabel('socionics', 'EII')).toBe('EII');
     expect(declaredLabel('ap', 'VLFE')).toBe('VLFE');
     expect(declaredLabel('eneagrama', '4')).toBe('Tipo 4');
     expect(declaredLabel('eneagrama', 'sx4')).toBe('Tipo 4 · sx');
@@ -101,43 +102,43 @@ describe('palpite: armazenamento no navegador', () => {
   beforeEach(() => mem.clear());
 
   it('resultado antigo, sem palpite, continua válido e sem palpite', () => {
-    complete('mbti', 0);
-    const r = storage.loadVerifiedResults().mbti;
+    complete('socionics', 0);
+    const r = storage.loadVerifiedResults().socionics;
     expect(r).toBeDefined();
     expect(r!.declared).toBeUndefined();
     expect('declared' in r!).toBe(false);
   });
 
   it('guarda o palpite e o devolve na leitura verificada', () => {
-    complete('mbti', 0);
-    expect(storage.saveDeclared('mbti', 'INFP')).toBe(true);
-    expect(storage.loadVerifiedResults().mbti!.declared).toBe('INFP');
-    expect(storage.saveDeclared('mbti', null)).toBe(true);
-    expect(storage.loadVerifiedResults().mbti!.declared).toBeNull();
+    complete('socionics', 0);
+    expect(storage.saveDeclared('socionics', 'EII')).toBe(true);
+    expect(storage.loadVerifiedResults().socionics!.declared).toBe('EII');
+    expect(storage.saveDeclared('socionics', null)).toBe(true);
+    expect(storage.loadVerifiedResults().socionics!.declared).toBeNull();
   });
 
   it('recusa palpite inválido ou sem resultado', () => {
-    expect(storage.saveDeclared('mbti', 'INFP')).toBe(false);
-    complete('mbti', 0);
-    expect(storage.saveDeclared('mbti', 'VLFE')).toBe(false);
-    expect(storage.loadVerifiedResults().mbti!.declared).toBeUndefined();
+    expect(storage.saveDeclared('socionics', 'EII')).toBe(false);
+    complete('socionics', 0);
+    expect(storage.saveDeclared('socionics', 'VLFE')).toBe(false);
+    expect(storage.loadVerifiedResults().socionics!.declared).toBeUndefined();
   });
 
   it('palpite adulterado é ignorado e o resultado continua válido', () => {
-    complete('mbti', 0);
+    complete('socionics', 0);
     const all = JSON.parse(mem.get(RESULTS_KEY)!);
-    all.mbti.declared = 'XXXX';
+    all.socionics.declared = 'XXXX';
     mem.set(RESULTS_KEY, JSON.stringify(all));
-    const r = storage.loadVerifiedResults().mbti;
+    const r = storage.loadVerifiedResults().socionics;
     expect(r).toBeDefined();
     expect(r!.declared).toBeUndefined();
   });
 
   it('refazer o módulo apaga o palpite antigo', () => {
-    complete('mbti', 0);
-    storage.saveDeclared('mbti', 'INFP');
-    complete('mbti', 3);
-    expect(storage.loadVerifiedResults().mbti!.declared).toBeUndefined();
+    complete('socionics', 0);
+    storage.saveDeclared('socionics', 'EII');
+    complete('socionics', 3);
+    expect(storage.loadVerifiedResults().socionics!.declared).toBeUndefined();
   });
 
   it('o palpite não muda resumo nem qualidade', () => {
@@ -150,16 +151,16 @@ describe('palpite: armazenamento no navegador', () => {
   });
 
   it('exportar e importar mantém o palpite válido e descarta o inválido', () => {
-    complete('mbti', 0);
+    complete('socionics', 0);
     complete('ap', 1);
-    storage.saveDeclared('mbti', 'INFP');
+    storage.saveDeclared('socionics', 'EII');
     const file = storage.exportResults() as unknown as { results: Record<string, { declared?: unknown }> };
-    file.results.ap.declared = 'INFP';
+    file.results.ap.declared = 'EII';
     const text = JSON.stringify(file);
     mem.clear();
     storage.importResults(text);
     const r = storage.loadVerifiedResults();
-    expect(r.mbti!.declared).toBe('INFP');
+    expect(r.socionics!.declared).toBe('EII');
     expect(r.ap).toBeDefined();
     expect(r.ap!.declared).toBeUndefined();
   });
@@ -175,34 +176,39 @@ function stored(id: ModuleId, answers: Answers, declared?: string | null): Store
 }
 
 describe('palpite: comparação com o resultado', () => {
-  const mbtiAllA = answersFor('mbti', 0); // "com certeza" na frase A (1ª letra) em tudo
+  const socioLse = idealAnswers('LSE');
 
-  it('MBTI: palpite diferente mostra as 3 respostas que mais pesaram contra', () => {
-    const r = stored('mbti', mbtiAllA, 'INFP');
-    expect((r.summary as { top: unknown }).top).toBe('ESTJ');
+  it('Sociônica: palpite diferente mostra as 3 respostas que mais pesaram contra', () => {
+    const r = stored('socionics', socioLse, 'EII');
+    expect((r.summary as { top: unknown }).top).toBe('LSE');
     const c = declaredComparison(r)!;
     expect(c.agrees).toBe(false);
-    expect(c.code).toBe('INFP');
-    expect(c.label).toBe('INFP');
-    expect(c.p).toBe((r.summary as { ranking: { code: string; p: number }[] }).ranking.find((x) => x.code === 'INFP')!.p);
+    expect(c.code).toBe('EII');
+    expect(c.label).toBe('EII');
+    expect(c.p).toBe((r.summary as { ranking: { code: string; p: number }[] }).ranking.find((x) => x.code === 'EII')!.p);
     expect(c.against).toHaveLength(3);
     for (const a of c.against) {
       expect(a.answer).toBe('com certeza');
-      const q = MBTI_QUESTIONS.find((x) => x.id === a.id)!;
-      expect(a.text).toBe(q.a);
+      const q = SOCIO_QUESTIONS.find((x) => x.id === a.id)!;
+      expect([q.a.text, q.b.text].some((t) => a.text.endsWith(t))).toBe(true);
+      expect(a.text).not.toContain('…');
     }
   });
 
-  it('MBTI: palpite igual ao resultado concorda e não lista nada', () => {
-    const c = declaredComparison(stored('mbti', mbtiAllA, 'ESTJ'))!;
+  it('Sociônica: palpite igual ao resultado concorda e não lista nada', () => {
+    const c = declaredComparison(stored('socionics', socioLse, 'LSE'))!;
     expect(c.agrees).toBe(true);
     expect(c.against).toEqual([]);
   });
 
-  it('MBTI: só lista itens dos eixos em que o palpite perde', () => {
-    const c = declaredComparison(stored('mbti', mbtiAllA, 'ESTP'))!;
+  it('Sociônica: o que pesou contra são respostas que separam os dois tipos', () => {
+    const c = declaredComparison(stored('socionics', socioLse, 'LIE'))!;
     expect(c.agrees).toBe(false);
-    for (const a of c.against) expect(MBTI_QUESTIONS.find((x) => x.id === a.id)!.axis).toBe('JP');
+    // LSE e LIE têm a mesma base (Te) e diferem na percepção.
+    for (const a of c.against) {
+      const q = SOCIO_QUESTIONS.find((x) => x.id === a.id)!;
+      expect([q.a.el, q.b.el].some((e) => ['Ne', 'Ni', 'Se', 'Si'].includes(e))).toBe(true);
+    }
   });
 
   it('Eneagrama: lista respostas baixas do tipo do palpite e altas do tipo vencedor', () => {
@@ -253,28 +259,23 @@ describe('palpite: comparação com o resultado', () => {
     for (const a of c.against) expect(['V', 'F']).toContain(AP_QUESTIONS.find((x) => x.id === a.id)!.aspect);
   });
 
-  it('MBTI: palpite empatado em 1º lugar concorda', () => {
-    const sn = MBTI_QUESTIONS.filter((q) => q.axis === 'SN').map((q) => q.id);
-    // eixo S/N meio a meio: 4 "mais para A" e 4 "mais para B"
-    const ans: Answers = { ...mbtiAllA, ...Object.fromEntries(sn.map((id, i) => [id, i < 4 ? 1 : 2])) };
-    const r = stored('mbti', ans, 'ESTJ');
-    const ranking = (r.summary as { ranking: { code: string; p: number }[] }).ranking;
-    const p = (code: string) => ranking.find((x) => x.code === code)!.p;
-    expect(p('ESTJ')).toBe(p('ENTJ'));
-    expect(p('ESTJ')).toBe(ranking[0].p);
+  it('Sociônica: palpite empatado em 1º lugar concorda', () => {
+    const r = stored('socionics', socioLse, 'SLI');
+    const s = r.summary as { ranking: { code: string; p: number }[] };
+    s.ranking = [{ code: 'LSE', p: 0.4 }, { code: 'SLI', p: 0.4 }, ...s.ranking.slice(2)];
     const c = declaredComparison(r)!;
     expect(c.agrees).toBe(true);
     expect(c.against).toEqual([]);
   });
 
   it('sem palpite, "Não sei" ou Big Five não há comparação', () => {
-    expect(declaredComparison(stored('mbti', mbtiAllA))).toBeNull();
-    expect(declaredComparison(stored('mbti', mbtiAllA, null))).toBeNull();
-    expect(declaredComparison(stored('bigfive', answersFor('bigfive', 3), 'INFP'))).toBeNull();
+    expect(declaredComparison(stored('socionics', socioLse))).toBeNull();
+    expect(declaredComparison(stored('socionics', socioLse, null))).toBeNull();
+    expect(declaredComparison(stored('bigfive', answersFor('bigfive', 3), 'EII'))).toBeNull();
   });
 
   it('não altera o resultado recebido', () => {
-    const r = stored('mbti', mbtiAllA, 'INFP');
+    const r = stored('socionics', socioLse, 'EII');
     const copy = structuredClone(r);
     declaredComparison(r);
     expect(r).toEqual(copy);

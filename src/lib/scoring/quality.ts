@@ -3,7 +3,7 @@ import { median } from './stats';
 
 /** Tempo mediano mínimo por item (ms) abaixo do qual as respostas parecem apressadas. */
 const MIN_MEDIAN_MS: Record<ModuleId, number> = {
-  mbti: 1800,
+  socionics: 1800,
   bigfive: 1100,
   eneagrama: 1300,
   ap: 2200,

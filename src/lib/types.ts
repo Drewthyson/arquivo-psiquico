@@ -1,6 +1,6 @@
 // Tipos compartilhados entre conteúdo, motor de pontuação, páginas e API.
 
-export type ModuleId = 'mbti' | 'bigfive' | 'eneagrama' | 'ap';
+export type ModuleId = 'socionics' | 'bigfive' | 'eneagrama' | 'ap';
 
 export type SystemId =
   | 'mbti'
@@ -47,17 +47,6 @@ export interface Ficha {
 }
 
 // ---------------------------------------------------------------- Perguntas
-
-export type MbtiAxis = 'EI' | 'SN' | 'TF' | 'JP';
-
-/** Escolha entre duas frases. `a` é o polo da 1ª letra do eixo (E, S, T, J). */
-export interface MbtiQuestion {
-  id: string;
-  axis: MbtiAxis;
-  prompt: string;
-  a: string;
-  b: string;
-}
 
 /** Elementos de informação da Sociônica. */
 export type SocioElement = 'Ne' | 'Ni' | 'Se' | 'Si' | 'Te' | 'Ti' | 'Fe' | 'Fi';
@@ -116,8 +105,8 @@ export type Answers = Record<string, number>;
 
 // ---------------------------------------------------------------- Contestação
 
-export type ContestModule = 'mbti' | 'eneagrama' | 'ap';
-export type ContestPart = 'EI' | 'SN' | 'TF' | 'JP' | 'tipo' | 'instinto' | 'ordem';
+export type ContestModule = 'socionics' | 'eneagrama' | 'ap';
+export type ContestPart = 'tipo' | 'instinto' | 'ordem';
 
 // ---------------------------------------------------------------- Qualidade das respostas
 
@@ -142,32 +131,6 @@ export type Verdict = 'claro' | 'provavel' | 'inconclusivo';
 export interface Ranked {
   code: string;
   p: number;
-}
-
-export interface MbtiAxisResult {
-  axis: MbtiAxis;
-  first: string;
-  second: string;
-  /** Média de -1,5 (2ª letra) a +1,5 (1ª letra). */
-  mean: number;
-  sd: number;
-  n: number;
-  /** Probabilidade de a preferência estar do lado da 1ª letra. */
-  pFirst: number;
-  letter: string;
-  /** Probabilidade da letra escolhida (≥ 0,5). */
-  prob: number;
-  clarity: 'indefinida' | 'leve' | 'moderada' | 'clara';
-}
-
-export interface MbtiSummary {
-  axes: MbtiAxisResult[];
-  ranking: Ranked[];
-  top: string;
-  topP: number;
-  /** Tipo com "x" nos eixos indefinidos, ex.: INxJ. */
-  display: string;
-  verdict: Verdict;
 }
 
 /** Atração média de cada pergunta (a favor da frase A), descontada das respostas. */
@@ -248,7 +211,7 @@ export interface ApSummary {
 }
 
 export interface SummaryByModule {
-  mbti: MbtiSummary;
+  socionics: SocionicsSummary;
   bigfive: BigFiveSummary;
   eneagrama: EnneaSummary;
   ap: ApSummary;

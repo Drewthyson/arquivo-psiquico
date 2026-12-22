@@ -9,6 +9,13 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // O teste de MBTI deu lugar ao de Sociônica. Endereços antigos levam ao novo.
+  async redirects() {
+    return [
+      { source: '/teste/mbti', destination: '/teste/socionics', permanent: false },
+      { source: '/revisar/mbti', destination: '/revisar/socionics?parte=tipo', permanent: false },
+    ];
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

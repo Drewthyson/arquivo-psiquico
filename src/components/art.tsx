@@ -106,7 +106,7 @@ const BADGES: Record<ModuleId, ReactNode> = {
       <path fill="none" d="M37 53q11 14 21 0" />
     </>
   ),
-  mbti: (
+  socionics: (
     <>
       <path d="M37 78Q47 61 41 49C30 25 47 10 61 11Q84 12 85 37L85 78Z" />
       <path fill="#fff9ef" d="M54 18q-7 5-7 17L38 49l9 1q-2 18 15 12l5 16H26L17 47Z" />

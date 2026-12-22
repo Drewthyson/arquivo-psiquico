@@ -1,8 +1,8 @@
 // Modelo da Sociônica: elementos, posições do Modelo A, tipos e o equivalente no MBTI.
 // Não sabe nada das perguntas nem do cálculo.
 
-import { functionStack, SOCIONICS_BY_MBTI } from './scoring/mbti';
-import type { SocioElement } from './types';
+import { functionStack, SOCIONICS_BY_MBTI } from './mbti';
+import type { Ranked, SocioElement, SocionicsSummary } from './types';
 
 export const SOCIO_ELEMENTS: readonly SocioElement[] = ['Ne', 'Ni', 'Se', 'Si', 'Te', 'Ti', 'Fe', 'Fi'];
 
@@ -115,4 +115,26 @@ export function contrast(a: string, b: string): Contrast[] {
     .filter((d) => d.a >= 0 && d.b >= 0 && gap(d.a, d.b) > 0)
     .sort((x, y) => gap(y.a, y.b) - gap(x.a, x.b))
     .slice(0, 3);
+}
+
+/** O mesmo ranking com as siglas do MBTI. */
+export function mbtiEquivalent(s: SocionicsSummary): { ranking: Ranked[]; top: string; topP: number } {
+  return { ranking: s.ranking.map((r) => ({ code: mbtiOf(r.code), p: r.p })), top: mbtiOf(s.top), topP: s.topP };
+}
+
+export interface LetterChance {
+  axis: 'EI' | 'SN' | 'TF' | 'JP';
+  first: string;
+  second: string;
+  /** Chance somada dos tipos cujo equivalente tem a primeira letra. */
+  pFirst: number;
+}
+
+/** Chance de cada letra do MBTI equivalente, somando os tipos. Só para comparar com o Big Five. */
+export function letterChances(s: SocionicsSummary): LetterChance[] {
+  const total = s.ranking.reduce((t, r) => t + r.p, 0) || 1;
+  return (['EI', 'SN', 'TF', 'JP'] as const).map((axis, i) => {
+    const hits = s.ranking.filter((r) => mbtiOf(r.code)[i] === axis[0]);
+    return { axis, first: axis[0], second: axis[1], pFirst: hits.reduce((t, r) => t + r.p, 0) / total };
+  });
 }

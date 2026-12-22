@@ -1,4 +1,4 @@
-import { functionStack, SOCIONICS_BY_MBTI } from '../../scoring/mbti';
+import { functionStack, SOCIONICS_BY_MBTI } from '../../mbti';
 import type { Ficha } from '../../types';
 
 interface TypeEntry {

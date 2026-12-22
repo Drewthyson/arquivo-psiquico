@@ -2,8 +2,8 @@
 // O servidor NUNCA confia no resumo enviado pelo navegador: recalcula tudo a partir das respostas.
 
 import { choiceOptions, isContestModule, isContestPart, officialCode, type ContestPart, type ShareChoices } from './contest';
-import { buildResult, getItems, isModuleId, MODULE_IDS, MODULES, sanitizeNumberMap, validateAnswers } from './modules';
-import type { Answers, BigFiveFactor, BigFiveSummary, ModuleId, QualityReport, SharedModules } from './types';
+import { buildResult, getItems, isModuleId, MODULE_IDS, MODULES, RETIRED_MODULES, sanitizeNumberMap, validateAnswers } from './modules';
+import type { Answers, BigFiveFactor, BigFiveSummary, ModuleId, ModuleResult, QualityReport, SharedModules } from './types';
 
 export const SHARE_ID_RE = /^[A-Za-z0-9]{10}$/;
 export const DELETE_TOKEN_RE = /^[A-Za-z0-9_-]{32}$/;
@@ -68,6 +68,29 @@ export function parseChoices(raw: unknown, modules: SharedModules): ShareChoices
     out[id] = { revised, choice: picked };
   }
   return out;
+}
+
+/** Aceita só módulos da versão atual do teste, com o formato esperado. */
+function usable(id: ModuleId, r: unknown): r is ModuleResult {
+  if (!r || typeof r !== 'object') return false;
+  const m = r as Partial<ModuleResult>;
+  return m.module === id && m.version === MODULES[id].version && Boolean(m.summary) && Boolean(m.quality);
+}
+
+/** Separa o que está guardado num link: o que dá para mostrar e o nome dos testes de versões anteriores. */
+export function readSharedModules(raw: unknown): { modules: SharedModules; outdated: string[] } {
+  const stored = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const modules: SharedModules = {};
+  const outdated = Object.keys(RETIRED_MODULES)
+    .filter((id) => id in stored)
+    .map((id) => RETIRED_MODULES[id]);
+  for (const id of MODULE_IDS) {
+    if (!(id in stored)) continue;
+    const r = stored[id];
+    if (usable(id, r)) (modules as Record<ModuleId, ModuleResult>)[id] = r;
+    else outdated.push(MODULES[id].short);
+  }
+  return { modules, outdated };
 }
 
 const EARLIEST = Date.parse('2025-01-01T00:00:00Z');

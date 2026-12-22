@@ -3,12 +3,13 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { certificateDate, certificateRows, certificateUnlocked } from '@/lib/certificate';
-import { CONTEST_PARTS, choiceTopsOf, isContestModule, officialCode } from '@/lib/contest';
+import { CONTEST_PARTS, choiceTopsOf, isContestModule } from '@/lib/contest';
 import type { ResultLabels } from '@/lib/data/labels';
+import { leituraSummaries } from '@/lib/leituras';
 import { MODULE_IDS, MODULES } from '@/lib/modules';
-import { clearChoice, isPersistent, loadVerifiedResults, removeResult } from '@/lib/storage';
+import { clearChoice, isPersistent, loadVerifiedResults, removeResult, retiredResults } from '@/lib/storage';
 import { systemTone } from '@/lib/tone';
-import type { ContestModule, ModuleId, Norms, ResultsMap, StoredResult } from '@/lib/types';
+import type { ContestModule, ModuleId, Norms, ResultsMap } from '@/lib/types';
 import { CertificateCard } from './CertificateCard';
 import { ModuleHub } from './ModuleHub';
 import { ExportImport } from './ExportImport';
@@ -24,24 +25,20 @@ import { SafeBlock } from './results/SafeBlock';
 import { ShareBox } from './ShareBox';
 import { SummaryImageCard } from './SummaryImageCard';
 
-/** "Não me reconheço nisso": no MBTI e no Eneagrama abre a escolha da parte; na Psicosofia vai direto. */
-function ContestLinks({ id, result }: { id: ContestModule; result: StoredResult }) {
+/** "Não me reconheço nisso": no Eneagrama abre a escolha da parte; nos outros vai direto. */
+function ContestLinks({ id }: { id: ContestModule }) {
   const [open, setOpen] = useState(false);
-  if (id === 'ap') {
+  if (id !== 'eneagrama') {
     return (
-      <Link href="/revisar/ap?parte=ordem" className="btn btn-small btn-link">
+      <Link href={`/revisar/${id}?parte=${CONTEST_PARTS[id][0]}`} className="btn btn-small btn-link">
         Não me reconheço nisso
       </Link>
     );
   }
-  const code = officialCode(result);
-  const links =
-    id === 'mbti'
-      ? CONTEST_PARTS.mbti.map((axis, i) => ({ part: axis, label: code[i] }))
-      : [
-          { part: 'tipo', label: 'o tipo' },
-          { part: 'instinto', label: 'o instinto' },
-        ];
+  const links = [
+    { part: 'tipo', label: 'o tipo' },
+    { part: 'instinto', label: 'o instinto' },
+  ];
   return (
     <span className="btn-row">
       <button type="button" className="btn btn-small btn-link" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
@@ -49,7 +46,7 @@ function ContestLinks({ id, result }: { id: ContestModule; result: StoredResult 
       </button>
       {open && (
         <span>
-          {id === 'mbti' ? 'Qual letra não bate?' : 'O que não bate?'}{' '}
+          O que não bate?{' '}
           {links.map((l, i) => (
             <span key={l.part}>
               {i > 0 && ' · '}
@@ -66,6 +63,7 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
   const [results, setResults] = useState<ResultsMap | null>(null);
   const [norms, setNorms] = useState<Norms | null>(null);
   const [persist, setPersist] = useState(true);
+  const [retired, setRetired] = useState<string[]>([]);
   const [notice, setNotice] = useState<{ revisado: boolean; chegou: boolean }>({ revisado: false, chegou: false });
 
   const reload = useCallback(() => setResults(loadVerifiedResults()), []);
@@ -73,7 +71,8 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
   useEffect(() => {
     reload();
     setPersist(isPersistent());
-    // Volta da página de revisão: /resultado?revisado=mbti(&chegou=1)#mbti
+    setRetired(retiredResults());
+    // Volta da página de revisão: /resultado?revisado=socionics(&chegou=1)#socionics
     const q = new URLSearchParams(window.location.search);
     setNotice({ revisado: isContestModule(q.get('revisado')), chegou: q.get('chegou') === '1' });
     // O aviso vale só nesta visita: limpa a URL para não voltar ao atualizar nem depois de "voltar ao oficial".
@@ -137,6 +136,16 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
         <div className="notice notice-bad">
           <strong>Este navegador não está guardando dados</strong>
           <p>Os resultados somem ao fechar a aba. Exporte o arquivo ou gere um link para não perder nada.</p>
+        </div>
+      )}
+
+      {retired.length > 0 && !results.socionics && (
+        <div className="notice notice-info">
+          <strong>O teste de MBTI deu lugar ao de Sociônica</strong>
+          <p>
+            Seu resultado antigo não aparece mais aqui, porque foi feito com outras perguntas.{' '}
+            <Link href="/teste/socionics">Fazer o teste de Sociônica</Link>
+          </p>
         </div>
       )}
 
@@ -222,7 +231,7 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
                 <div className="btn-row no-print" style={{ justifyContent: 'space-between' }}>
                   <span className="muted">Concluído em {new Date(r.completedAt).toLocaleString('pt-BR')}</span>
                   <span className="btn-row">
-                    {isContestModule(id) && <ContestLinks id={id} result={r} />}
+                    {isContestModule(id) && <ContestLinks id={id} />}
                     <Link href={`/teste/${id}`} className="btn btn-small">
                       Refazer
                     </Link>
@@ -235,27 +244,23 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
             );
           })}
 
-          {results.mbti && results.bigfive && (
+          {results.socionics && results.bigfive && (
             <section className="result-block" aria-labelledby="auditoria">
               <p className="eyebrow">Auditoria cruzada · só informativa</p>
-              <h2 id="auditoria">MBTI × Big Five</h2>
+              <h2 id="auditoria">Sociônica × Big Five</h2>
               <SafeBlock fallback={<p>Não foi possível montar a comparação.</p>}>
-                <CrossCheck mbti={results.mbti.summary} bigfive={results.bigfive.summary} />
+                <CrossCheck socionics={results.socionics.summary} bigfive={results.bigfive.summary} />
               </SafeBlock>
             </section>
           )}
 
-          {[results.mbti, results.eneagrama, results.ap].filter(Boolean).length >= 2 && (
+          {[results.socionics, results.eneagrama, results.ap].filter(Boolean).length >= 2 && (
             <section className="result-block" aria-labelledby="leituras">
               <p className="eyebrow">Tipologia cruzada · só informativa</p>
               <h2 id="leituras">Como seus tipos conversam</h2>
               <SafeBlock fallback={<p>Não foi possível montar as leituras.</p>}>
                 <LeiturasCard
-                  summaries={{
-                    mbti: results.mbti?.summary,
-                    eneagrama: results.eneagrama?.summary,
-                    ap: results.ap?.summary,
-                  }}
+                  summaries={leituraSummaries(results)}
                   choiceTops={choiceTopsOf(results)}
                 />
               </SafeBlock>

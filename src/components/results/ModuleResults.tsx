@@ -3,161 +3,13 @@ import type { ResultLabels } from '@/lib/data/labels';
 import { fichaHref, seloText, SYSTEM_BY_ID } from '@/lib/data/systems';
 import { sloanCode, sloanOptions } from '@/lib/sloan';
 import { communityPercentile } from '@/lib/scoring/bigfive';
-import { functionStack, SOCIONICS_BY_MBTI } from '@/lib/scoring/mbti';
 import { pct } from '@/lib/site';
-import type { ApAspect, ApSummary, BigFiveSummary, EnneaSummary, MbtiSummary, Norms } from '@/lib/types';
+import { letterChances } from '@/lib/socionics';
+import type { ApAspect, ApSummary, BigFiveSummary, EnneaSummary, Norms, SocionicsSummary } from '@/lib/types';
 import { ModuleBadge } from '../art';
 import { AxisBar, ProbList, VerdictTag } from './common';
 
-const LETTER_NAMES: Record<string, string> = {
-  E: 'Extroversão',
-  I: 'Introversão',
-  S: 'Sensação',
-  N: 'Intuição',
-  T: 'Pensamento',
-  F: 'Sentimento',
-  J: 'Julgamento',
-  P: 'Percepção',
-};
-
-const CLARITY: Record<string, string> = {
-  indefinida: 'indefinida',
-  leve: 'leve',
-  moderada: 'moderada',
-  clara: 'clara',
-};
-
 const fmt = (x: number, d = 1) => x.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
-
-/** "a", "a e b", "a, b e c" */
-const joinPt = (xs: string[]) =>
-  xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`;
-
-// ---------------------------------------------------------------- MBTI
-
-export function MbtiResult({ s, labels }: { s: MbtiSummary; labels: ResultLabels }) {
-  const second = s.ranking[1];
-  const undecided = s.axes.filter((a) => a.clarity === 'indefinida');
-  const stack = functionStack(s.top);
-  const socio = SOCIONICS_BY_MBTI[s.top];
-  const socioInfo = labels.socionics[socio];
-
-  let line: React.ReactNode;
-  if (s.verdict === 'claro') {
-    line = (
-      <>
-        Tipo mais provável: <strong>{s.top}</strong> — {labels.mbti[s.top]} ({pct(s.topP)}).
-      </>
-    );
-  } else if (s.verdict === 'provavel') {
-    line = (
-      <>
-        Provavelmente <strong>{s.top}</strong> ({pct(s.topP)}), mas <strong>{second.code}</strong> ({pct(second.p)})
-        ainda é uma hipótese real.
-      </>
-    );
-  } else if (undecided.length >= 3) {
-    line = (
-      <>
-        Suas respostas ficaram divididas em {joinPt(undecided.map((a) => `${a.first}/${a.second}`))}: nenhum tipo se
-        destacou (o mais provável tem só {pct(s.topP)}). Vale refazer com calma, pensando no seu jeito habitual.
-      </>
-    );
-  } else {
-    line = (
-      <>
-        Suas respostas ficaram divididas em {joinPt(undecided.map((a) => `${a.first}/${a.second}`))}. As hipóteses mais
-        fortes são <strong>{s.top}</strong> ({pct(s.topP)}) e <strong>{second.code}</strong> ({pct(second.p)}).
-      </>
-    );
-  }
-
-  return (
-    <>
-      <div className="result-head">
-        <div className="result-id">
-          <ModuleBadge id="mbti" />
-          <div>
-            <p className="eyebrow">MBTI · selo {seloText(SYSTEM_BY_ID.mbti.basis)}</p>
-            <p className="verdict-code">{s.verdict === 'inconclusivo' ? s.display : s.top}</p>
-            <p className="verdict-line">{line}</p>
-          </div>
-        </div>
-        <VerdictTag verdict={s.verdict} />
-      </div>
-
-      <h3>As quatro preferências</h3>
-      {s.axes.map((a) => (
-        <div key={a.axis}>
-          <AxisBar
-            left={`${a.first} · ${LETTER_NAMES[a.first]}`}
-            right={`${LETTER_NAMES[a.second]} · ${a.second}`}
-            position={((1.5 - a.mean) / 3) * 100}
-            label={`${a.first}/${a.second}: ${a.letter} com ${pct(a.prob)} de probabilidade`}
-          />
-          <p className="axis-note">
-            {a.clarity === 'indefinida' ? (
-              <>
-                <strong>Indefinido</strong> — {a.first} {pct(a.pFirst)} × {a.second} {pct(1 - a.pFirst)}. Releia as
-                perguntas deste eixo pensando no seu dia a dia.
-              </>
-            ) : (
-              <>
-                <strong>{a.letter}</strong> com {pct(a.prob)} de probabilidade · preferência {CLARITY[a.clarity]}
-              </>
-            )}
-          </p>
-        </div>
-      ))}
-
-      <h3 style={{ marginTop: 24 }}>Os tipos mais prováveis</h3>
-      <ProbList
-        items={s.ranking.slice(0, 5).map((r) => ({
-          key: r.code,
-          label: r.code,
-          p: r.p,
-          href: fichaHref.mbti(r.code),
-          title: labels.mbti[r.code],
-        }))}
-      />
-      <p className="axis-note">
-        A probabilidade de cada tipo é o produto das probabilidades das quatro letras. Elas somam 100% entre os 16
-        tipos.
-      </p>
-
-      <details className="details">
-        <summary>Funções e Socionics (pela teoria, não medidos)</summary>
-        <p style={{ marginTop: 12 }}>
-          Pelo modelo de Grant/Beebe, a ordem das funções do {s.top} seria{' '}
-          {stack.map((f, i) => (
-            <span key={f}>
-              <Link href={fichaHref.funcao(f)}>{f}</Link>
-              {i < stack.length - 1 ? ' · ' : ''}
-            </span>
-          ))}
-          . O teste mede as preferências, não as funções diretamente.
-        </p>
-        {socio && socioInfo && (
-          <p>
-            Correspondência Socionics pelas funções: <Link href={fichaHref.socionics(socio)}>{socio}</Link> —{' '}
-            {socioInfo.nickname} (Quadra {socioInfo.quadra}). É uma aproximação entre teorias diferentes.
-          </p>
-        )}
-      </details>
-
-      <div className="btn-row" style={{ marginTop: 16 }}>
-        <Link href={fichaHref.mbti(s.top)} className="btn btn-small">
-          Ler a ficha {s.top}
-        </Link>
-        {s.verdict !== 'claro' && second && (
-          <Link href={fichaHref.mbti(second.code)} className="btn btn-small">
-            Comparar com {second.code}
-          </Link>
-        )}
-      </div>
-    </>
-  );
-}
 
 // ---------------------------------------------------------------- Big Five
 
@@ -442,15 +294,21 @@ const CROSS: { axis: string; factor: 'E' | 'O' | 'A' | 'C'; highLetter: string; 
   { axis: 'JP', factor: 'C', highLetter: 'J', text: 'J/P × Conscienciosidade' },
 ];
 
-export function CrossCheck({ mbti, bigfive }: { mbti: MbtiSummary; bigfive: BigFiveSummary }) {
+/** Abaixo desta chance a letra não entra na comparação. */
+const LETTER_UNDECIDED = 0.7;
+
+export function CrossCheck({ socionics, bigfive }: { socionics: SocionicsSummary; bigfive: BigFiveSummary }) {
+  const letters = letterChances(socionics);
   const rows = CROSS.map((c) => {
-    const axis = mbti.axes.find((a) => a.axis === c.axis)!;
+    const { first, second, pFirst } = letters.find((a) => a.axis === c.axis)!;
+    const prob = Math.max(pFirst, 1 - pFirst);
+    const axis = { first, second, prob, letter: pFirst >= 0.5 ? first : second, open: prob < LETTER_UNDECIDED };
     const factor = bigfive.factors.find((f) => f.factor === c.factor)!;
     let status: 'concordam' | 'divergem' | 'neutro';
-    if (axis.clarity === 'indefinida' || factor.side === 'meio') status = 'neutro';
+    if (axis.open || factor.side === 'meio') status = 'neutro';
     else {
-      const mbtiHigh = axis.letter === c.highLetter;
-      status = mbtiHigh === (factor.side === 'acima') ? 'concordam' : 'divergem';
+      const high = axis.letter === c.highLetter;
+      status = high === (factor.side === 'acima') ? 'concordam' : 'divergem';
     }
     return { ...c, axis, factor, status };
   });
@@ -458,16 +316,16 @@ export function CrossCheck({ mbti, bigfive }: { mbti: MbtiSummary; bigfive: BigF
   return (
     <>
       <p>
-        Pesquisas encontram correlações moderadas a fortes entre os eixos do MBTI e quatro fatores do Big Five (McCrae
-        &amp; Costa, 1989; Furnham, 1996). Comparar os dois é um bom teste de coerência — mas{' '}
-        <strong>nenhum resultado é alterado</strong> por isso.
+        Pesquisas encontram correlações moderadas a fortes entre as letras do MBTI e quatro fatores do Big Five (McCrae
+        &amp; Costa, 1989; Furnham, 1996). Aqui o seu tipo da Sociônica entra pelo equivalente do MBTI, então a
+        comparação é aproximada, e <strong>nenhum resultado é alterado</strong> por isso.
       </p>
       <div style={{ overflowX: 'auto' }}>
         <table className="facts">
           <thead>
             <tr>
               <th scope="col">Par</th>
-              <th scope="col">MBTI</th>
+              <th scope="col">Letra equivalente</th>
               <th scope="col">Big Five</th>
               <th scope="col">Leitura</th>
             </tr>
@@ -477,7 +335,7 @@ export function CrossCheck({ mbti, bigfive }: { mbti: MbtiSummary; bigfive: BigF
               <tr key={r.text}>
                 <td>{r.text}</td>
                 <td>
-                  {r.axis.clarity === 'indefinida' ? `${r.axis.first}/${r.axis.second}?` : r.axis.letter} (
+                  {r.axis.open ? `${r.axis.first}/${r.axis.second}?` : r.axis.letter} (
                   {pct(r.axis.prob)})
                 </td>
                 <td>
@@ -494,7 +352,7 @@ export function CrossCheck({ mbti, bigfive }: { mbti: MbtiSummary; bigfive: BigF
       <p className="axis-note">
         “Divergem” não quer dizer erro: pode indicar uma pergunta lida de outro jeito, um contexto específico ou uma
         diferença real entre os modelos. Vale reler as perguntas dos dois lados. Se precisar escolher em qual confiar,
-        dê mais peso ao Big Five: ele tem mais evidência de validade (selo A) que o MBTI (selo B).
+        dê mais peso ao Big Five: ele tem evidência consolidada (selo A), e a Sociônica não tem validação (selo D).
       </p>
     </>
   );

@@ -5,10 +5,11 @@
 import { AP_QUESTIONS } from './data/questions/ap';
 import { BIGFIVE_QUESTIONS } from './data/questions/bigfive';
 import { ENNEA_QUESTIONS } from './data/questions/eneagrama';
-import { MBTI_QUESTIONS } from './data/questions/mbti';
+import { SOCIO_QUESTIONS } from './data/questions/socionics';
 import { buildResult, getItems } from './modules';
 import { positionsOf } from './scoring/ap';
-import type { Answers, BigFiveFactor, MbtiAxis, ModuleId, ResultsMap, StoredResult } from './types';
+import { modelA, POSITIONS } from './socionics';
+import type { Answers, BigFiveFactor, ModuleId, ResultsMap, SocioElement, SocioHalf, StoredResult } from './types';
 
 const DATE = '2026-12-22T15:00:00.000Z';
 
@@ -31,15 +32,17 @@ export function exampleResults(): ResultsMap {
     bigfive[q.id] = q.key === 1 ? v : 6 - v;
   });
 
-  // Introversão, intuição e percepção claras; pensamento/sentimento bem no meio, para mostrar o "x".
-  const poles: Record<MbtiAxis, number[]> = { EI: [3, 2, 3, 3], SN: [3, 3, 2, 3], TF: [0, 3, 1, 2], JP: [3, 2, 3, 3] };
-  const seen: Partial<Record<MbtiAxis, number>> = {};
-  const mbti: Answers = {};
-  for (const q of MBTI_QUESTIONS) {
-    const n = seen[q.axis] ?? 0;
-    mbti[q.id] = poles[q.axis][n % 4];
-    seen[q.axis] = n + 1;
-  }
+  // Um tipo provável, com o segundo por perto: de cada 4 respostas, uma foge do que o Modelo A prevê.
+  const order = modelA('EII');
+  const expected = (half: SocioHalf, el: SocioElement) => {
+    const p = POSITIONS[order.indexOf(el)];
+    return half === 'forca' ? p.strength - 2.5 : p.valued ? 1 : -1;
+  };
+  const socionics: Answers = {};
+  SOCIO_QUESTIONS.forEach((q, i) => {
+    const pull = (expected(q.half, q.a.el) - expected(q.half, q.b.el)) * (i % 4 === 3 ? -1 : 1);
+    socionics[q.id] = pull > 1.5 ? 0 : pull > 0 || (pull === 0 && i % 2 === 0) ? 1 : pull < -1.5 ? 3 : 2;
+  });
 
   const eneagrama: Answers = {};
   ENNEA_QUESTIONS.forEach((q, i) => {
@@ -57,8 +60,8 @@ export function exampleResults(): ResultsMap {
 
   return {
     bigfive: stored('bigfive', bigfive),
-    mbti: stored('mbti', mbti),
     eneagrama: stored('eneagrama', eneagrama),
+    socionics: stored('socionics', socionics),
     ap: stored('ap', ap),
   };
 }

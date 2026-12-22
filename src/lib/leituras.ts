@@ -3,9 +3,11 @@
 import { LEITURAS } from './data/leituras';
 import { declaredOptions } from './declared';
 import { positionsOf } from './scoring/ap';
-import { functionStack } from './scoring/mbti';
-import type { ApAspect, ApSummary, EnneaSummary, MbtiSummary, Ranked } from './types';
+import { functionStack, SOCIONICS_BY_MBTI } from './mbti';
+import { mbtiEquivalent } from './socionics';
+import type { ApAspect, ApSummary, EnneaSummary, Ranked, SharedModules } from './types';
 
+/** `mbti` = o equivalente do tipo da Sociônica: as leituras foram escritas com as siglas do MBTI. */
 export type LeituraSystem = 'mbti' | 'eneagrama' | 'ap';
 
 export type LeituraMatch =
@@ -39,13 +41,22 @@ export interface Leitura {
 export type Tops = Partial<Record<LeituraSystem, string>>;
 
 export interface LeituraSummaries {
-  mbti?: MbtiSummary;
+  mbti?: { ranking: Ranked[]; top: string };
   eneagrama?: EnneaSummary;
   ap?: ApSummary;
 }
 
 const MIN_NEIGHBOR_P = 0.05;
 const MAX_NEIGHBORS = 2;
+
+/** O que as leituras olham em cada resultado. A Sociônica entra pelo equivalente do MBTI. */
+export function leituraSummaries(r: SharedModules): LeituraSummaries {
+  return {
+    ...(r.socionics ? { mbti: mbtiEquivalent(r.socionics.summary) } : {}),
+    ...(r.eneagrama ? { eneagrama: r.eneagrama.summary } : {}),
+    ...(r.ap ? { ap: r.ap.summary } : {}),
+  };
+}
 
 export function topsOf(s: LeituraSummaries): Tops {
   const tops: Tops = {};
@@ -107,7 +118,7 @@ const ABSOLUTE = /(?<![\p{L}])(nunca|jamais|imposs[ií]ve(l|is)|não pode)(?![\p
 function matchErrors(m: LeituraMatch): string[] {
   const errs: string[] = [];
   if ('codes' in m) {
-    const valid = declaredOptions(m.system);
+    const valid = m.system === 'mbti' ? Object.keys(SOCIONICS_BY_MBTI) : declaredOptions(m.system);
     for (const c of m.codes) if (!valid.includes(c)) errs.push(`código inválido: ${c}`);
     if (!m.codes.length) errs.push('lista de códigos vazia');
   } else if ('dominant' in m) {

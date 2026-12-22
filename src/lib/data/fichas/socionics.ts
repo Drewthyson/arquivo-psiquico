@@ -1,4 +1,4 @@
-import { SOCIONICS_BY_MBTI } from '../../scoring/mbti';
+import { SOCIONICS_BY_MBTI } from '../../mbti';
 import type { Ficha } from '../../types';
 
 interface SocioEntry {

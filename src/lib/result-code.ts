@@ -1,12 +1,10 @@
-import type { ApSummary, BigFiveSummary, EnneaSummary, MbtiSummary, ModuleResult } from './types';
+import type { ApSummary, BigFiveSummary, EnneaSummary, ModuleResult, SocionicsSummary } from './types';
 
 /** Código curto de um resultado (para feedback, títulos e registros). */
 export function resultCode(r: ModuleResult): string {
   switch (r.module) {
-    case 'mbti': {
-      const s = r.summary as MbtiSummary;
-      return s.verdict === 'inconclusivo' ? s.display : s.top;
-    }
+    case 'socionics':
+      return (r.summary as SocionicsSummary).top;
     case 'bigfive': {
       const s = r.summary as BigFiveSummary;
       return s.factors.map((f) => `${f.factor}${Math.round(f.pct)}`).join(' ');

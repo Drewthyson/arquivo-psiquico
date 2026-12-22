@@ -12,30 +12,31 @@ import { BIPOLAR_LABELS } from './data/labels-quiz';
 import { AP_QUESTIONS } from './data/questions/ap';
 import { LIKERT_LABELS } from './data/questions/bigfive';
 import { ENNEA_QUESTIONS } from './data/questions/eneagrama';
-import { MBTI_QUESTIONS } from './data/questions/mbti';
-import { leiturasFor, topsOf, type Leitura, type LeituraSystem } from './leituras';
+import { SOCIO_QUESTIONS } from './data/questions/socionics';
+import { leiturasFor, leituraSummaries, topsOf, type Leitura, type LeituraSystem } from './leituras';
 import { buildResult, getItems, validateAnswers } from './modules';
 import { positionsOf } from './scoring/ap';
-import { MBTI_AXES, MBTI_VALUES } from './scoring/mbti';
+import { answerValue, elementWeights } from './scoring/socionics';
+import { mbtiOf } from './socionics';
 import type {
   Answers,
   ApSummary,
   ContestModule,
   ContestPart,
   EnneaSummary,
-  MbtiSummary,
   ModuleId,
   ModuleResult,
   QuizItem,
   ResultsMap,
+  SocionicsSummary,
   StoredResult,
 } from './types';
 
 export type { ContestModule, ContestPart };
 
 export const CONTEST_PARTS: Record<ContestModule, readonly ContestPart[]> = {
-  mbti: ['EI', 'SN', 'TF', 'JP'],
   eneagrama: ['tipo', 'instinto'],
+  socionics: ['tipo'],
   ap: ['ordem'],
 };
 
@@ -63,11 +64,11 @@ export function choiceOptions(module: ContestModule): string[] {
 
 // ---------------------------------------------------------------- Resultado oficial
 
-/** Código completo do resultado oficial: "ISTP", "sp8" ou "VLEF". Vazio fora dos módulos contestáveis. */
+/** Código completo do resultado oficial: "LSI", "sp8" ou "VLEF". Vazio fora dos módulos contestáveis. */
 export function officialCode(r: ModuleResult): string {
   switch (r.module) {
-    case 'mbti':
-      return (r.summary as MbtiSummary).top;
+    case 'socionics':
+      return (r.summary as SocionicsSummary).top;
     case 'eneagrama':
       return (r.summary as EnneaSummary).subtype.code;
     case 'ap':
@@ -77,18 +78,14 @@ export function officialCode(r: ModuleResult): string {
   }
 }
 
-/** Valor oficial da parte e a chance dele: "I" 0,71 · "Tipo 5" · "sx" · "VLEF". */
+/** Valor oficial da parte e a chance dele: "LSI" 0,71 · "Tipo 5" · "sx" · "VLEF". */
 export function partValue(r: ModuleResult, part: ContestPart): { label: string; p: number } {
-  if (r.module === 'mbti') {
-    const a = (r.summary as MbtiSummary).axes.find((x) => x.axis === part);
-    return { label: a?.letter ?? '', p: a?.prob ?? 0 };
-  }
   if (r.module === 'eneagrama') {
     const s = r.summary as EnneaSummary;
     if (part === 'instinto') return { label: s.instincts[0].inst, p: s.instincts[0].p };
     return { label: `Tipo ${s.top}`, p: s.topP };
   }
-  const s = r.summary as ApSummary;
+  const s = r.summary as ApSummary | SocionicsSummary;
   return { label: s.top, p: s.topP };
 }
 
@@ -118,14 +115,13 @@ function optionsOf(item: QuizItem): { value: number; label: string }[] {
 /** Peso de cada pergunta da parte (undefined = a pergunta não pertence à parte). */
 function weightFn(r: StoredResult, part: ContestPart): ((id: string, v: number) => number | undefined) | null {
   const official = officialCode(r);
-  if (r.module === 'mbti') {
-    const idx = CONTEST_PARTS.mbti.indexOf(part);
-    if (idx < 0) return null;
-    const axis = MBTI_AXES[idx];
-    const q = new Map(MBTI_QUESTIONS.map((x) => [x.id, x.axis]));
+  if (r.module === 'socionics' && part === 'tipo') {
+    const { calibration } = r.summary as SocionicsSummary;
+    const w = { forca: elementWeights(official, 'forca'), valor: elementWeights(official, 'valor') };
+    const byId = new Map(SOCIO_QUESTIONS.map((x) => [x.id, x]));
     return (id, v) => {
-      if (q.get(id) !== axis.axis) return undefined;
-      return official[idx] === axis.first ? MBTI_VALUES[v] : -MBTI_VALUES[v];
+      const q = byId.get(id);
+      return q ? answerValue(id, v, calibration) * (w[q.half][q.a.el] - w[q.half][q.b.el]) : undefined;
     };
   }
   if (r.module === 'eneagrama') {
@@ -263,10 +259,7 @@ export function choiceBase(r: StoredResult): string {
 export function neighborsForPart(r: StoredResult, part: ContestPart): { code: string; p: number }[] {
   const official = officialCode(r);
   let out: { code: string; p: number }[] = [];
-  if (r.module === 'mbti') {
-    const idx = CONTEST_PARTS.mbti.indexOf(part);
-    out = (r.summary as MbtiSummary).ranking.filter((x) => x.code[idx] !== official[idx]);
-  } else if (r.module === 'eneagrama') {
+  if (r.module === 'eneagrama') {
     const s = r.summary as EnneaSummary;
     const base = choiceBase(r);
     if (part === 'tipo') {
@@ -279,8 +272,8 @@ export function neighborsForPart(r: StoredResult, part: ContestPart): { code: st
         .sort((a, b) => b.p - a.p)
         .map((i) => ({ code: composeChoice('eneagrama', 'instinto', base, i.inst), p: i.p }));
     }
-  } else if (r.module === 'ap') {
-    out = (r.summary as ApSummary).ranking.slice(1);
+  } else if (r.module === 'ap' || r.module === 'socionics') {
+    out = (r.summary as ApSummary | SocionicsSummary).ranking.slice(1);
   }
   return out
     .filter((x) => x.code !== official)
@@ -304,8 +297,14 @@ export function otherOptions(r: StoredResult, part: ContestPart): string[] {
     .filter((c) => c !== official && c !== current);
 }
 
-/** No Eneagrama as leituras olham só o tipo: "sp8" vira "8". */
+/** Sistema das leituras que corresponde ao módulo: a Sociônica entra pelo equivalente do MBTI. */
+function leituraSystem(module: ContestModule): LeituraSystem {
+  return module === 'socionics' ? 'mbti' : module;
+}
+
+/** Código que as leituras olham: "sp8" vira "8" e "LSI" vira "ISTP". */
 function leituraCode(module: ContestModule, code: string): string {
+  if (module === 'socionics') return mbtiOf(code);
   return module === 'eneagrama' ? code.slice(-1) : code;
 }
 
@@ -316,14 +315,10 @@ export function contestLeituras(
   neighbors: readonly { code: string; p: number }[],
   list?: readonly Leitura[],
 ): Leitura[] {
-  const tops = topsOf({
-    mbti: results.mbti?.summary,
-    eneagrama: results.eneagrama?.summary,
-    ap: results.ap?.summary,
-  });
+  const tops = topsOf(leituraSummaries(results));
   const seen = new Set<string>();
   const out: Leitura[] = [];
-  const variants = [tops, ...neighbors.map((n) => ({ ...tops, [module]: leituraCode(module, n.code) }))];
+  const variants = [tops, ...neighbors.map((n) => ({ ...tops, [leituraSystem(module)]: leituraCode(module, n.code) }))];
   for (const t of variants) {
     for (const l of leiturasFor(t, list)) {
       if (seen.has(l.id)) continue;
@@ -418,18 +413,18 @@ export function sanitizeContestFields(
 // ---------------------------------------------------------------- Leituras e envio
 
 /**
- * Escolha que entra na linha à parte das leituras: a do primeiro módulo com escolha (MBTI, Eneagrama,
+ * Escolha que entra na linha à parte das leituras: a do primeiro módulo com escolha (Sociônica, Eneagrama,
  * Psicosofia) que muda de fato o que as leituras olham. No Eneagrama as leituras olham só o tipo;
  * escolher só o instinto repetiria as leituras oficiais, então esse módulo é pulado.
  */
 export function choiceTopsOf(results: ResultsMap): { system: LeituraSystem; code: string } | null {
-  for (const id of ['mbti', 'eneagrama', 'ap'] as const) {
+  for (const id of ['socionics', 'eneagrama', 'ap'] as const) {
     const r = results[id] as StoredResult | undefined;
     const code = r?.choice?.code;
     if (!r || !code) continue;
     const reading = leituraCode(id, code);
     if (reading === leituraCode(id, officialCode(r))) continue;
-    return { system: id, code: reading };
+    return { system: leituraSystem(id), code: reading };
   }
   return null;
 }

@@ -4,12 +4,12 @@
 import { AP_ORDER, AP_QUESTIONS } from './data/questions/ap';
 import { BIGFIVE_QUESTIONS } from './data/questions/bigfive';
 import { ENNEA_ORDER, ENNEA_QUESTIONS } from './data/questions/eneagrama';
-import { MBTI_ORDER, MBTI_QUESTIONS } from './data/questions/mbti';
+import { SOCIO_ORDER, SOCIO_QUESTIONS } from './data/questions/socionics';
 import { scoreAp } from './scoring/ap';
 import { scoreBigFive } from './scoring/bigfive';
 import { scoreEnneagram } from './scoring/eneagrama';
-import { scoreMbti } from './scoring/mbti';
 import { assessQuality } from './scoring/quality';
+import { scoreSocionics } from './scoring/socionics';
 import type { Answers, Basis, ModuleId, ModuleResult, QuizItem, SummaryByModule } from './types';
 
 export interface ModuleDef {
@@ -25,19 +25,23 @@ export interface ModuleDef {
   kind: QuizItem['kind'];
 }
 
-export const MODULE_IDS: ModuleId[] = ['bigfive', 'mbti', 'eneagrama', 'ap'];
+/** Do mais ao menos sustentado por evidência. */
+export const MODULE_IDS: ModuleId[] = ['bigfive', 'eneagrama', 'socionics', 'ap'];
+
+/** Testes que já existiram. Resultados deles podem aparecer em links, arquivos e navegadores antigos. */
+export const RETIRED_MODULES: Record<string, string> = { mbti: 'MBTI' };
 
 export const MODULES: Record<ModuleId, ModuleDef> = {
-  mbti: {
-    id: 'mbti',
-    version: 'mbti-1',
-    title: 'Tipo junguiano (MBTI)',
-    short: 'MBTI',
-    minutes: 5,
-    basis: 'parcial',
-    blurb: '32 escolhas entre duas frases. Mede as quatro preferências (E/I, S/N, T/F, J/P) e a chance de cada um dos 16 tipos.',
+  socionics: {
+    id: 'socionics',
+    version: 'socionica-1',
+    title: 'Teste de Sociônica',
+    short: 'Sociônica',
+    minutes: 8,
+    basis: 'sem-validacao',
+    blurb: '48 escolhas entre duas frases. Mede o que sai fácil para você e o que pesa mais, e estima a chance de cada um dos 16 tipos.',
     instructions:
-      'Escolha a frase que mais combina com você no dia a dia — não no trabalho ideal nem em quem você gostaria de ser. Os dois lados são igualmente válidos.',
+      'Há dois tipos de pergunta. Em “sai mais fácil”, escolha o que você faz com menos esforço, mesmo sem dar muita importância. Em “pesa mais”, escolha o que faz mais falta para você, mesmo que não seja o seu forte. As duas frases são boas: não existe lado certo.',
     kind: 'bipolar',
   },
   bigfive: {
@@ -85,11 +89,11 @@ export function isModuleId(x: unknown): x is ModuleId {
 /** Itens do módulo na ordem de apresentação. */
 export function getItems(id: ModuleId): QuizItem[] {
   switch (id) {
-    case 'mbti': {
-      const byId = new Map(MBTI_QUESTIONS.map((q) => [q.id, q]));
-      return MBTI_ORDER.map((qid) => {
+    case 'socionics': {
+      const byId = new Map(SOCIO_QUESTIONS.map((q) => [q.id, q]));
+      return SOCIO_ORDER.map((qid) => {
         const q = byId.get(qid)!;
-        return { kind: 'bipolar' as const, id: q.id, prompt: q.prompt, a: q.a, b: q.b };
+        return { kind: 'bipolar' as const, id: q.id, prompt: q.prompt, a: q.a.text, b: q.b.text };
       });
     }
     case 'bigfive':
@@ -117,7 +121,7 @@ export function getItems(id: ModuleId): QuizItem[] {
 }
 
 const VALID_RANGE: Record<ModuleId, [number, number]> = {
-  mbti: [0, 3],
+  socionics: [0, 3],
   bigfive: [1, 5],
   eneagrama: [1, 5],
   ap: [1, 4],
@@ -144,8 +148,8 @@ export function validateAnswers(id: ModuleId, answers: unknown): string | null {
 
 export function scoreModule<M extends ModuleId>(id: M, answers: Answers): SummaryByModule[M] {
   switch (id) {
-    case 'mbti':
-      return scoreMbti(answers) as SummaryByModule[M];
+    case 'socionics':
+      return scoreSocionics(answers) as SummaryByModule[M];
     case 'bigfive':
       return scoreBigFive(answers) as SummaryByModule[M];
     case 'eneagrama':

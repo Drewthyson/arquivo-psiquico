@@ -17,7 +17,7 @@ const RATINGS: { v: Rating; label: string }[] = [
 ];
 
 const SELF_HINT: Record<ModuleId, string> = {
-  mbti: 'Ex.: INFP',
+  socionics: 'Ex.: EII ou INFP',
   bigfive: 'Ex.: me acho mais extrovertido',
   eneagrama: 'Ex.: 4w5',
   ap: 'Ex.: LVEF',

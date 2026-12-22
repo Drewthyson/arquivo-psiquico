@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { chanceText } from '@/lib/declared';
+import { SOCIONICS_BY_MBTI } from '@/lib/mbti';
 import {
   leiturasFor,
   neighborsOf,
@@ -102,6 +103,12 @@ export function LeiturasCard({
 
   return (
     <div className="leituras-card">
+      {tops.mbti && (
+        <p className="axis-note">
+          As leituras usam as siglas do MBTI. O seu tipo {SOCIONICS_BY_MBTI[tops.mbti]} entra como {tops.mbti}, o
+          equivalente pelas funções.
+        </p>
+      )}
       {tensoes.map((l) => (
         <div key={l.id} className="notice notice-warn">
           <strong>Leitura da comunidade · fora da escala A–E</strong>

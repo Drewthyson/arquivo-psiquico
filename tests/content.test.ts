@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { AP_ORDER, AP_QUESTIONS } from '../src/lib/data/questions/ap';
 import { BIGFIVE_QUESTIONS } from '../src/lib/data/questions/bigfive';
 import { ENNEA_ORDER, ENNEA_QUESTIONS } from '../src/lib/data/questions/eneagrama';
-import { MBTI_ORDER, MBTI_QUESTIONS } from '../src/lib/data/questions/mbti';
+import { SOCIO_ORDER, SOCIO_QUESTIONS } from '../src/lib/data/questions/socionics';
 import { ALL_FICHAS, getFicha, SYSTEMS } from '../src/lib/data/fichas';
 import { GLOSSARIO } from '../src/lib/data/glossario';
 import { subtypeName } from '../src/lib/data/fichas/eneagrama';
@@ -21,16 +21,10 @@ describe('perguntas', () => {
       expect(new Set(ids).size).toBe(ids.length);
       expect([...order].sort()).toEqual([...ids].sort());
     };
-    check(MBTI_QUESTIONS.map((q) => q.id), MBTI_ORDER);
+    check(SOCIO_QUESTIONS.map((q) => q.id), SOCIO_ORDER);
     check(ENNEA_QUESTIONS.map((q) => q.id), ENNEA_ORDER);
     check(AP_QUESTIONS.map((q) => q.id), AP_ORDER);
     expect(new Set(BIGFIVE_QUESTIONS.map((q) => q.id)).size).toBe(50);
-  });
-
-  it('MBTI tem 8 itens por eixo', () => {
-    for (const axis of ['EI', 'SN', 'TF', 'JP'] as const) {
-      expect(count(MBTI_QUESTIONS, (q) => q.axis === axis)).toBe(8);
-    }
   });
 
   it('IPIP-50 tem 10 itens por fator com as chaves do original', () => {

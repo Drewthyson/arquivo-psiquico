@@ -5,10 +5,10 @@
  */
 import { officialCode } from './contest';
 import { chanceText, declaredLabel } from './declared';
-import { leiturasFor, topsOf } from './leituras';
+import { leiturasFor, leituraSummaries, topsOf } from './leituras';
 import { resultCode } from './result-code';
 import { sloanCode, sloanOptions } from './sloan';
-import type { ApSummary, BigFiveSummary, EnneaSummary, MbtiSummary, ModuleId, ResultsMap, StoredResult } from './types';
+import type { ApSummary, BigFiveSummary, EnneaSummary, ModuleId, ResultsMap, SocionicsSummary, StoredResult } from './types';
 
 export interface SummaryRow {
   label: string;
@@ -36,8 +36,7 @@ function pctShort(p: number): string {
 function withChoice(row: SummaryRow, module: ModuleId, r: StoredResult): SummaryRow {
   const code = r.choice?.code;
   if (typeof code !== 'string' || !code) return row;
-  // No MBTI o valor da linha já é o oficial certo (com "x" quando inconclusivo).
-  const official = module === 'mbti' ? '' : officialCode(r);
+  const official = officialCode(r);
   return {
     label: row.label,
     value: declaredLabel(module, code),
@@ -49,10 +48,11 @@ function withChoice(row: SummaryRow, module: ModuleId, r: StoredResult): Summary
 export function summaryData(results: ResultsMap): SummaryData {
   const rows: SummaryRow[] = [];
 
-  if (results.mbti) {
-    const s = results.mbti.summary as MbtiSummary;
-    const row = { label: 'MBTI', value: s.verdict === 'inconclusivo' ? s.display : s.top, chance: chanceText(s.topP) };
-    rows.push(withChoice(row, 'mbti', results.mbti as StoredResult));
+  if (results.socionics) {
+    const s = results.socionics.summary as SocionicsSummary;
+    const value = s.verdict === 'inconclusivo' ? `${s.top} ou ${s.ranking[1].code}?` : s.top;
+    const row = { label: 'Sociônica', value, chance: chanceText(s.topP) };
+    rows.push(withChoice(row, 'socionics', results.socionics as StoredResult));
   }
   if (results.eneagrama) {
     const s = results.eneagrama.summary as EnneaSummary;
@@ -78,11 +78,7 @@ export function summaryData(results: ResultsMap): SummaryData {
     rows.push({ label: 'SLOAN', value: code + extra });
   }
 
-  const tops = topsOf({
-    mbti: results.mbti?.summary as MbtiSummary | undefined,
-    eneagrama: results.eneagrama?.summary as EnneaSummary | undefined,
-    ap: results.ap?.summary as ApSummary | undefined,
-  });
+  const tops = topsOf(leituraSummaries(results));
   // A tensão vem do resultado oficial; com uma escolha marcada ela contradiria a linha de cima.
   const hasChoice = rows.some((row) => row.struck);
   const t = !hasChoice && Object.keys(tops).length >= 2 ? leiturasFor(tops).find((l) => l.kind === 'tensao') : undefined;

@@ -1,37 +1,37 @@
 import { describe, expect, it } from 'vitest';
 import { getItems } from '@/lib/modules';
 import { randomId, randomToken, safeEqualHex, sha256 } from '@/lib/server/api';
-import { DELETE_TOKEN_RE, parseChoices, prepareShare, resultsInsert, SHARE_ID_RE } from '@/lib/share';
+import { DELETE_TOKEN_RE, parseChoices, prepareShare, readSharedModules, resultsInsert, SHARE_ID_RE } from '@/lib/share';
 import type { Answers, ModuleId } from '@/lib/types';
-import { ENNEA_SP8, MBTI_ISTP, MBTI_ISTP_ANSWERS } from './contest-fixtures';
+import { ENNEA_SP8, SOCIO_LSI, LSI_ANSWERS } from './contest-fixtures';
 
 function fill(id: ModuleId, value: (i: number) => number): Answers {
   return Object.fromEntries(getItems(id).map((it, i) => [it.id, value(i)]));
 }
 
 describe('prepareShare', () => {
-  const mbti = fill('mbti', (i) => i % 4);
+  const socionics = fill('socionics', (i) => i % 4);
   const bigfive = fill('bigfive', (i) => (i % 5) + 1);
 
   it('recalcula no servidor e ignora resumos enviados pelo navegador', () => {
     const res = prepareShare({
       consent: false,
-      modules: { mbti: { answers: mbti, summary: { top: 'FAKE' }, completedAt: '2026-01-01T00:00:00Z' } },
+      modules: { socionics: { answers: socionics, summary: { top: 'FAKE' }, completedAt: '2026-01-01T00:00:00Z' } },
     });
     expect(res.ok).toBe(true);
     if (!res.ok) return;
-    expect(res.value.modules.mbti?.summary.top).not.toBe('FAKE');
-    expect(res.value.modules.mbti?.summary.ranking).toHaveLength(16);
+    expect(res.value.modules.socionics?.summary.top).not.toBe('FAKE');
+    expect(res.value.modules.socionics?.summary.ranking).toHaveLength(16);
     expect(res.value.answers).toBeNull();
     expect(res.value.bigfive).toBeNull();
   });
 
   it('nunca leva o palpite de tipo para o link público', () => {
-    const res = prepareShare({ consent: true, modules: { mbti: { answers: mbti, declared: 'INFP' } } });
+    const res = prepareShare({ consent: true, modules: { socionics: { answers: socionics, declared: 'EII' } } });
     expect(res.ok).toBe(true);
     if (!res.ok) return;
-    expect(res.value.modules.mbti).toBeDefined();
-    expect('declared' in res.value.modules.mbti!).toBe(false);
+    expect(res.value.modules.socionics).toBeDefined();
+    expect('declared' in res.value.modules.socionics!).toBe(false);
     expect(JSON.stringify(res.value)).not.toContain('declared');
   });
 
@@ -47,16 +47,17 @@ describe('prepareShare', () => {
     expect(prepareShare(null).ok).toBe(false);
     expect(prepareShare({ modules: {} }).ok).toBe(false);
     expect(prepareShare({ modules: { tarot: { answers: {} } } }).ok).toBe(false);
-    const partial = { ...mbti };
+    expect(prepareShare({ modules: { mbti: { answers: {} } } }).ok).toBe(false); // teste que saiu do site
+    const partial = { ...socionics };
     delete partial[Object.keys(partial)[0]];
-    expect(prepareShare({ modules: { mbti: { answers: partial } } }).ok).toBe(false);
-    expect(prepareShare({ modules: { mbti: { answers: { ...mbti, extra: 1 } } } }).ok).toBe(false);
+    expect(prepareShare({ modules: { socionics: { answers: partial } } }).ok).toBe(false);
+    expect(prepareShare({ modules: { socionics: { answers: { ...socionics, extra: 1 } } } }).ok).toBe(false);
   });
 
   it('corrige datas absurdas', () => {
     const now = Date.parse('2026-06-01T12:00:00Z');
-    const res = prepareShare({ modules: { mbti: { answers: mbti, completedAt: '2999-01-01' } } }, now);
-    expect(res.ok && res.value.modules.mbti?.completedAt).toBe(new Date(now).toISOString());
+    const res = prepareShare({ modules: { socionics: { answers: socionics, completedAt: '2999-01-01' } } }, now);
+    expect(res.ok && res.value.modules.socionics?.completedAt).toBe(new Date(now).toISOString());
   });
 });
 
@@ -79,16 +80,32 @@ describe('ids e tokens', () => {
 describe('assinatura do link salvo', () => {
   it('não depende da ordem dos módulos', async () => {
     const { sameSignature } = await import('../src/lib/storage');
-    const antiga = 'mbti@2026-12-20T10:00:00.000Z|bigfive@2026-12-20T10:10:00.000Z';
-    const nova = 'bigfive@2026-12-20T10:10:00.000Z|mbti@2026-12-20T10:00:00.000Z';
+    const antiga = 'socionics@2026-12-20T10:00:00.000Z|bigfive@2026-12-20T10:10:00.000Z';
+    const nova = 'bigfive@2026-12-20T10:10:00.000Z|socionics@2026-12-20T10:00:00.000Z';
     expect(sameSignature(antiga, nova)).toBe(true);
-    expect(sameSignature(antiga, 'bigfive@2026-12-21T09:00:00.000Z|mbti@2026-12-20T10:00:00.000Z')).toBe(false);
-    expect(sameSignature(antiga, 'mbti@2026-12-20T10:00:00.000Z')).toBe(false);
+    expect(sameSignature(antiga, 'bigfive@2026-12-21T09:00:00.000Z|socionics@2026-12-20T10:00:00.000Z')).toBe(false);
+    expect(sameSignature(antiga, 'socionics@2026-12-20T10:00:00.000Z')).toBe(false);
+  });
+});
+
+describe('leitura de um link salvo', () => {
+  it('teste que saiu do site e versão antiga viram aviso, e o resto aparece', () => {
+    const { modules, outdated } = readSharedModules({
+      mbti: { module: 'mbti', version: 'mbti-1', summary: {}, quality: {} },
+      eneagrama: { ...ENNEA_SP8, version: 'enea-0' },
+      socionics: SOCIO_LSI,
+    });
+    expect(Object.keys(modules)).toEqual(['socionics']);
+    expect(outdated).toEqual(['MBTI', 'Eneagrama']);
+  });
+
+  it('conteúdo estranho não quebra', () => {
+    for (const raw of [null, 'x', [], {}, { socionics: null }]) expect(readSharedModules(raw).modules).toEqual({});
   });
 });
 
 describe('escolhas no link (contestação)', () => {
-  const sent = { mbti: { answers: MBTI_ISTP_ANSWERS } };
+  const sent = { socionics: { answers: LSI_ANSWERS } };
   const prepare = (choices: unknown) => {
     const res = prepareShare({ modules: sent, choices });
     if (!res.ok) throw new Error(res.error);
@@ -96,8 +113,8 @@ describe('escolhas no link (contestação)', () => {
   };
 
   it('mantém uma escolha válida', () => {
-    const v = prepare({ mbti: { revised: 2, choice: { part: 'TF', code: 'INTP' } } });
-    expect(v.choices).toEqual({ mbti: { revised: 2, choice: { part: 'TF', code: 'INTP' } } });
+    const v = prepare({ socionics: { revised: 2, choice: { part: 'tipo', code: 'LII' } } });
+    expect(v.choices).toEqual({ socionics: { revised: 2, choice: { part: 'tipo', code: 'LII' } } });
   });
 
   it('descarta escolha de módulo que não foi enviado', () => {
@@ -105,22 +122,22 @@ describe('escolhas no link (contestação)', () => {
   });
 
   it('código igual ao oficial recalculado vira choice null e some se não houve revisão', () => {
-    expect(prepare({ mbti: { revised: 0, choice: { part: 'TF', code: 'ISTP' } } }).choices).toEqual({});
-    expect(prepare({ mbti: { revised: 3, choice: { part: 'TF', code: 'ISTP' } } }).choices).toEqual({
-      mbti: { revised: 3, choice: null },
+    expect(prepare({ socionics: { revised: 0, choice: { part: 'tipo', code: 'LSI' } } }).choices).toEqual({});
+    expect(prepare({ socionics: { revised: 3, choice: { part: 'tipo', code: 'LSI' } } }).choices).toEqual({
+      socionics: { revised: 3, choice: null },
     });
   });
 
   it('limita revised ao número de itens e trata não-números como 0', () => {
-    const n = getItems('mbti').length;
-    expect(prepare({ mbti: { revised: 999, choice: null } }).choices.mbti?.revised).toBe(n);
-    expect(prepare({ mbti: { revised: 'x', choice: { part: 'TF', code: 'INTP' } } }).choices.mbti?.revised).toBe(0);
-    expect(prepare({ mbti: { revised: -4, choice: { part: 'TF', code: 'INTP' } } }).choices.mbti?.revised).toBe(0);
+    const n = getItems('socionics').length;
+    expect(prepare({ socionics: { revised: 999, choice: null } }).choices.socionics?.revised).toBe(n);
+    expect(prepare({ socionics: { revised: 'x', choice: { part: 'tipo', code: 'LII' } } }).choices.socionics?.revised).toBe(0);
+    expect(prepare({ socionics: { revised: -4, choice: { part: 'tipo', code: 'LII' } } }).choices.socionics?.revised).toBe(0);
   });
 
   it('descarta parte e código inválidos', () => {
-    expect(prepare({ mbti: { revised: 1, choice: { part: 'tipo', code: 'INTP' } } }).choices.mbti?.choice).toBeNull();
-    expect(prepare({ mbti: { revised: 1, choice: { part: 'TF', code: 'ZZZZ' } } }).choices.mbti?.choice).toBeNull();
+    expect(prepare({ socionics: { revised: 1, choice: { part: 'ordem', code: 'LII' } } }).choices.socionics?.choice).toBeNull();
+    expect(prepare({ socionics: { revised: 1, choice: { part: 'tipo', code: 'ZZZZ' } } }).choices.socionics?.choice).toBeNull();
   });
 
   it('descarta código de Eneagrama sem instinto (só o dígito)', () => {
@@ -129,7 +146,7 @@ describe('escolhas no link (contestação)', () => {
   });
 
   it('nunca guarda o motivo nem outras chaves', () => {
-    const v = prepare({ mbti: { revised: 1, reason: 'x', choice: { part: 'TF', code: 'INTP', reason: 'y' }, extra: 1 } });
+    const v = prepare({ socionics: { revised: 1, reason: 'x', choice: { part: 'tipo', code: 'LII', reason: 'y' }, extra: 1 } });
     expect(JSON.stringify(v.choices)).not.toContain('reason');
     expect(JSON.stringify(v.choices)).not.toContain('extra');
   });
@@ -137,13 +154,13 @@ describe('escolhas no link (contestação)', () => {
   it('sem choices continua funcionando e devolve {}', () => {
     const res = prepareShare({ modules: sent });
     expect(res.ok && res.value.choices).toEqual({});
-    expect(parseChoices('lixo', { mbti: MBTI_ISTP })).toEqual({});
+    expect(parseChoices('lixo', { socionics: SOCIO_LSI })).toEqual({});
   });
 
   it('resultsInsert omite a chave choices quando vazio', () => {
     const row = { app_version: '1' } as Parameters<typeof resultsInsert>[0];
     expect('choices' in resultsInsert(row, {})).toBe(false);
-    const full = resultsInsert(row, { mbti: { revised: 1, choice: null } });
-    expect(full.choices).toEqual({ mbti: { revised: 1, choice: null } });
+    const full = resultsInsert(row, { socionics: { revised: 1, choice: null } });
+    expect(full.choices).toEqual({ socionics: { revised: 1, choice: null } });
   });
 });

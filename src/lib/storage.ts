@@ -6,7 +6,7 @@
 import { sanitizeContestFields, withChoice, withoutChoice, withRevision } from './contest';
 import type { ContestModule, ContestPart } from './contest';
 import { sanitizeDeclared } from './declared';
-import { buildResult, getItems, isModuleId, MODULE_IDS, MODULES, sanitizeNumberMap, validateAnswers } from './modules';
+import { buildResult, getItems, isModuleId, MODULE_IDS, MODULES, RETIRED_MODULES, sanitizeNumberMap, validateAnswers } from './modules';
 import type { Answers, ModuleId, ResultsMap, StoredResult } from './types';
 
 const PREFIX = 'arquivo-psiquico:v2:';
@@ -130,6 +130,15 @@ export function loadResults(): ResultsMap {
     (out as Record<ModuleId, StoredResult>)[id] = r;
   }
   return out;
+}
+
+/** Nomes dos testes que saíram do site e ainda têm resultado guardado neste navegador. */
+export function retiredResults(): string[] {
+  const raw = readJson<Record<string, unknown>>('results');
+  if (!raw || typeof raw !== 'object') return [];
+  return Object.keys(RETIRED_MODULES)
+    .filter((id) => raw[id])
+    .map((id) => RETIRED_MODULES[id]);
 }
 
 export function saveResult(result: StoredResult): boolean {
@@ -320,7 +329,7 @@ export function importResults(text: string): { imported: ModuleId[]; skipped: st
   const skipped: string[] = [];
   for (const [id, r] of Object.entries(file.results as Record<string, Partial<StoredResult>>)) {
     if (!isModuleId(id) || !r) {
-      skipped.push(id);
+      skipped.push(Object.hasOwn(RETIRED_MODULES, id) ? `${RETIRED_MODULES[id]} (este teste saiu do site)` : id);
       continue;
     }
     if (r.version !== MODULES[id].version) {
