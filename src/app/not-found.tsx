@@ -8,10 +8,10 @@ export default function NotFound() {
       <p>O endereço pode ter mudado, ou o link do dossiê foi apagado por quem o criou.</p>
       <div className="btn-row">
         <Link href="/" className="btn btn-primary">
-          Voltar ao acervo
+          Ir para o início
         </Link>
         <Link href="/teste" className="btn">
-          Fazer o diagnóstico
+          Fazer os testes
         </Link>
       </div>
     </div>

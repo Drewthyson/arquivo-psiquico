@@ -89,9 +89,9 @@ export default async function SharedPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="container">
-      <section style={{ marginTop: 36, marginBottom: 12 }}>
+      <section className="page-head">
+        <p className="mast">Dossiê compartilhado</p>
         <div className="kicker">
-          <span className="tag tag-pink">[ Dossiê compartilhado ]</span>
           <span className="tag">Salvo em {created.toLocaleDateString('pt-BR')}</span>
         </div>
         <h1>Dossiê nº {id}</h1>

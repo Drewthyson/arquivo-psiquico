@@ -70,9 +70,9 @@ function AlsoUsed({ group }: { group: FonteGroup }) {
 export default function FontesPage() {
   return (
     <div className="container narrow">
-      <section style={{ marginTop: 36 }}>
+      <section className="page-head">
+        <p className="mast">Bibliografia</p>
         <div className="kicker">
-          <span className="tag tag-pink">[ Bibliografia ]</span>
           <span className="tag">{FONTES.length} referências</span>
           <span className="tag">Conferidas em {FONTES_CONFERIDAS_EM}</span>
         </div>

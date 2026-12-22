@@ -19,9 +19,9 @@ export default function GlossarioPage() {
   const terms = [...GLOSSARIO].sort((a, b) => a.term.localeCompare(b.term, 'pt-BR'));
   return (
     <div className="container narrow">
-      <section style={{ marginTop: 36 }}>
+      <section className="page-head">
+        <p className="mast">Glossário</p>
         <div className="kicker">
-          <span className="tag tag-pink">[ Glossário ]</span>
           <span className="tag">{terms.length} termos</span>
         </div>
         <h1>Glossário</h1>

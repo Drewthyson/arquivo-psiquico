@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 export default function MetodologiaPage() {
   return (
     <div className="container narrow prose">
-      <section style={{ marginTop: 36 }}>
+      <section className="page-head">
+        <p className="mast">Metodologia</p>
         <div className="kicker">
-          <span className="tag tag-pink">[ Metodologia ]</span>
           <span className="tag">Versão dos testes: {MODULE_IDS.map((id) => MODULES[id].version).join(' · ')}</span>
         </div>
         <h1>Como medimos</h1>

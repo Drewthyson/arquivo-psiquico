@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
+import { DM_Mono, DM_Sans, Fraunces } from 'next/font/google';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { SITE, siteUrl } from '@/lib/site';
@@ -7,21 +7,21 @@ import './globals.css';
 
 const display = Fraunces({
   subsets: ['latin'],
-  style: ['normal', 'italic'],
+  weight: '700',
   variable: '--font-display-family',
   display: 'swap',
 });
 
-const body = IBM_Plex_Sans({
+const body = DM_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '700'],
   variable: '--font-body-family',
   display: 'swap',
 });
 
-const mono = IBM_Plex_Mono({
+const mono = DM_Mono({
   subsets: ['latin'],
-  weight: ['400', '600', '700'],
+  weight: '400',
   variable: '--font-mono-family',
   display: 'swap',
 });
@@ -29,16 +29,16 @@ const mono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: `${SITE.name} — ${SITE.tagline}`,
-    template: `%s · ${SITE.name}`,
+    default: `${SITE.brand} · ${SITE.name}`,
+    template: `%s · ${SITE.brand}`,
   },
   description: SITE.description,
   applicationName: SITE.name,
   openGraph: {
     type: 'website',
     locale: 'pt_BR',
-    siteName: SITE.name,
-    title: `${SITE.name} — ${SITE.tagline}`,
+    siteName: SITE.brand,
+    title: `${SITE.brand} · ${SITE.name}`,
     description: SITE.description,
   },
   twitter: { card: 'summary' },
@@ -46,8 +46,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3eee3' },
-    { media: '(prefers-color-scheme: dark)', color: '#15130f' },
+    { media: '(prefers-color-scheme: light)', color: '#fff9ef' },
+    { media: '(prefers-color-scheme: dark)', color: '#1a1716' },
   ],
 };
 

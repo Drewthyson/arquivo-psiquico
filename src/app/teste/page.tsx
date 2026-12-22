@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 export default function TestHubPage() {
   return (
     <div className="container">
-      <section style={{ marginTop: 36 }}>
+      <section className="page-head">
+        <p className="mast">Sonda · anti-misstype</p>
         <div className="kicker">
-          <span className="tag tag-pink">[ Sonda · anti-misstype ]</span>
           <span className="tag">4 módulos independentes</span>
         </div>
         <h1>Diagnóstico</h1>

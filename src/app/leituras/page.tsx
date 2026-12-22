@@ -53,9 +53,9 @@ export default function LeiturasPage() {
   const groups = groupByPair(LEITURAS);
   return (
     <div className="container narrow">
-      <section style={{ marginTop: 36 }}>
+      <section className="page-head">
+        <p className="mast">Comunidade</p>
         <div className="kicker">
-          <span className="tag tag-pink">[ Comunidade ]</span>
           <span className="tag">Fora da escala A–E</span>
           <span className="tag">{LEITURAS.length} leituras</span>
         </div>

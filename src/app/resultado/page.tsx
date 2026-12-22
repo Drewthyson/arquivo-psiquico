@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 export default function ResultPage() {
   return (
     <div className="container">
-      <section style={{ marginTop: 36, marginBottom: 12 }}>
+      <section className="page-head">
+        <p className="mast">Dossiê pessoal</p>
         <div className="kicker">
-          <span className="tag tag-pink">[ Dossiê pessoal ]</span>
           <span className="tag">Guardado só neste navegador</span>
         </div>
         <h1>Meu dossiê</h1>
