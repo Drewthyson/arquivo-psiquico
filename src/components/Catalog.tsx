@@ -1,8 +1,11 @@
 'use client';
 
+import * as m from 'motion/react-m';
 import { useMemo, useState } from 'react';
 import { BASIS_ORDER, seloText, SYSTEMS, type CardData } from '@/lib/data/systems';
 import type { Basis, SystemId } from '@/lib/types';
+import { Icon } from './art';
+import { MotionProvider } from './MotionProvider';
 import { FichaCard } from './FichaCard';
 
 const PAGE = 24;
@@ -39,11 +42,49 @@ export function Catalog({ cards }: { cards: CardData[] }) {
     setLimit(PAGE);
   };
 
+  const filtering = system !== 'todos' || basis !== 'todas' || query !== '';
+  const clear = () =>
+    pick(() => {
+      setSystem('todos');
+      setBasis('todas');
+      setQuery('');
+    });
+
   return (
     <div>
       <div className="filters">
+        <div className="filter-line">
+          <div className="search-box">
+            <Icon name="search" />
+            <input
+              className="search"
+              type="search"
+              aria-label="Buscar no acervo"
+              placeholder="Buscar: INTJ, Tipo 4, ansiedade…"
+              value={query}
+              onChange={(e) => pick(() => setQuery(e.target.value))}
+            />
+          </div>
+          <select
+            aria-label="Filtrar por selo de evidência"
+            value={basis}
+            onChange={(e) => pick(() => setBasis(e.target.value as Basis | 'todas'))}
+          >
+            <option value="todas">Todos os selos</option>
+            {BASIS_ORDER.map((b) => (
+              <option key={b} value={b}>
+                {seloText(b)} ({countBasis(b)})
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="chip-row" role="group" aria-label="Filtrar por sistema">
-          <button type="button" className="chip" aria-pressed={system === 'todos'} onClick={() => pick(() => setSystem('todos'))}>
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={system === 'todos'}
+            onClick={() => pick(() => setSystem('todos'))}
+          >
             Tudo<span className="count">{cards.length}</span>
           </button>
           {SYSTEMS.map((s) => (
@@ -59,41 +100,32 @@ export function Catalog({ cards }: { cards: CardData[] }) {
             </button>
           ))}
         </div>
-        <div className="chip-row" role="group" aria-label="Filtrar por selo de evidência">
-          <button type="button" className="chip" aria-pressed={basis === 'todas'} onClick={() => pick(() => setBasis('todas'))}>
-            Todos os selos
-          </button>
-          {BASIS_ORDER.map((b) => (
-            <button key={b} type="button" className="chip" aria-pressed={basis === b} onClick={() => pick(() => setBasis(b))}>
-              {seloText(b)}
-              <span className="count">{countBasis(b)}</span>
+        <div className="btn-row">
+          <p className="muted" aria-live="polite" style={{ margin: 0 }}>
+            {filtered.length > visible.length
+              ? `Mostrando ${visible.length} de ${filtered.length} fichas`
+              : `${filtered.length} ${filtered.length === 1 ? 'ficha' : 'fichas'}`}
+          </p>
+          {filtering && (
+            <button type="button" className="btn btn-small btn-link" onClick={clear}>
+              Limpar filtros
             </button>
-          ))}
+          )}
         </div>
-        <label className="sr-only" htmlFor="busca-acervo">
-          Buscar no acervo
-        </label>
-        <input
-          id="busca-acervo"
-          className="search"
-          type="search"
-          placeholder="Buscar: INTJ, Tipo 4, ansiedade, Vontade…"
-          value={query}
-          onChange={(e) => pick(() => setQuery(e.target.value))}
-        />
-        <p className="muted mono" aria-live="polite" style={{ margin: 0, fontSize: '0.8rem' }}>
-          Mostrando {visible.length} de {filtered.length} fichas
-        </p>
       </div>
 
       {filtered.length === 0 ? (
         <div className="empty">Nada encontrado. Tente outra palavra ou limpe os filtros.</div>
       ) : (
-        <div className="grid">
-          {visible.map((c) => (
-            <FichaCard key={c.slug} card={c} />
-          ))}
-        </div>
+        <MotionProvider withLayout>
+          <div className="grid">
+            {visible.map((c) => (
+              <m.div key={c.slug} layout="position" transition={{ duration: 0.22, ease: 'easeOut' }}>
+                <FichaCard card={c} />
+              </m.div>
+            ))}
+          </div>
+        </MotionProvider>
       )}
 
       {filtered.length > limit && (

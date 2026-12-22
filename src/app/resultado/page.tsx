@@ -11,13 +11,13 @@ export const metadata: Metadata = {
 export default function ResultPage() {
   return (
     <div className="container">
-      <section style={{ marginTop: 36, marginBottom: 12 }}>
+      <section className="page-head">
+        <p className="mast">Dossiê pessoal</p>
         <div className="kicker">
-          <span className="tag tag-pink">[ Dossiê pessoal ]</span>
           <span className="tag">Guardado só neste navegador</span>
         </div>
         <h1>Meu dossiê</h1>
-        <p style={{ maxWidth: 720 }}>
+        <p className="lead">
           Cada porcentagem é a probabilidade daquela hipótese, dadas as suas respostas. Quando duas hipóteses ficam perto,
           o resultado diz isso com todas as letras — releia as fichas e veja qual descreve melhor o seu dia a dia.
         </p>

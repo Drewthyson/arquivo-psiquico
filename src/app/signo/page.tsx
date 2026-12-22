@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 export default function SignoPage() {
   return (
     <div className="container">
-      <section style={{ marginTop: 36 }}>
+      <section className="page-head">
+        <p className="mast">Tradição simbólica</p>
         <div className="kicker">
-          <span className="tag tag-pink">[ Tradição simbólica ]</span>
           <BasisTag basis="refutada" />
         </div>
         <h1>Signo solar</h1>

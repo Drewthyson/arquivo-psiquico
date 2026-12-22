@@ -1,4 +1,7 @@
 export const SITE = {
+  /** Marca que assina o site. */
+  brand: 'Gato Soquete',
+  /** Nome do produto. */
   name: 'Arquivo Psíquico',
   edition: 'Ed. #02',
   tagline: 'Tipologia com margem de erro',

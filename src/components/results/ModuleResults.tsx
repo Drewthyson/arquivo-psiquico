@@ -5,14 +5,8 @@ import { sloanCode, sloanOptions } from '@/lib/sloan';
 import { communityPercentile } from '@/lib/scoring/bigfive';
 import { functionStack, SOCIONICS_BY_MBTI } from '@/lib/scoring/mbti';
 import { pct } from '@/lib/site';
-import type {
-  ApAspect,
-  ApSummary,
-  BigFiveSummary,
-  EnneaSummary,
-  MbtiSummary,
-  Norms,
-} from '@/lib/types';
+import type { ApAspect, ApSummary, BigFiveSummary, EnneaSummary, MbtiSummary, Norms } from '@/lib/types';
+import { ModuleBadge } from '../art';
 import { AxisBar, ProbList, VerdictTag } from './common';
 
 const LETTER_NAMES: Record<string, string> = {
@@ -36,7 +30,8 @@ const CLARITY: Record<string, string> = {
 const fmt = (x: number, d = 1) => x.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 /** "a", "a e b", "a, b e c" */
-const joinPt = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`);
+const joinPt = (xs: string[]) =>
+  xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`;
 
 // ---------------------------------------------------------------- MBTI
 
@@ -80,10 +75,13 @@ export function MbtiResult({ s, labels }: { s: MbtiSummary; labels: ResultLabels
   return (
     <>
       <div className="result-head">
-        <div>
-          <p className="eyebrow">MBTI · selo {seloText(SYSTEM_BY_ID.mbti.basis)}</p>
-          <p className="verdict-code">{s.verdict === 'inconclusivo' ? s.display : s.top}</p>
-          <p className="verdict-line">{line}</p>
+        <div className="result-id">
+          <ModuleBadge id="mbti" />
+          <div>
+            <p className="eyebrow">MBTI · selo {seloText(SYSTEM_BY_ID.mbti.basis)}</p>
+            <p className="verdict-code">{s.verdict === 'inconclusivo' ? s.display : s.top}</p>
+            <p className="verdict-line">{line}</p>
+          </div>
         </div>
         <VerdictTag verdict={s.verdict} />
       </div>
@@ -123,7 +121,8 @@ export function MbtiResult({ s, labels }: { s: MbtiSummary; labels: ResultLabels
         }))}
       />
       <p className="axis-note">
-        A probabilidade de cada tipo é o produto das probabilidades das quatro letras. Elas somam 100% entre os 16 tipos.
+        A probabilidade de cada tipo é o produto das probabilidades das quatro letras. Elas somam 100% entre os 16
+        tipos.
       </p>
 
       <details className="details">
@@ -162,47 +161,46 @@ export function MbtiResult({ s, labels }: { s: MbtiSummary; labels: ResultLabels
 
 // ---------------------------------------------------------------- Big Five
 
-export function BigFiveResult({
-  s,
-  labels,
-  norms,
-}: {
-  s: BigFiveSummary;
-  labels: ResultLabels;
-  norms?: Norms | null;
-}) {
+export function BigFiveResult({ s, labels, norms }: { s: BigFiveSummary; labels: ResultLabels; norms?: Norms | null }) {
   const hasNorms = Boolean(norms && norms.n >= 100);
   return (
     <>
       <div className="result-head">
-        <div>
-          <p className="eyebrow">Big Five · IPIP-50 · selo {seloText(SYSTEM_BY_ID.bigfive.basis)}</p>
-          <p className="verdict-code" style={{ fontSize: 'clamp(2rem, 7vw, 3rem)' }}>
-            {s.factors.map((f) => `${f.factor}${Math.round(f.pct)}`).join(' · ')}
-          </p>
-          <p className="verdict-line">
-            Cinco dimensões contínuas — não existe “tipo” aqui. A faixa escura mostra onde sua média verdadeira
-            provavelmente está (intervalo de 95%).
-          </p>
-          <p className="axis-note">
-            Equivalente na notação SLOAN (SimilarMinds): <strong className="mono">{sloanCode(s)}</strong> — só uma
-            tradução em letras; “x” marca traço perto do meio, que pode virar qualquer letra ao refazer o teste.
-          </p>
-          {sloanCode(s).includes('x') && (
-            <p className="axis-note">
-              Possibilidades:{' '}
-              {sloanOptions(s)
-                .map((o) => `${o.code} ${o.p < 0.01 ? '<1' : Math.round(o.p * 100)}%`)
-                .join(' · ')}
+        <div className="result-id">
+          <ModuleBadge id="bigfive" />
+          <div>
+            <p className="eyebrow">Big Five · IPIP-50 · selo {seloText(SYSTEM_BY_ID.bigfive.basis)}</p>
+            <p className="verdict-code" style={{ fontSize: 'clamp(2rem, 7vw, 3rem)' }}>
+              {s.factors.map((f) => `${f.factor}${Math.round(f.pct)}`).join(' · ')}
             </p>
-          )}
+            <p className="verdict-line">
+              Cinco dimensões contínuas — não existe “tipo” aqui. A faixa colorida mostra onde sua média verdadeira
+              provavelmente está (intervalo de 95%).
+            </p>
+            <p className="axis-note">
+              Equivalente na notação SLOAN (SimilarMinds): <strong className="mono">{sloanCode(s)}</strong> — só uma
+              tradução em letras; “x” marca traço perto do meio, que pode virar qualquer letra ao refazer o teste.
+            </p>
+            {sloanCode(s).includes('x') && (
+              <p className="axis-note">
+                Possibilidades:{' '}
+                {sloanOptions(s)
+                  .map((o) => `${o.code} ${o.p < 0.01 ? '<1' : Math.round(o.p * 100)}%`)
+                  .join(' · ')}
+              </p>
+            )}
+          </div>
         </div>
       </div>
       {s.factors.map((f) => {
         const info = labels.factors[f.factor];
         const perc = communityPercentile(f.factor, f.mean, norms ?? null);
         const sideText =
-          f.side === 'acima' ? 'acima do meio da escala' : f.side === 'abaixo' ? 'abaixo do meio da escala' : 'perto do meio da escala';
+          f.side === 'acima'
+            ? 'acima do meio da escala'
+            : f.side === 'abaixo'
+              ? 'abaixo do meio da escala'
+              : 'perto do meio da escala';
         return (
           <div key={f.factor} style={{ marginBottom: 6 }}>
             <h3 style={{ marginBottom: 4 }}>
@@ -218,13 +216,9 @@ export function BigFiveResult({
               label={`${info.name}: ${fmt(f.pct, 0)} de 100`}
             />
             <p className="axis-note">
-              Média {fmt(f.mean, 2)} de 5 · faixa provável {fmt(f.ci[0], 2)}–{fmt(f.ci[1], 2)} · <strong>{sideText}</strong>
-              {perc !== null && (
-                <>
-                  {' '}
-                  · percentil {perc} na comunidade do site
-                </>
-              )}
+              Média {fmt(f.mean, 2)} de 5 · faixa provável {fmt(f.ci[0], 2)}–{fmt(f.ci[1], 2)} ·{' '}
+              <strong>{sideText}</strong>
+              {perc !== null && <> · percentil {perc} na comunidade do site</>}
             </p>
           </div>
         );
@@ -256,28 +250,34 @@ export function EnneaResult({ s, labels }: { s: EnneaSummary; labels: ResultLabe
   return (
     <>
       <div className="result-head">
-        <div>
-          <p className="eyebrow">Eneagrama · selo {seloText(SYSTEM_BY_ID.eneagrama.basis)}</p>
-          <p className="verdict-code">{s.verdict === 'inconclusivo' ? `${s.top} ou ${second.type}?` : `Tipo ${code}`}</p>
-          <p className="verdict-line">
-            {s.verdict === 'claro' && (
-              <>
-                Tipo <strong>{s.top}</strong> — {labels.ennea[String(s.top)]?.title} ({pct(s.topP)}).
-              </>
-            )}
-            {s.verdict === 'provavel' && (
-              <>
-                Provavelmente Tipo <strong>{s.top}</strong> ({pct(s.topP)}); Tipo <strong>{second.type}</strong> (
-                {pct(second.p)}) ainda é uma hipótese real.
-              </>
-            )}
-            {s.verdict === 'inconclusivo' && (
-              <>
-                Nenhum tipo se destacou o bastante. Os mais prováveis são <strong>{s.top}</strong> ({pct(s.topP)}) e{' '}
-                <strong>{second.type}</strong> ({pct(second.p)}). Leia as duas fichas e veja qual motivação é mais sua.
-              </>
-            )}
-          </p>
+        <div className="result-id">
+          <ModuleBadge id="eneagrama" />
+          <div>
+            <p className="eyebrow">Eneagrama · selo {seloText(SYSTEM_BY_ID.eneagrama.basis)}</p>
+            <p className="verdict-code">
+              {s.verdict === 'inconclusivo' ? `${s.top} ou ${second.type}?` : `Tipo ${code}`}
+            </p>
+            <p className="verdict-line">
+              {s.verdict === 'claro' && (
+                <>
+                  Tipo <strong>{s.top}</strong> — {labels.ennea[String(s.top)]?.title} ({pct(s.topP)}).
+                </>
+              )}
+              {s.verdict === 'provavel' && (
+                <>
+                  Provavelmente Tipo <strong>{s.top}</strong> ({pct(s.topP)}); Tipo <strong>{second.type}</strong> (
+                  {pct(second.p)}) ainda é uma hipótese real.
+                </>
+              )}
+              {s.verdict === 'inconclusivo' && (
+                <>
+                  Nenhum tipo se destacou o bastante. Os mais prováveis são <strong>{s.top}</strong> ({pct(s.topP)}) e{' '}
+                  <strong>{second.type}</strong> ({pct(second.p)}). Leia as duas fichas e veja qual motivação é mais
+                  sua.
+                </>
+              )}
+            </p>
+          </div>
         </div>
         <VerdictTag verdict={s.verdict} />
       </div>
@@ -321,7 +321,7 @@ export function EnneaResult({ s, labels }: { s: EnneaSummary; labels: ResultLabe
         <div>
           <h3>Instinto dominante</h3>
           <ProbList
-            color="blue"
+            color="alt"
             items={s.instincts.map((i) => ({
               key: i.inst,
               label: i.inst.toUpperCase(),
@@ -362,21 +362,25 @@ export function ApResult({ s, labels }: { s: ApSummary; labels: ResultLabels }) 
   return (
     <>
       <div className="result-head">
-        <div>
-          <p className="eyebrow">Psicosofia (AP) · selo {seloText(SYSTEM_BY_ID.ap.basis)}</p>
-          <p className="verdict-code">{s.top}</p>
-          <p className="verdict-line">
-            {s.verdict === 'inconclusivo' ? (
-              <>
-                Hipótese mais forte: <strong>{s.top}</strong> ({pct(s.topP)}), seguida de <strong>{second.code}</strong>{' '}
-                ({pct(second.p)}). Com 4 situações por aspecto, a incerteza ainda é grande.
-              </>
-            ) : (
-              <>
-                <strong>{s.top}</strong> — {labels.ap[s.top]} ({pct(s.topP)}).
-              </>
-            )}
-          </p>
+        <div className="result-id">
+          <ModuleBadge id="ap" />
+          <div>
+            <p className="eyebrow">Psicosofia (AP) · selo {seloText(SYSTEM_BY_ID.ap.basis)}</p>
+            <p className="verdict-code">{s.top}</p>
+            <p className="verdict-line">
+              {s.verdict === 'inconclusivo' ? (
+                <>
+                  Hipótese mais forte: <strong>{s.top}</strong> ({pct(s.topP)}), seguida de{' '}
+                  <strong>{second.code}</strong> ({pct(second.p)}). Com 4 situações por aspecto, a incerteza ainda é
+                  grande.
+                </>
+              ) : (
+                <>
+                  <strong>{s.top}</strong> — {labels.ap[s.top]} ({pct(s.topP)}).
+                </>
+              )}
+            </p>
+          </div>
         </div>
         <VerdictTag verdict={s.verdict} />
       </div>
@@ -473,7 +477,8 @@ export function CrossCheck({ mbti, bigfive }: { mbti: MbtiSummary; bigfive: BigF
               <tr key={r.text}>
                 <td>{r.text}</td>
                 <td>
-                  {r.axis.clarity === 'indefinida' ? `${r.axis.first}/${r.axis.second}?` : r.axis.letter} ({pct(r.axis.prob)})
+                  {r.axis.clarity === 'indefinida' ? `${r.axis.first}/${r.axis.second}?` : r.axis.letter} (
+                  {pct(r.axis.prob)})
                 </td>
                 <td>
                   {r.factor.factor} {Math.round(r.factor.pct)}/100 ({r.factor.side})

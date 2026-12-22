@@ -6,11 +6,10 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="container topbar">
-        <Link href="/" className="brand" aria-label={`${SITE.name} — página inicial`}>
-          <span className="brand-mark" aria-hidden="true">
-            PSQ
-          </span>
-          {SITE.name}
+        <Link href="/" className="brand" aria-label={`${SITE.brand} — página inicial`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marca/simbolo.svg" width={50} height={44} alt="" />
+          {SITE.brand}
         </Link>
         <NavLinks />
       </div>

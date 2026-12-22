@@ -111,12 +111,12 @@ function Row({ id, results }: { id: ModuleId; results: ResultsMap }) {
         </div>
       )}
       {rating && (
-        <button type="button" className="btn btn-small btn-blue" onClick={send} disabled={busy}>
+        <button type="button" className="btn btn-small btn-second" onClick={send} disabled={busy}>
           {busy ? 'Enviando…' : 'Enviar retorno'}
         </button>
       )}
       {error && (
-        <p role="alert" style={{ color: 'var(--red)', margin: '8px 0 0' }}>
+        <p role="alert" className="error-text">
           {error}
         </p>
       )}

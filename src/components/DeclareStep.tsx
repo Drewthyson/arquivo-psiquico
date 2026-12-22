@@ -51,7 +51,7 @@ export function DeclareStep({ moduleId, onDone }: { moduleId: ModuleId; onDone: 
   );
 
   return (
-    <div className="question declare-step">
+    <div className="question declare-step question-body">
       <p className="eyebrow">Último passo · opcional</p>
       <h2 id="declare-title" ref={headingRef} tabIndex={-1}>
         Antes de ver: qual tipo você achava que era?
@@ -60,7 +60,7 @@ export function DeclareStep({ moduleId, onDone }: { moduleId: ModuleId; onDone: 
         Isso não muda o seu resultado. Serve só para comparar o que você pensava com o que as suas respostas indicam.
       </p>
       {moduleId === 'ap' && (
-        <p className="muted mono" style={{ fontSize: '0.85rem' }}>
+        <p className="muted mono" style={{ fontSize: '0.92rem' }}>
           As letras são Vontade, Lógica, Emoção e Física, da 1ª à 4ª posição.
         </p>
       )}
@@ -86,7 +86,7 @@ export function DeclareStep({ moduleId, onDone }: { moduleId: ModuleId; onDone: 
       <div className="quiz-nav">
         <span />
         <button type="button" className="btn btn-primary" onClick={submit} disabled={choice === undefined || busy}>
-          {busy ? 'Abrindo…' : 'Ver resultado →'}
+          {busy ? 'Abrindo…' : 'Ver resultado'}
         </button>
       </div>
     </div>

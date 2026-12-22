@@ -10,12 +10,10 @@ export const metadata: Metadata = {
 export default function PrivacidadePage() {
   return (
     <div className="container narrow prose">
-      <section style={{ marginTop: 36 }}>
-        <div className="kicker">
-          <span className="tag tag-pink">[ Privacidade · LGPD ]</span>
-        </div>
+      <section className="page-head">
+        <p className="mast">Privacidade · LGPD</p>
         <h1>Privacidade</h1>
-        <p style={{ fontSize: '1.1rem' }}>
+        <p className="lead">
           Resumo: <span className="hl">você pode usar o site inteiro sem enviar nada para lugar nenhum</span>. Não há
           cadastro, anúncios, cookies de rastreamento nem ferramentas de análise de terceiros.
         </p>

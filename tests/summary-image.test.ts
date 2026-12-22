@@ -120,6 +120,14 @@ describe('summarySvg', () => {
     expect(svg).toContain('arquivo-psiquico.vercel.app');
   });
 
+  it('usa a marca e as cores do site', () => {
+    const svg = summarySvg(summaryData(THREE), 'h');
+    expect(svg).toContain('GATO SOQUETE');
+    expect(svg).toContain('ARQUIVO PSÍQUICO');
+    expect(svg).toContain('#FFF9EF');
+    expect(svg).toContain('#FF752D');
+  });
+
   it('escapa texto', () => {
     const svg = summarySvg({ rows: [{ label: 'A & <B>', value: '"x"' }], tension: "it's" }, 'h');
     expect(svg).toContain('A &amp; &lt;B&gt;');
