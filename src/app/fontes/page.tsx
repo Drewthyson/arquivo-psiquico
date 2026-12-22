@@ -88,8 +88,8 @@ export default function FontesPage() {
         <p>
           Para dizer se uma teoria funciona, usamos só pesquisa revisada por pares — de preferência meta-análises e
           revisões sistemáticas —, manuais técnicos e normas profissionais. As obras dos criadores de cada sistema
-          aparecem apenas para descrever o que a teoria diz, nunca como prova de que ela está certa. Os DOIs
-          foram conferidos no Crossref; quando algo não pôde ser confirmado, a nota da referência diz.
+          aparecem apenas para descrever o que a teoria diz, nunca como prova de que ela está certa. Todo DOI
+          foi conferido no Crossref; quando outro dado não pôde ser confirmado, a nota da referência diz.
         </p>
         <p>
           Teorias mais antigas recebem selo mais alto quando o tempo trouxe testes independentes que as sustentam. Idade

@@ -3,7 +3,7 @@
 //    meta-análises e revisões sistemáticas), manuais técnicos e normas profissionais.
 // 2. Obras dos criadores e livros de divulgação aparecem só para descrever o que a teoria diz —
 //    nunca como prova de que ela está certa.
-// 3. Os DOIs foram conferidos no Crossref; livros sem DOI foram conferidos em catálogos de bibliotecas ou livrarias.
+// 3. Todo DOI foi conferido no Crossref; livros sem DOI foram conferidos em catálogos de bibliotecas ou livrarias.
 //    Quando um dado não pôde ser confirmado, a nota diz isso.
 
 import type { SystemId } from '../types';
@@ -899,10 +899,10 @@ export const FONTES: Fonte[] = [
     year: 2021,
     title:
       'Исследование взаимосвязи между соционическим типом и моделью «большая пятерка» [Relação entre o tipo sociônico e o modelo dos cinco grandes fatores]',
-    where: 'Психолог [Psicólogo], n. 3',
+    where: 'Психолог [Psicólogo], (3), 62–88',
     doi: '10.25136/2409-8701.2021.3.35353',
     key: true,
-    note: 'O resumo relata correlações entre fatores do Big Five e características da Sociônica. Os autores são da própria área e só tivemos acesso ao resumo, sem o tamanho da amostra. DOI visto na página da editora, sem conferir no Crossref.',
+    note: 'O resumo relata correlações entre fatores do Big Five e características da Sociônica. Os autores são da própria área e só tivemos acesso ao resumo, sem o tamanho da amostra. Em russo.',
   },
   {
     id: 'augustinaviciute-1998',
@@ -962,7 +962,7 @@ export const FONTES: Fonte[] = [
     title: 'Socionics',
     url: 'https://sociotype.com/socionics',
     key: true,
-    note: 'Referência em inglês para o Modelo A, os elementos e as quadras. O próprio site diz que o Modelo A não foi validado por pesquisas. Conferido por trechos mostrados na busca, sem abrir as páginas.',
+    note: 'Referência em inglês para o Modelo A, as funções e as quadras. O próprio site diz que o Modelo A não foi validado por pesquisas. Conferimos ali a ordem das oito funções e a quadra dos 16 tipos.',
   },
   {
     id: 'wikisocion-dimensionality',

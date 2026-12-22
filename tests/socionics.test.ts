@@ -24,6 +24,37 @@ function ideal(code: string): Answers {
   );
 }
 
+/** Modelo A e quadra de cada tipo, conferidos nas 16 páginas de tipo do sociotype.com em dezembro de 2026. */
+const REFERENCE: [code: string, functions: string, quadra: string][] = [
+  ['EIE', 'Fe Ni Te Si Ti Se Fi Ne', 'Beta'],
+  ['EII', 'Fi Ne Ti Se Te Si Fe Ni', 'Delta'],
+  ['ESE', 'Fe Si Te Ni Ti Ne Fi Se', 'Alfa'],
+  ['ESI', 'Fi Se Ti Ne Te Ni Fe Si', 'Gama'],
+  ['IEE', 'Ne Fi Se Ti Si Te Ni Fe', 'Delta'],
+  ['IEI', 'Ni Fe Si Te Se Ti Ne Fi', 'Beta'],
+  ['ILE', 'Ne Ti Se Fi Si Fe Ni Te', 'Alfa'],
+  ['ILI', 'Ni Te Si Fe Se Fi Ne Ti', 'Gama'],
+  ['LIE', 'Te Ni Fe Si Fi Se Ti Ne', 'Gama'],
+  ['LII', 'Ti Ne Fi Se Fe Si Te Ni', 'Alfa'],
+  ['LSE', 'Te Si Fe Ni Fi Ne Ti Se', 'Delta'],
+  ['LSI', 'Ti Se Fi Ne Fe Ni Te Si', 'Beta'],
+  ['SEE', 'Se Fi Ne Ti Ni Te Si Fe', 'Gama'],
+  ['SEI', 'Si Fe Ni Te Ne Ti Se Fi', 'Alfa'],
+  ['SLE', 'Se Ti Ne Fi Ni Fe Si Te', 'Beta'],
+  ['SLI', 'Si Te Ni Fe Ne Fi Se Ti', 'Delta'],
+];
+
+describe('modelo igual ao da referência', () => {
+  it.each(REFERENCE)('%s', (code, functions, quadra) => {
+    expect(modelA(code).join(' ')).toBe(functions);
+    expect(quadraOf(code)).toBe(quadra);
+  });
+
+  it('cobre os 16 tipos', () => {
+    expect(REFERENCE.map(([c]) => c).sort()).toEqual([...SOCIO_CODES].sort());
+  });
+});
+
 describe('Modelo A', () => {
   it('põe os elementos nas posições conhecidas', () => {
     expect(modelA('LSI')).toEqual(['Ti', 'Se', 'Fi', 'Ne', 'Fe', 'Ni', 'Te', 'Si']);
