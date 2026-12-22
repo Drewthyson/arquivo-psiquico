@@ -591,7 +591,8 @@ p {
   text-decoration-thickness: 3px;
 }
 
-.notice .btn-link {
+.notice .btn-link,
+.kbd-hint .btn-link {
   min-height: 0;
   padding-block: 0;
 }
@@ -1552,6 +1553,14 @@ section {
     min-height: 84px;
     line-height: 1.25;
   }
+}
+
+.quiz-nav [hidden] {
+  display: none;
+}
+
+.quiz-nav > :last-child {
+  margin-left: auto;
 }
 
 .quiz-nav {

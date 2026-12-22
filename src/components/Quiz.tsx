@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BIPOLAR_LABELS } from '@/lib/data/labels-quiz';
 import { LIKERT_LABELS } from '@/lib/data/questions/bigfive';
 import { isDeclarable } from '@/lib/declared';
-import { getItems, MODULES } from '@/lib/modules';
+import { getItems, MODULE_IDS, MODULES } from '@/lib/modules';
 import { hashString, seededShuffle } from '@/lib/scoring/stats';
 import {
   clearProgress,
@@ -20,6 +20,7 @@ import {
   type Progress,
 } from '@/lib/storage';
 import type { ModuleId, QuizItem } from '@/lib/types';
+import { Icon, ModuleBadge } from './art';
 import { DeclareStep } from './DeclareStep';
 
 interface DisplayOption {
@@ -54,6 +55,11 @@ function buildDisplay(item: QuizItem, seed: number): Display {
   };
 }
 
+function hasAllResults(): boolean {
+  const results = loadResults();
+  return MODULE_IDS.every((id) => results[id]);
+}
+
 export function Quiz({ moduleId }: { moduleId: ModuleId }) {
   const def = MODULES[moduleId];
   const items = useMemo(() => getItems(moduleId), [moduleId]);
@@ -68,10 +74,18 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
   /** Resultado já salvo; falta só a pergunta do palpite. */
   const [declaring, setDeclaring] = useState(false);
 
+  /** Para onde ir no fim: ao próprio resultado, ou ao certificado quando este teste completa os quatro. */
+  const destination = useRef(`/resultado#${moduleId}`);
+
   const shownAt = useRef(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const timer = useRef<number | null>(null);
-  const latest = useRef<{ p: Progress | null; answer: (o: DisplayOption) => void; go: (i: number) => void; finish: () => void }>({
+  const latest = useRef<{
+    p: Progress | null;
+    answer: (o: DisplayOption) => void;
+    go: (i: number) => void;
+    finish: () => void;
+  }>({
     p: null,
     answer: () => {},
     go: () => {},
@@ -98,7 +112,14 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
       firstShow.current = false;
       return;
     }
-    headingRef.current?.focus();
+    const heading = headingRef.current;
+    if (!heading) return;
+    // Sem rolagem automática do foco: a ficha só se move se a pergunta estiver fora da vista.
+    heading.focus({ preventScroll: true });
+    const top = heading.getBoundingClientRect().top;
+    if (top < 80 || top > window.innerHeight * 0.6) {
+      heading.closest('.question')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
   }, [p?.index, p === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(
@@ -114,7 +135,7 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
       const cur = latest.current;
       if (!cur.p || e.altKey || e.ctrlKey || e.metaKey) return;
       const target = e.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT', 'SUMMARY'].includes(target.tagName)) return;
       const item = items[cur.p.index];
       const display = buildDisplay(item, cur.p.seed);
       const n = Number(e.key);
@@ -141,7 +162,7 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
           moduleId={moduleId}
           onDone={(declared) => {
             saveDeclared(moduleId, declared);
-            router.push(`/resultado#${moduleId}`);
+            router.push(destination.current);
           }}
         />
       </div>
@@ -203,22 +224,26 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
     setFinishing(true);
     setError(null);
     try {
+      const hadAll = hasAllResults();
       completeModule(progress);
+      if (!hadAll && hasAllResults()) destination.current = '/resultado#certificado';
       if (isDeclarable(moduleId)) {
         setDeclaring(true);
         window.scrollTo({ top: 0 });
         return;
       }
-      router.push(`/resultado#${moduleId}`);
+      router.push(destination.current);
     } catch (e) {
       console.error(e);
-      setError('Não foi possível calcular o resultado. Suas respostas continuam salvas — tente de novo ou recomece o módulo.');
+      setError(
+        'Não foi possível calcular o resultado. Suas respostas continuam salvas — tente de novo ou recomece o módulo.',
+      );
       setFinishing(false);
     }
   };
 
   const restart = () => {
-    if (!window.confirm('Apagar as respostas deste módulo e começar de novo?')) return;
+    if (!window.confirm('Apagar as respostas deste teste e começar de novo?')) return;
     clearProgress(moduleId);
     const fresh = newProgress(moduleId);
     setResumed(false);
@@ -232,15 +257,13 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
   return (
     <div className="quiz">
       <div className="quiz-top">
-        <div>
-          <p className="eyebrow">
-            Módulo {def.short} · {def.minutes} min
-          </p>
-          <h1 style={{ fontSize: 'clamp(1.5rem, 4vw, 2.2rem)', margin: 0 }}>{def.title}</h1>
+        <div className="who">
+          <ModuleBadge id={moduleId} />
+          <h1>{def.short}</h1>
         </div>
-        <span className="mono" aria-live="polite">
-          {String(answeredCount).padStart(2, '0')} / {items.length} respondidas
-        </span>
+        <Link href="/teste" className="btn btn-small btn-link">
+          Pausar <Icon name="close" />
+        </Link>
       </div>
       <div
         className="progress"
@@ -248,17 +271,11 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
         aria-valuemin={0}
         aria-valuemax={items.length}
         aria-valuenow={answeredCount}
-        aria-label="Progresso"
+        aria-label="Perguntas respondidas"
       >
         <span style={{ width: `${(answeredCount / items.length) * 100}%` }} />
       </div>
 
-      {progress.index === 0 && answeredCount === 0 && (
-        <div className="notice notice-info">
-          <strong>Como responder</strong>
-          <p>{def.instructions}</p>
-        </div>
-      )}
       {resumed && (
         <div className="notice notice-ok">
           <strong>Continuando de onde você parou</strong>
@@ -286,141 +303,160 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
       )}
 
       <div className="question">
-        <p className="eyebrow">
-          Pergunta {progress.index + 1} de {items.length}
-        </p>
-
-        {item.kind === 'bipolar' && (
-          <>
-            <h2 id={groupLabel} ref={headingRef} tabIndex={-1}>
-              {item.prompt}
-            </h2>
-            <div className="bipolar">
-              <div className="statement">
-                <span className="letter">A</span>
-                <span>{display.left}</span>
-              </div>
-              <div className="statement">
-                <span className="letter">B</span>
-                <span>{display.right}</span>
-              </div>
-            </div>
-            <div className="scale4" role="radiogroup" aria-labelledby={groupLabel}>
-              {display.options.map((o) => (
-                <button
-                  key={o.display}
-                  type="button"
-                  role="radio"
-                  aria-checked={value === o.value}
-                  className="opt"
-                  onClick={() => answer(o)}
-                >
-                  <span>{o.label}</span>
-                  <strong className="mono">{o.sub}</strong>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {item.kind === 'likert' && (
-          <>
-            <h2 id={groupLabel} ref={headingRef} tabIndex={-1}>
-              “{item.text}”
-            </h2>
-            <div className="scale5" role="radiogroup" aria-labelledby={groupLabel}>
-              {display.options.map((o) => (
-                <button
-                  key={o.display}
-                  type="button"
-                  role="radio"
-                  aria-checked={value === o.value}
-                  className="opt"
-                  onClick={() => answer(o)}
-                >
-                  <span className="key">{o.display + 1}</span>
-                  <span>{o.label}</span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {item.kind === 'choice' && (
-          <>
-            <h2 id={groupLabel} ref={headingRef} tabIndex={-1}>
-              {item.prompt}
-            </h2>
-            <div className="choice-list" role="radiogroup" aria-labelledby={groupLabel}>
-              {display.options.map((o) => (
-                <button
-                  key={o.display}
-                  type="button"
-                  role="radio"
-                  aria-checked={value === o.value}
-                  className="opt"
-                  onClick={() => answer(o)}
-                >
-                  <span className="key">{'ABCD'[o.display]}</span>
-                  <span>{o.label}</span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-
-      {error && (
-        <div className="notice notice-bad" role="alert">
-          <p>{error}</p>
+        <div className="question-meta">
+          <span>
+            Pergunta {progress.index + 1} de {items.length}
+          </span>
+          <span aria-live="polite">{answeredCount === 1 ? '1 respondida' : `${answeredCount} respondidas`}</span>
         </div>
-      )}
+        {/* A chave recria o bloco a cada pergunta, e a entrada em CSS roda sem atrasar a exibição. */}
+        <div className="question-body" key={item.id}>
+          {item.kind === 'bipolar' && (
+            <>
+              <h2 id={groupLabel} ref={headingRef} tabIndex={-1}>
+                {item.prompt}
+              </h2>
+              <div className="bipolar">
+                <div className="statement">
+                  <span className="letter">A</span>
+                  <span>{display.left}</span>
+                </div>
+                <div className="statement">
+                  <span className="letter">B</span>
+                  <span>{display.right}</span>
+                </div>
+              </div>
+              <div className="scale4" role="radiogroup" aria-labelledby={groupLabel}>
+                {display.options.map((o) => (
+                  <button
+                    key={o.display}
+                    type="button"
+                    role="radio"
+                    aria-checked={value === o.value}
+                    className="opt"
+                    onClick={() => answer(o)}
+                  >
+                    <span>{o.label}</span>
+                    <strong className="mono">{o.sub}</strong>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
 
-      <div className="quiz-nav">
-        <button type="button" className="btn" onClick={() => go(progress.index - 1)} disabled={progress.index === 0}>
-          ← Voltar
-        </button>
-        {isLast || allDone ? (
-          <button type="button" className="btn btn-primary" onClick={finish} disabled={!allDone || finishing}>
-            {finishing ? 'Calculando…' : allDone ? 'Concluir e ver resultado →' : `Faltam ${items.length - answeredCount}`}
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="btn btn-blue"
-            onClick={() => go(progress.index + 1)}
-            disabled={value === undefined}
-          >
-            Próxima →
-          </button>
+          {item.kind === 'likert' && (
+            <>
+              <h2 id={groupLabel} ref={headingRef} tabIndex={-1}>
+                “{item.text}”
+              </h2>
+              <div className="scale5" role="radiogroup" aria-labelledby={groupLabel}>
+                {display.options.map((o) => (
+                  <button
+                    key={o.display}
+                    type="button"
+                    role="radio"
+                    aria-checked={value === o.value}
+                    className="opt"
+                    onClick={() => answer(o)}
+                  >
+                    <span className="key">{o.display + 1}</span>
+                    <span>{o.label}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {item.kind === 'choice' && (
+            <>
+              <h2 id={groupLabel} ref={headingRef} tabIndex={-1}>
+                {item.prompt}
+              </h2>
+              <div className="choice-list" role="radiogroup" aria-labelledby={groupLabel}>
+                {display.options.map((o) => (
+                  <button
+                    key={o.display}
+                    type="button"
+                    role="radio"
+                    aria-checked={value === o.value}
+                    className="opt"
+                    onClick={() => answer(o)}
+                  >
+                    <span className="key">{'ABCD'[o.display]}</span>
+                    <span>{o.label}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+        {error && (
+          <div className="notice notice-bad" role="alert">
+            <p>{error}</p>
+          </div>
         )}
-      </div>
 
-      <div className="dots" aria-label="Ir para a pergunta">
-        {items.map((it, i) => (
+        <div className="quiz-nav">
           <button
-            key={it.id}
             type="button"
-            className="dot"
-            data-done={progress.answers[it.id] !== undefined}
-            aria-current={i === progress.index ? 'step' : undefined}
-            disabled={i > maxReachable}
-            onClick={() => go(i)}
-            aria-label={`Pergunta ${i + 1}${progress.answers[it.id] !== undefined ? ' (respondida)' : ''}`}
+            className="btn btn-link"
+            onClick={() => go(progress.index - 1)}
+            hidden={progress.index === 0}
           >
-            {i + 1}
+            Voltar
           </button>
-        ))}
+          {isLast || allDone ? (
+            <button type="button" className="btn btn-primary" onClick={finish} disabled={!allDone || finishing}>
+              {finishing
+                ? 'Calculando…'
+                : allDone
+                  ? 'Concluir e ver resultado'
+                  : `Faltam ${items.length - answeredCount}`}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => go(progress.index + 1)}
+              disabled={value === undefined}
+            >
+              Próxima
+            </button>
+          )}
+        </div>
       </div>
 
+      <details className="quiz-help">
+        <summary>Como responder</summary>
+        <p>{def.instructions}</p>
+        <p>As teclas 1 a {display.options.length} respondem, e as setas ← → navegam.</p>
+      </details>
+
+      <details className="all-questions">
+        <summary>Ver todas as perguntas</summary>
+        <div className="dots" aria-label="Ir para a pergunta">
+          {items.map((it, i) => (
+            <button
+              key={it.id}
+              type="button"
+              className="dot"
+              data-done={progress.answers[it.id] !== undefined}
+              aria-current={i === progress.index ? 'step' : undefined}
+              disabled={i > maxReachable}
+              onClick={() => go(i)}
+              aria-label={`Pergunta ${i + 1}${progress.answers[it.id] !== undefined ? ' (respondida)' : ''}`}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </div>
+      </details>
+
       <p className="kbd-hint">
-        Atalhos: teclas 1–{display.options.length} respondem · ← → navegam · o progresso é salvo a cada resposta.
-      </p>
-      <p className="kbd-hint">
+        {persist ? 'Suas respostas ficam salvas neste navegador. ' : ''}
         <button type="button" className="btn btn-link" onClick={restart}>
-          Recomeçar este módulo
-        </button>{' '}
-        · <Link href="/teste">Voltar para os módulos</Link>
+          Recomeçar este teste
+        </button>
       </p>
     </div>
   );
