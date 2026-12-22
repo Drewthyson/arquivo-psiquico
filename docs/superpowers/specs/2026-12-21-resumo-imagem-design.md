@@ -6,7 +6,7 @@ em vez do PDF longo da impressão. Aprovado como proposto ("pode seguir").
 **Objetivos**
 - Botão "Baixar imagem do resumo" no dossiê, ao lado do PDF (o PDF continua).
 - Imagem PNG vertical 1080×1350 gerada **no navegador** (nada vai ao servidor, funciona sem banco).
-- No celular, se o navegador permitir compartilhar arquivos, abre o compartilhar; senão, baixa.
+- O botão sempre baixa o arquivo, em qualquer aparelho (mudança pedida em 22/12/2026; antes podia abrir o compartilhar).
 
 **Conteúdo (só módulos feitos, nesta ordem):**
 - MBTI: tipo (ou o código com "x" se inconclusivo) + chance do 1º.
