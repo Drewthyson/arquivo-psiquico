@@ -10,7 +10,7 @@ import { scoreBigFive } from './scoring/bigfive';
 import { scoreEnneagram } from './scoring/eneagrama';
 import { assessQuality } from './scoring/quality';
 import { scoreSocionics } from './scoring/socionics';
-import type { Answers, Basis, ModuleId, ModuleResult, QuizItem, SummaryByModule } from './types';
+import type { Answers, Basis, ModuleId, ModuleResult, QuizItem, SocioCalibration, SummaryByModule } from './types';
 
 export interface ModuleDef {
   id: ModuleId;
@@ -146,10 +146,14 @@ export function validateAnswers(id: ModuleId, answers: unknown): string | null {
   return null;
 }
 
-export function scoreModule<M extends ModuleId>(id: M, answers: Answers): SummaryByModule[M] {
+export function scoreModule<M extends ModuleId>(
+  id: M,
+  answers: Answers,
+  calibration: SocioCalibration | null = null,
+): SummaryByModule[M] {
   switch (id) {
     case 'socionics':
-      return scoreSocionics(answers) as SummaryByModule[M];
+      return scoreSocionics(answers, calibration) as SummaryByModule[M];
     case 'bigfive':
       return scoreBigFive(answers) as SummaryByModule[M];
     case 'eneagrama':
@@ -161,15 +165,16 @@ export function scoreModule<M extends ModuleId>(id: M, answers: Answers): Summar
   }
 }
 
-/** Calcula resultado + qualidade a partir das respostas brutas. */
+/** Calcula resultado + qualidade a partir das respostas brutas. A calibração só vale para a Sociônica. */
 export function buildResult<M extends ModuleId>(
   id: M,
   answers: Answers,
   picks: Record<string, number>,
   times: Record<string, number>,
   completedAt = new Date().toISOString(),
+  calibration: SocioCalibration | null = null,
 ): ModuleResult<M> {
-  const summary = scoreModule(id, answers);
+  const summary = scoreModule(id, answers, calibration);
   const order = getItems(id).map((i) => i.id);
   const quality = assessQuality({ module: id, order, picks, times, summary });
   return { module: id, version: MODULES[id].version, completedAt, summary, quality };

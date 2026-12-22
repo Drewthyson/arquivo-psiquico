@@ -85,6 +85,20 @@ where research_consent
   and bigfive is not null
   and coalesce(quality ->> 'bigfive', 'ok') <> 'baixa';
 
+-- Médias por pergunta da Sociônica, a favor da frase A (0 a 3 vira +1,5 a -1,5): calibram o teste. Só de quem
+-- autorizou, sem alerta grave de qualidade e na versão atual das perguntas.
+create or replace view public.socionics_norms with (security_invoker = true) as
+select
+  a.key                          as item,
+  count(*)::int                  as n,
+  avg(1.5 - a.value::float8)     as mean
+from public.results r
+cross join lateral jsonb_each_text(r.answers -> 'socionics') a
+where r.research_consent
+  and r.modules -> 'socionics' ->> 'version' = 'socionica-1'
+  and coalesce(r.quality ->> 'socionics', 'ok') <> 'baixa'
+group by a.key;
+
 -- Permissões explícitas (não dependem dos padrões do projeto). Os papéis só existem no
 -- Supabase; num PostgreSQL comum (desenvolvimento local) este bloco simplesmente não faz nada.
 do $$
@@ -105,15 +119,15 @@ begin
   end if;
 
   if exists (select 1 from pg_roles where rolname = 'anon') then
-    revoke all on public.results, public.feedback, public.contests, public.bigfive_norms from anon;
+    revoke all on public.results, public.feedback, public.contests, public.bigfive_norms, public.socionics_norms from anon;
   end if;
   if exists (select 1 from pg_roles where rolname = 'authenticated') then
-    revoke all on public.results, public.feedback, public.contests, public.bigfive_norms from authenticated;
+    revoke all on public.results, public.feedback, public.contests, public.bigfive_norms, public.socionics_norms from authenticated;
   end if;
   if exists (select 1 from pg_roles where rolname = 'service_role') then
     grant usage on schema public to service_role;
     grant select, insert, update, delete on public.results, public.feedback, public.contests to service_role;
-    grant select on public.bigfive_norms to service_role;
+    grant select on public.bigfive_norms, public.socionics_norms to service_role;
     grant usage, select on all sequences in schema public to service_role;
   end if;
 end

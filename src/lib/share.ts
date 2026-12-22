@@ -3,7 +3,7 @@
 
 import { choiceOptions, isContestModule, isContestPart, officialCode, type ContestPart, type ShareChoices } from './contest';
 import { buildResult, getItems, isModuleId, MODULE_IDS, MODULES, RETIRED_MODULES, sanitizeNumberMap, validateAnswers } from './modules';
-import type { Answers, BigFiveFactor, BigFiveSummary, ModuleId, ModuleResult, QualityReport, SharedModules } from './types';
+import type { Answers, BigFiveFactor, BigFiveSummary, ModuleId, ModuleResult, QualityReport, SharedModules, SocioCalibration } from './types';
 
 export const SHARE_ID_RE = /^[A-Za-z0-9]{10}$/;
 export const DELETE_TOKEN_RE = /^[A-Za-z0-9_-]{32}$/;
@@ -101,7 +101,12 @@ function safeDate(x: unknown, now: number): string {
   return new Date(t).toISOString();
 }
 
-export function prepareShare(body: unknown, now = Date.now()): { ok: true; value: PreparedShare } | { ok: false; error: string } {
+/** `calibration` é sempre a do servidor; a que vier do navegador é ignorada. */
+export function prepareShare(
+  body: unknown,
+  now = Date.now(),
+  calibration: SocioCalibration | null = null,
+): { ok: true; value: PreparedShare } | { ok: false; error: string } {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { ok: false, error: 'Pedido em formato inválido.' };
   const { modules, consent, choices } = body as { modules?: unknown; consent?: unknown; choices?: unknown };
   if (!modules || typeof modules !== 'object' || Array.isArray(modules)) {
@@ -121,7 +126,7 @@ export function prepareShare(body: unknown, now = Date.now()): { ok: true; value
     const answers = r.answers as Answers;
     const picks = sanitizeNumberMap(id, r.picks, 10);
     const times = sanitizeNumberMap(id, r.times, 3_600_000);
-    const result = buildResult(id, answers, picks, times, safeDate(r.completedAt, now));
+    const result = buildResult(id, answers, picks, times, safeDate(r.completedAt, now), calibration);
     (out as Record<ModuleId, unknown>)[id] = result;
     quality[id] = result.quality.level;
     answersOut[id] = answers;

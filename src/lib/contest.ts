@@ -28,6 +28,7 @@ import type {
   ModuleResult,
   QuizItem,
   ResultsMap,
+  SocioCalibration,
   SocionicsSummary,
   StoredResult,
 } from './types';
@@ -213,7 +214,9 @@ export function previewResult<M extends ModuleId>(r: StoredResult<M>, edits: Ans
   const picks = { ...r.picks };
   const kinds = new Map(getItems(r.module).map((i) => [i.id, i.kind]));
   for (const [id, v] of Object.entries(ok)) picks[id] = naturalPick(kinds.get(id)!, v);
-  const built = buildResult(r.module, answers, picks, r.times, r.completedAt);
+  // Prévia e revisão usam a calibração do resultado que a pessoa está vendo.
+  const calibration = r.module === 'socionics' ? (r.summary as SocionicsSummary).calibration : null;
+  const built = buildResult(r.module, answers, picks, r.times, r.completedAt, calibration);
   return { ...r, ...built, answers, picks };
 }
 
@@ -361,12 +364,13 @@ function isDate(v: unknown): v is string {
 
 /**
  * Valida os campos de contestação lidos de fora. Cada campo ruim é descartado sozinho;
- * nunca lança. `answers` são as respostas atuais, de onde sai o oficial para comparar.
+ * nunca lança. `answers` e `calibration` são as atuais, de onde sai o oficial para comparar.
  */
 export function sanitizeContestFields(
   id: ModuleId,
   raw: Partial<StoredResult>,
   answers: Answers,
+  calibration: SocioCalibration | null = null,
 ): Pick<StoredResult, 'revised' | 'firstAnswers' | 'choice'> {
   const out: Pick<StoredResult, 'revised' | 'firstAnswers' | 'choice'> = {};
   if (!isContestModule(id) || !raw || typeof raw !== 'object') return out;
@@ -398,7 +402,7 @@ export function sanitizeContestFields(
     isDate(ch.at) &&
     (ch.reason === undefined || (typeof ch.reason === 'string' && ch.reason.length <= MAX_REASON)) &&
     validateAnswers(id, answers) === null &&
-    ch.code !== officialCode(buildResult(id, answers, {}, {}))
+    ch.code !== officialCode(buildResult(id, answers, {}, {}, undefined, calibration))
   ) {
     out.choice = {
       part: ch.part,

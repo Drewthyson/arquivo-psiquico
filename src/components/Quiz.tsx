@@ -7,6 +7,7 @@ import { BIPOLAR_LABELS } from '@/lib/data/labels-quiz';
 import { LIKERT_LABELS } from '@/lib/data/questions/bigfive';
 import { isDeclarable } from '@/lib/declared';
 import { getItems, MODULE_IDS, MODULES } from '@/lib/modules';
+import { fetchNorms } from '@/lib/norms-client';
 import { hashString, seededShuffle } from '@/lib/scoring/stats';
 import {
   clearProgress,
@@ -102,6 +103,11 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
     setPersist(isPersistent());
     setP(prog);
   }, [moduleId, items.length]);
+
+  // Traz a calibração enquanto a pessoa responde. Se não der, o resultado sai sem ela e o dossiê tenta de novo.
+  useEffect(() => {
+    if (moduleId === 'socionics') fetchNorms().catch(() => undefined);
+  }, [moduleId]);
 
   // A cada pergunta nova: zera o cronômetro e leva o foco ao enunciado (leitores de tela anunciam a pergunta).
   const firstShow = useRef(true);

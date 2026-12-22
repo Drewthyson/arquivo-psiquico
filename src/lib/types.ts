@@ -249,4 +249,6 @@ export type SharedModules = { [M in ModuleId]?: ModuleResult<M> };
 export interface Norms {
   n: number;
   factors: Partial<Record<BigFiveFactor, { mean: number; sd: number }>>;
+  /** Calibração da Sociônica. `null` = ainda não há gente suficiente; ausente = não foi possível consultar. */
+  socionics?: SocioCalibration | null;
 }

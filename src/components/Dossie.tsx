@@ -7,6 +7,7 @@ import { CONTEST_PARTS, choiceTopsOf, isContestModule } from '@/lib/contest';
 import type { ResultLabels } from '@/lib/data/labels';
 import { leituraSummaries } from '@/lib/leituras';
 import { MODULE_IDS, MODULES } from '@/lib/modules';
+import { fetchNorms } from '@/lib/norms-client';
 import { clearChoice, isPersistent, loadVerifiedResults, removeResult, retiredResults } from '@/lib/storage';
 import { systemTone } from '@/lib/tone';
 import type { ContestModule, ModuleId, Norms, ResultsMap } from '@/lib/types';
@@ -81,18 +82,18 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
     }
   }, [reload]);
 
-  const hasBigFive = Boolean(results?.bigfive);
+  const usesNorms = Boolean(results?.bigfive || results?.socionics);
   useEffect(() => {
-    if (!hasBigFive) return;
+    if (!usesNorms) return;
     const ctrl = new AbortController();
-    fetch('/api/norms', { signal: ctrl.signal })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((n: Norms | null) => {
-        if (n && typeof n.n === 'number' && n.factors) setNorms(n);
+    fetchNorms(ctrl.signal)
+      .then(({ norms: n, changed }) => {
+        if (n) setNorms(n);
+        if (changed) reload();
       })
       .catch(() => undefined);
     return () => ctrl.abort();
-  }, [hasBigFive]);
+  }, [usesNorms, reload]);
 
   // Depois de concluir um teste, o link chega com #modulo: rola até ele.
   const scrolled = useRef(false);
