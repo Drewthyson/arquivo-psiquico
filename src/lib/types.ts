@@ -59,6 +59,21 @@ export interface MbtiQuestion {
   b: string;
 }
 
+/** Elementos de informação da Sociônica. */
+export type SocioElement = 'Ne' | 'Ni' | 'Se' | 'Si' | 'Te' | 'Ti' | 'Fe' | 'Fi';
+
+/** Metade do teste: o que sai fácil (força) ou o que pesa mais (valor). */
+export type SocioHalf = 'forca' | 'valor';
+
+/** Escolha entre duas frases, cada uma de um elemento. */
+export interface SocioQuestion {
+  id: string;
+  half: SocioHalf;
+  prompt: string;
+  a: { el: SocioElement; text: string };
+  b: { el: SocioElement; text: string };
+}
+
 export type BigFiveFactor = 'O' | 'C' | 'E' | 'A' | 'N';
 
 export interface BigFiveQuestion {
@@ -153,6 +168,25 @@ export interface MbtiSummary {
   /** Tipo com "x" nos eixos indefinidos, ex.: INxJ. */
   display: string;
   verdict: Verdict;
+}
+
+/** Atração média de cada pergunta (a favor da frase A), descontada das respostas. */
+export interface SocioCalibration {
+  /** Pessoas na amostra. */
+  n: number;
+  offsets: Record<string, number>;
+}
+
+export interface SocionicsSummary {
+  /** Os 16 tipos, do mais ao menos provável. */
+  ranking: Ranked[];
+  top: string;
+  topP: number;
+  verdict: Verdict;
+  /** Média das respostas de cada elemento, de -1,5 a +1,5, nas duas metades. */
+  elements: Record<SocioElement, { strength: number; value: number }>;
+  /** Desconto usado neste cálculo; null = ainda sem calibração. */
+  calibration: SocioCalibration | null;
 }
 
 export interface FactorResult {
