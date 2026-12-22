@@ -48,6 +48,9 @@ describe('tela do resultado da Sociônica', () => {
     expect(c).toContain('LSI ou SLI?');
     expect(c).toContain('o que separa os dois');
     expect(c).toContain('Comparar com SLI');
+    // O equivalente aparece para os dois, e não só para o primeiro.
+    expect(c).toContain('ISTP no MBTI');
+    expect(c).toContain('ISTJ no MBTI');
     expect(t).not.toContain('o que separa os dois'); // resultado claro não precisa
   });
 

@@ -129,7 +129,7 @@ export function FeedbackBox({ results }: { results: ResultsMap }) {
   if (done.length === 0) return null;
   return (
     <div className="card">
-      <p className="eyebrow">Calibragem</p>
+      <p className="eyebrow">Seu retorno</p>
       <h3>O resultado bateu com você?</h3>
       <p>
         Seu retorno anônimo ajuda a encontrar perguntas confusas e a melhorar a precisão. Só enviamos o módulo, o código

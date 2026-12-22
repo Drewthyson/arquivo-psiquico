@@ -99,18 +99,19 @@ export const SYSTEMS: SystemInfo[] = [
   },
   {
     id: 'socionics',
-    name: 'Socionics',
+    name: 'Sociônica',
     basis: 'sem-validacao',
-    description: '16 tipos do Modelo A e quatro quadras.',
-    origin: 'Aušra Augustinavičiūtė, na Lituânia, nos anos 1970, a partir da tipologia de Jung.',
-    why: 'Tem cerca de 50 anos, mas foi desenvolvida quase toda fora de periódicos revisados por pares, por fundadores e seguidores. Não encontramos estudos independentes de confiabilidade ou validade, nem testes controlados das previsões sobre relações entre tipos.',
+    description: '16 tipos e oito funções no Modelo A, em quatro quadras.',
+    origin:
+      'Aušra Augustinavičiūtė, na Lituânia, nos anos 1970, a partir da tipologia de Jung e do metabolismo da informação do psiquiatra polonês Antoni Kępiński.',
+    why: 'Tem cerca de 50 anos, mas foi desenvolvida quase toda por fundadores e seguidores. Os poucos estudos que encontramos são de autores da própria área, como o de Kovalenko & Zvonareva (2021), que relaciona os tipos ao Big Five e do qual só lemos o resumo. Não encontramos estudos independentes de confiabilidade ou validade, nem testes controlados das previsões sobre relações entre tipos.',
   },
   {
     id: 'ap',
     name: 'Psicosofia',
     basis: 'sem-validacao',
     description: 'Attitudinal Psyche: Vontade, Lógica, Emoção e Física.',
-    origin: 'Alexander Afanasyev, inspirado na Socionics; primeira edição do livro em 1993, segundo fontes da comunidade.',
+    origin: 'Alexander Afanasyev, inspirado na Sociônica; primeira edição do livro em 1993, segundo fontes da comunidade.',
     why: 'É o sistema mais recente do site e o que tem menos literatura. Não encontramos nenhum estudo empírico publicado sobre ele, nem do autor nem independente.',
   },
   {

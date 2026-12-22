@@ -78,7 +78,7 @@ const ASPECT_FICHAS: Ficha[] = ASPECTS.map((a) => ({
     {
       heading: 'Leia com cautela',
       paragraphs: [
-        'A Psicosofia (Attitudinal Psyche) foi criada por Alexander Afanasyev, inspirado na Socionics; a primeira edição de Sintaxe do amor saiu em 1993, segundo fontes da comunidade. Não encontramos nenhum estudo empírico publicado sobre o modelo: é o sistema mais recente do site e o que tem menos literatura. Serve como vocabulário para pensar em autoconfiança e vulnerabilidades, não como medida.',
+        'A Psicosofia (Attitudinal Psyche) foi criada por Alexander Afanasyev, inspirado na Sociônica; a primeira edição de Sintaxe do amor saiu em 1993, segundo fontes da comunidade. Não encontramos nenhum estudo empírico publicado sobre o modelo: é o sistema mais recente do site e o que tem menos literatura. Serve como vocabulário para pensar em autoconfiança e vulnerabilidades, não como medida.',
       ],
     },
   ],

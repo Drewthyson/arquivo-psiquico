@@ -138,8 +138,8 @@ export function ShareBox({ results }: { results: ResultsMap }) {
       <label className="check" style={{ marginTop: 16 }}>
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>
-          Autorizo guardar minhas respostas de forma anônima para pesquisa e para calcular as médias da comunidade
-          (opcional; dá para apagar a qualquer momento).
+          Autorizo guardar minhas respostas de forma anônima para pesquisa, para calcular as médias da comunidade e para
+          calibrar o teste de Sociônica (opcional; dá para apagar a qualquer momento).
         </span>
       </label>
 

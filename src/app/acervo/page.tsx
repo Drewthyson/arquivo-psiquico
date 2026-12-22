@@ -6,7 +6,7 @@ import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Acervo',
-  description: `${ALL_FICHAS.length} fichas sobre Big Five, MBTI, Eneagrama, Socionics, Psicosofia e Signos, cada uma com o seu selo de evidência.`,
+  description: `${ALL_FICHAS.length} fichas sobre Big Five, MBTI, Eneagrama, Sociônica, Psicosofia e Signos, cada uma com o seu selo de evidência.`,
 };
 
 export default function AcervoPage() {

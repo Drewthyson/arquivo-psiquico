@@ -268,7 +268,7 @@ export const MBTI_FICHAS: Ficha[] = TYPES.map((t) => {
       { label: 'Funções (modelo Grant/Beebe)', value: stack.join(' · ') },
       { label: 'Dominante / auxiliar', value: `${stack[0]} / ${stack[1]}` },
       { label: 'Temperamento', value: temperamentOf(t.code) },
-      { label: 'Correspondência Socionics', value: `${socio} (pelas funções)` },
+      { label: 'Equivalente na Sociônica', value: `${socio} (pelas funções)` },
     ],
     sections: [
       { heading: 'Como costuma funcionar', paragraphs: [t.how] },

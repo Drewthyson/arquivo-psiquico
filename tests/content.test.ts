@@ -12,6 +12,8 @@ import { sunSign } from '../src/lib/data/fichas/signos';
 import { getItems, MODULE_IDS, MODULES } from '../src/lib/modules';
 import { FONTES, fontesPrincipais, surnames } from '../src/lib/data/fontes';
 import { BASIS_ORDER } from '../src/lib/data/systems';
+import { SITE } from '../src/lib/site';
+import { modelA } from '../src/lib/socionics';
 
 const count = <T,>(xs: T[], pred: (x: T) => boolean) => xs.filter(pred).length;
 
@@ -188,11 +190,66 @@ describe('fontes', () => {
       pageText('../src/app/signo/page.tsx'),
       pageText('../src/app/page.tsx'),
       pageText('../src/components/results/ModuleResults.tsx'),
+      pageText('../src/components/results/SocionicsResult.tsx'),
     ];
     const found = texts.flatMap(citationsIn);
     expect(found.length).toBeGreaterThan(40);
     const missing = found.filter((c) => !hasFonte(c.name, c.year)).map((c) => `${c.name} ${c.year}`);
     expect(missing).toEqual([]);
+  });
+});
+
+describe('Sociônica nos textos', () => {
+  const PAGES = [
+    'page', 'acervo/page', 'teste/page', 'leituras/page', 'metodologia/page', 'privacidade/page', 'fontes/page', 'exemplo/page',
+  ].map((p) => pageText(`../src/app/${p}.tsx`));
+  const visible = [
+    ...PAGES,
+    JSON.stringify([SYSTEMS, GLOSSARIO, MODULES]),
+    // Endereços das fichas continuam com "socionics" e não aparecem na tela.
+    JSON.stringify(ALL_FICHAS),
+    // Título de obra fica como foi publicado.
+    JSON.stringify(FONTES.map(({ title: _title, where: _where, ...f }) => f)),
+    SITE.description,
+    readFileSync(new URL('../README.md', import.meta.url), 'utf8'),
+    readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+  ];
+
+  it('o nome do sistema é "Sociônica"', () => {
+    for (const t of visible) expect(t.match(/.{0,40}\bSocionics\b.{0,20}/)?.[0]).toBeUndefined();
+  });
+
+  it('nenhum texto oferece o teste de MBTI, que saiu do site', () => {
+    const offers = visible.flatMap((t) => t.match(/.{0,30}testes? de MBTI.{0,30}/g) ?? []);
+    for (const o of offers) expect(o).toMatch(/saiu do site|deu lugar/);
+    expect(pageText('../src/app/teste/page.tsx')).not.toContain('MBTI');
+  });
+
+  it('o número de perguntas no resumo do teste é o real', () => {
+    expect(MODULES.socionics.blurb.startsWith(`${SOCIO_QUESTIONS.length} escolhas`)).toBe(true);
+  });
+
+  it('a ficha de cada tipo traz as 8 funções nas posições do Modelo A', () => {
+    const f = getFicha('socionics-lsi')!;
+    const bullets = f.sections.find((s) => s.heading.includes('Modelo A'))!.bullets!;
+    expect(bullets).toHaveLength(8);
+    modelA('LSI').forEach((el, i) => expect(bullets[i]).toContain(`(${el})`));
+  });
+
+  it('páginas da internet usadas como fonte têm endereço e dizem o que foi conferido', () => {
+    const sites = FONTES.filter((f) => f.kind === 'site');
+    expect(sites.map((f) => f.id)).toContain('sociotype');
+    for (const f of sites) {
+      expect(f.role, f.id).toBe('teoria');
+      expect(f.url, f.id).toMatch(/^https:\/\//);
+      expect(f.note, f.id).toBeTruthy();
+    }
+    for (const f of FONTES) if (f.url) expect(() => new URL(f.url!), f.id).not.toThrow();
+  });
+
+  it('as obras de quem criou a teoria estão nas fontes', () => {
+    const names = FONTES.filter((f) => f.groups.includes('socionics')).flatMap(surnames);
+    for (const n of ['Augustinavičiūtė', 'Kępiński', 'Jung']) expect(names).toContain(n);
   });
 });
 

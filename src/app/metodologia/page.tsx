@@ -275,12 +275,12 @@ export default function MetodologiaPage() {
         <ul>
           <li>Todo questionário de autorrelato depende de autoconhecimento e de como você interpretou cada frase.</li>
           <li>
-            O MBTI divide traços contínuos em categorias. Quem fica perto do meio de um eixo pode “mudar de tipo” ao
-            refazer o teste — por isso mostramos o “x”.
+            Tipos dividem traços contínuos em categorias. Quem fica na divisa entre dois tipos pode “mudar de tipo” ao
+            refazer o teste — por isso, num empate, mostramos os dois.
           </li>
           <li>
-            Só o Big Five tem evidência consolidada (selo A). O MBTI tem evidência parcial (B); Eneagrama (C), Socionics e
-            Psicosofia (D) têm pouca ou nenhuma validação — use-os como mapas de reflexão, não como medidas.
+            Só o Big Five tem evidência consolidada (selo A). O MBTI, que está só no acervo, tem evidência
+            parcial (B). Eneagrama (C), Sociônica e Psicosofia (D) têm pouca ou nenhuma validação — use-os como mapas de reflexão, não como medidas.
           </li>
           <li>
             Nada aqui é diagnóstico psicológico, nem serve para seleção de emprego ou decisões clínicas. No Brasil, a

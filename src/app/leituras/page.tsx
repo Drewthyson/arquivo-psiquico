@@ -81,7 +81,8 @@ export default function LeiturasPage() {
         </ul>
         <p>
           No seu <Link href="/resultado">dossiê</Link>, as leituras aparecem quando você tem resultado em pelo menos dois
-          de MBTI, Eneagrama e Psicosofia.
+          de Sociônica, Eneagrama e Psicosofia. A Sociônica entra pelo tipo equivalente do MBTI, a sigla que as
+          comunidades usam nessas combinações.
         </p>
       </section>
 

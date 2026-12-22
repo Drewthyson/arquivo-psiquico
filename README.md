@@ -1,8 +1,8 @@
 # Gato Soquete · Arquivo Psíquico, Ed. #02
 
-Almanaque independente de tipologia — Big Five, MBTI, Eneagrama, Socionics, Psicosofia e Signos, nessa ordem de
-evidência científica — com **selo de evidência de A a E em cada ficha**, **fontes conferidas** (todo DOI checado no
-Crossref) e **a probabilidade real de cada resultado**, em vez de rótulos com falsa certeza.
+Almanaque independente de tipologia — Big Five, MBTI, Eneagrama, Sociônica, Psicosofia e Signos, nessa ordem de
+evidência científica — com **selo de evidência de A a E em cada ficha**, **fontes conferidas** (DOIs checados no
+Crossref, com aviso quando algo não pôde ser confirmado) e **a probabilidade real de cada resultado**, em vez de rótulos com falsa certeza.
 
 **No ar:** <https://arquivo-psiquico.vercel.app>
 
@@ -11,10 +11,10 @@ Crossref) e **a probabilidade real de cada resultado**, em vez de rótulos com f
 | Problema comum em testes online | Como este site resolve |
 | --- | --- |
 | Porcentagens de confiança que se contradizem | Uma única medida: a probabilidade de cada hipótese, calculada a partir das respostas |
-| Um sistema “corrige” o outro para parecer coerente | Cada módulo é calculado sozinho; MBTI × Big Five é só um comentário |
+| Um sistema “corrige” o outro para parecer coerente | Cada módulo é calculado sozinho; Sociônica × Big Five é só um comentário |
 | Perguntas diferentes a cada vez | Conjunto fixo por versão; só a posição das opções é embaralhada |
 | Clicar sempre na mesma opção gera um tipo “confiante” | Alertas de pressa, padrão repetitivo, aquiescência e autoimagem |
-| Empate técnico vira resultado definitivo | Eixos indefinidos aparecem como “x” e o veredito diz “inconclusivo” |
+| Empate técnico vira resultado definitivo | O resultado mostra os dois tipos (“LSI ou SLI?”) e o veredito diz “inconclusivo” |
 | Dados presos no navegador | Exportar / importar arquivo e link opcional, com exclusão pelo próprio usuário |
 | Resultado calculado no navegador e aceito pelo servidor | O servidor recalcula tudo a partir das respostas brutas |
 
@@ -77,7 +77,15 @@ O arquivo `vercel.json` agenda uma chamada diária a `/api/health`, o que manté
 
 As perguntas ficam em `src/lib/data/questions/` e o cálculo em `src/lib/scoring/`.
 **Sempre que mudar perguntas ou cálculo, altere a `version` do módulo em `src/lib/modules.ts`.** Isso invalida
-progresso e resultados antigos no navegador, em vez de misturar versões. Depois rode `npm test`.
+progresso e resultados antigos no navegador, em vez de misturar versões. Se for a Sociônica, troque também a versão
+na visão `socionics_norms` de `supabase/schema.sql`. Depois rode `npm test`.
+
+### Teste de Sociônica
+
+São 48 escolhas entre duas frases: metade sobre o que sai fácil, metade sobre o que pesa mais. O modelo (funções, posições
+e tipos) está em `src/lib/socionics.ts` e a conta em `src/lib/scoring/socionics.ts`. Quando 100 pessoas autorizarem o uso
+das respostas, a calibração (`src/lib/calibration.ts`) entra sozinha. O teste de MBTI saiu do site; as fichas dele
+continuam no acervo, e o tipo da Sociônica aparece com o equivalente.
 
 ## Estrutura
 
@@ -92,6 +100,8 @@ src/
     example.ts         pessoa fictícia do /exemplo
     data/              fichas, perguntas, glossário e fontes
     scoring/           estatística e pontuação de cada módulo
+    socionics.ts       Modelo A: funções, posições, tipos e equivalente do MBTI
+    calibration.ts     desconto das frases que atraem quase todo mundo
     modules.ts         registro dos módulos, validação e cálculo
     storage.ts         armazenamento local à prova de falhas
     share.ts           validação e recálculo do que vai para o servidor

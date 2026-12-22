@@ -38,7 +38,8 @@ export default function PrivacidadePage() {
           </li>
           <li>
             As <strong>respostas individuais</strong> só são guardadas se você marcar a caixa de autorização para
-            pesquisa. Elas servem para calcular as médias da comunidade e melhorar as perguntas.
+            pesquisa. Elas servem para calcular as médias da comunidade, calibrar o
+            teste de Sociônica e melhorar as perguntas.
           </li>
           <li>Qualquer pessoa que tiver o link consegue ver o dossiê. O link não aparece em buscadores.</li>
           <li>

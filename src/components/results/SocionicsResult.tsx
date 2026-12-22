@@ -119,9 +119,16 @@ export function SocionicsResult({ s, labels }: { s: SocionicsSummary; labels: Re
             <p className="eyebrow">Sociônica · selo {seloText(SYSTEM_BY_ID.socionics.basis)}</p>
             <p className="verdict-code">{s.verdict === 'inconclusivo' ? `${s.top} ou ${second.code}?` : s.top}</p>
             <p className="verdict-line">{line}</p>
-            <p className="axis-note">
-              Quadra {info.quadra} · equivale a <Link href={fichaHref.mbti(mbti)}>{mbti} no MBTI</Link>, pelas funções.
-            </p>
+            {s.verdict === 'inconclusivo' ? (
+              <p className="axis-note">
+                Pelas funções, {s.top} equivale a <Link href={fichaHref.mbti(mbti)}>{mbti} no MBTI</Link>, e{' '}
+                {second.code}, a <Link href={fichaHref.mbti(mbtiOf(second.code))}>{mbtiOf(second.code)} no MBTI</Link>.
+              </p>
+            ) : (
+              <p className="axis-note">
+                Quadra {info.quadra} · equivale a <Link href={fichaHref.mbti(mbti)}>{mbti} no MBTI</Link>, pelas funções.
+              </p>
+            )}
           </div>
         </div>
         <VerdictTag verdict={s.verdict} />

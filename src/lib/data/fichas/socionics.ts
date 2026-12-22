@@ -1,4 +1,5 @@
 import { SOCIONICS_BY_MBTI } from '../../mbti';
+import { ELEMENT_TEXT, modelA, POSITIONS } from '../../socionics';
 import type { Ficha } from '../../types';
 
 interface SocioEntry {
@@ -56,7 +57,7 @@ export const SOCIONICS_FICHAS: Ficha[] = SOCIONICS.map((s) => {
     tagline: `${s.letters} · Quadra ${s.quadra}`,
     summary: s.text,
     facts: [
-      { label: 'Sigla Socionics', value: s.letters },
+      { label: 'Sigla na Sociônica', value: s.letters },
       { label: 'Função base / criativa', value: `${s.base} / ${s.creative}` },
       { label: 'Quadra', value: `${s.quadra} — ${QUADRA_TEXT[s.quadra]}` },
       { label: 'MBTI pelas funções', value: mbti },
@@ -64,15 +65,22 @@ export const SOCIONICS_FICHAS: Ficha[] = SOCIONICS.map((s) => {
     sections: [
       { heading: 'Em resumo', paragraphs: [s.text] },
       {
+        heading: 'As 8 funções no Modelo A',
+        bullets: modelA(s.code).map((el, i) => {
+          const p = POSITIONS[i];
+          return `${i + 1}ª · ${p.name} (${p.block}): ${ELEMENT_TEXT[el].name} (${el}). ${p.text[0].toUpperCase()}${p.text.slice(1)}.`;
+        }),
+      },
+      {
         heading: 'Sobre a correspondência com o MBTI',
         paragraphs: [
-          `Pelas duas primeiras funções (${s.base}–${s.creative}), este tipo corresponde ao ${mbti}. Parte da comunidade usa outra regra, que compara só as letras — e, para tipos introvertidos, as duas regras dão resultados diferentes. Socionics e MBTI são teorias distintas: a correspondência é aproximada.`,
+          `Pelas duas primeiras funções (${s.base}–${s.creative}), este tipo corresponde ao ${mbti}. Parte da comunidade usa outra regra, que compara só as letras — e, para tipos introvertidos, as duas regras dão resultados diferentes. Sociônica e MBTI são teorias distintas: a correspondência é aproximada.`,
         ],
       },
       {
         heading: 'Leia com cautela',
         paragraphs: [
-          'A Socionics foi criada pela lituana Aušra Augustinavičiūtė nos anos 1970, a partir da tipologia de Jung (1921) e — segundo a própria autora — do conceito de metabolismo de informação do psiquiatra polonês Antoni Kępiński. Quase toda a literatura vem de fundadores e seguidores, fora de periódicos revisados por pares: não encontramos estudos independentes de confiabilidade ou validade, nem testes controlados das relações entre tipos.',
+          'A Sociônica foi criada pela lituana Aušra Augustinavičiūtė nos anos 1970, a partir da tipologia de Jung (1921) e — segundo a própria autora — do conceito de metabolismo da informação do psiquiatra polonês Antoni Kępiński. Quase toda a literatura vem de fundadores e seguidores, e os poucos estudos que encontramos são de autores da própria área: não encontramos estudos independentes de confiabilidade ou validade, nem testes controlados das relações entre tipos.',
         ],
       },
     ],
