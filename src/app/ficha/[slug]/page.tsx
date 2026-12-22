@@ -26,9 +26,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 const TEST_FOR: Partial<Record<SystemId, { href: string; label: string }>> = {
-  mbti: { href: '/teste/mbti', label: 'Fazer o teste de MBTI' },
-  funcoes: { href: '/teste/mbti', label: 'Fazer o teste de MBTI' },
-  socionics: { href: '/teste/mbti', label: 'Fazer o teste de MBTI' },
+  mbti: { href: '/teste/socionics', label: 'Fazer o teste de Sociônica' },
+  funcoes: { href: '/teste/socionics', label: 'Fazer o teste de Sociônica' },
+  socionics: { href: '/teste/socionics', label: 'Fazer o teste de Sociônica' },
   bigfive: { href: '/teste/bigfive', label: 'Fazer o teste Big Five' },
   eneagrama: { href: '/teste/eneagrama', label: 'Fazer o teste de Eneagrama' },
   instintos: { href: '/teste/eneagrama', label: 'Fazer o teste de Eneagrama' },

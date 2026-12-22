@@ -8,14 +8,15 @@
 import { AP_QUESTIONS } from './data/questions/ap';
 import { LIKERT_LABELS } from './data/questions/bigfive';
 import { ENNEA_QUESTIONS } from './data/questions/eneagrama';
-import { MBTI_QUESTIONS } from './data/questions/mbti';
+import { SOCIO_QUESTIONS } from './data/questions/socionics';
 import { AP_ASPECTS, positionsOf } from './scoring/ap';
-import { MBTI_AXES, MBTI_VALUES } from './scoring/mbti';
+import { answerValue, elementWeights } from './scoring/socionics';
 import { permutations } from './scoring/stats';
-import type { ApSummary, EnneaSummary, Instinct, MbtiSummary, ModuleId, StoredResult } from './types';
+import { SOCIO_CODES } from './socionics';
+import type { ApSummary, EnneaSummary, Instinct, ModuleId, SocionicsSummary, StoredResult } from './types';
 
 /** Módulos que perguntam o palpite. O Big Five não tem "tipo" para declarar. */
-export const DECLARABLE: readonly ModuleId[] = ['mbti', 'eneagrama', 'ap'];
+export const DECLARABLE: readonly ModuleId[] = ['eneagrama', 'socionics', 'ap'];
 
 export function isDeclarable(id: ModuleId): boolean {
   return DECLARABLE.includes(id);
@@ -24,15 +25,11 @@ export function isDeclarable(id: ModuleId): boolean {
 const ENNEA_TYPES = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 const INSTINCTS = ['sp', 'so', 'sx'];
 
-const MBTI_CODES: string[] = MBTI_AXES.reduce<string[]>(
-  (codes, a) => codes.flatMap((c) => [c + a.first, c + a.second]),
-  [''],
-);
 const ENNEA_CODES: string[] = [...ENNEA_TYPES, ...INSTINCTS.flatMap((i) => ENNEA_TYPES.map((t) => i + t))];
 const AP_CODES: string[] = permutations([...AP_ASPECTS]).map((p) => p.join(''));
 
 const OPTIONS: Record<ModuleId, string[]> = {
-  mbti: MBTI_CODES,
+  socionics: [...SOCIO_CODES],
   bigfive: [],
   eneagrama: ENNEA_CODES,
   ap: AP_CODES,
@@ -53,7 +50,7 @@ export function sanitizeDeclared(id: ModuleId, v: unknown): string | null | unde
   return OPTIONS[id].includes(v) ? v : undefined;
 }
 
-/** Nome legível do palpite: "INFP", "VLFE", "Tipo 4" ou "Tipo 4 · sx". */
+/** Nome legível do palpite: "LSI", "VLFE", "Tipo 4" ou "Tipo 4 · sx". */
 export function declaredLabel(id: ModuleId, code: string): string {
   if (id !== 'eneagrama') return code;
   const type = code.slice(-1);
@@ -109,26 +106,23 @@ function pickTop(items: Weighted[]): AgainstItem[] {
     .map(({ id, text, answer }) => ({ id, text, answer }));
 }
 
-function mbtiAgainst(s: MbtiSummary, code: string, answers: StoredResult['answers']): AgainstItem[] {
-  const out: Weighted[] = [];
-  s.axes.forEach((axis, i) => {
-    const mine = code[i];
-    if (mine === axis.letter) return;
-    const mineIsFirst = mine === axis.first;
-    MBTI_QUESTIONS.forEach((q, order) => {
-      if (q.axis !== axis.axis) return;
+/** Respostas que mais aproximaram do tipo do resultado e afastaram do palpite. */
+function socioAgainst(s: SocionicsSummary, code: string, answers: StoredResult['answers']): AgainstItem[] {
+  return pickTop(
+    SOCIO_QUESTIONS.map((q, order) => {
       const v = answers[q.id];
-      const toFirst = MBTI_VALUES[v];
-      out.push({
+      const top = elementWeights(s.top, q.half);
+      const mine = elementWeights(code, q.half);
+      const pull = top[q.a.el] - mine[q.a.el] - (top[q.b.el] - mine[q.b.el]);
+      return {
         id: q.id,
-        text: v <= 1 ? q.a : q.b,
+        text: `${q.prompt.replace(/…$/, '')} ${v <= 1 ? q.a.text : q.b.text}`,
         answer: v === 0 || v === 3 ? 'com certeza' : 'mais para esta',
-        weight: mineIsFirst ? -toFirst : toFirst,
+        weight: answerValue(q.id, v, s.calibration) * pull,
         order,
-      });
-    });
-  });
-  return pickTop(out);
+      };
+    }),
+  );
 }
 
 function enneaAgainst(s: EnneaSummary, type: number, answers: StoredResult['answers']): AgainstItem[] {
@@ -162,11 +156,11 @@ export function declaredComparison(r: StoredResult): DeclaredComparison | null {
   if (typeof code !== 'string') return null;
   const base = { module: id, code, label: declaredLabel(id, code) };
 
-  if (id === 'mbti') {
-    const s = r.summary as MbtiSummary;
+  if (id === 'socionics') {
+    const s = r.summary as SocionicsSummary;
     const p = s.ranking.find((x) => x.code === code)?.p ?? 0;
     const agrees = p >= s.ranking[0].p; // empate no 1º lugar também concorda
-    return { ...base, p, agrees, against: agrees ? [] : mbtiAgainst(s, code, r.answers) };
+    return { ...base, p, agrees, against: agrees ? [] : socioAgainst(s, code, r.answers) };
   }
   if (id === 'eneagrama') {
     const s = r.summary as EnneaSummary;

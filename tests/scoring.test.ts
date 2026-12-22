@@ -3,9 +3,8 @@ import { buildResult, getItems, MODULE_IDS, validateAnswers } from '../src/lib/m
 import { scoreAp } from '../src/lib/scoring/ap';
 import { scoreBigFive } from '../src/lib/scoring/bigfive';
 import { scoreEnneagram } from '../src/lib/scoring/eneagrama';
-import { functionStack, scoreMbti, SOCIONICS_BY_MBTI } from '../src/lib/scoring/mbti';
+import { functionStack, SOCIONICS_BY_MBTI } from '../src/lib/mbti';
 import { mulberry32, normCdf } from '../src/lib/scoring/stats';
-import { MBTI_QUESTIONS } from '../src/lib/data/questions/mbti';
 import { BIGFIVE_QUESTIONS } from '../src/lib/data/questions/bigfive';
 import { ENNEA_QUESTIONS } from '../src/lib/data/questions/eneagrama';
 import { AP_QUESTIONS } from '../src/lib/data/questions/ap';
@@ -15,7 +14,7 @@ const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
 function randomAnswers(id: ModuleId, seed: number): Answers {
   const rng = mulberry32(seed);
-  const range: Record<ModuleId, [number, number]> = { mbti: [0, 3], bigfive: [1, 5], eneagrama: [1, 5], ap: [1, 4] };
+  const range: Record<ModuleId, [number, number]> = { socionics: [0, 3], bigfive: [1, 5], eneagrama: [1, 5], ap: [1, 4] };
   const [lo, hi] = range[id];
   const out: Answers = {};
   for (const item of getItems(id)) out[item.id] = lo + Math.floor(rng() * (hi - lo + 1));
@@ -30,38 +29,7 @@ describe('estatística básica', () => {
   });
 });
 
-describe('MBTI', () => {
-  it('respostas fortes e coerentes dão tipo claro', () => {
-    const a: Answers = {};
-    for (const q of MBTI_QUESTIONS) {
-      // I, N, T, J
-      a[q.id] = q.axis === 'EI' ? 3 : q.axis === 'SN' ? 3 : q.axis === 'TF' ? 0 : 0;
-    }
-    const r = scoreMbti(a);
-    expect(r.top).toBe('INTJ');
-    expect(r.verdict).toBe('claro');
-    expect(r.display).toBe('INTJ');
-    expect(r.topP).toBeGreaterThan(0.9);
-  });
-
-  it('eixo dividido ao meio fica indefinido e o veredito não é "claro"', () => {
-    const a: Answers = {};
-    for (const q of MBTI_QUESTIONS) a[q.id] = q.axis === 'TF' ? (Number(q.id.slice(2)) % 2 ? 0 : 3) : 3;
-    const r = scoreMbti(a);
-    const tf = r.axes.find((x) => x.axis === 'TF')!;
-    expect(tf.clarity).toBe('indefinida');
-    expect(r.display[2]).toBe('x');
-    expect(r.verdict).toBe('inconclusivo');
-  });
-
-  it('probabilidades dos 16 tipos somam 1', () => {
-    for (let s = 1; s <= 20; s++) {
-      const r = scoreMbti(randomAnswers('mbti', s));
-      expect(r.ranking).toHaveLength(16);
-      expect(sum(r.ranking.map((x) => x.p))).toBeCloseTo(1, 2);
-    }
-  });
-
+describe('MBTI pela teoria', () => {
   it('pilhas de funções conhecidas', () => {
     expect(functionStack('INTJ')).toEqual(['Ni', 'Te', 'Fi', 'Se']);
     expect(functionStack('ESTP')).toEqual(['Se', 'Ti', 'Fe', 'Ni']);
@@ -71,7 +39,7 @@ describe('MBTI', () => {
     expect(functionStack('ENTP')).toEqual(['Ne', 'Ti', 'Fe', 'Si']);
   });
 
-  it('correspondência Socionics cobre os 16 tipos sem repetir', () => {
+  it('correspondência com a Sociônica cobre os 16 tipos sem repetir', () => {
     const values = Object.values(SOCIONICS_BY_MBTI);
     expect(Object.keys(SOCIONICS_BY_MBTI)).toHaveLength(16);
     expect(new Set(values).size).toBe(16);
@@ -182,15 +150,15 @@ describe('validação e qualidade', () => {
   });
 
   it('detecta "sempre o mesmo botão" e respostas rápidas demais', () => {
-    const items = getItems('mbti');
-    const a = randomAnswers('mbti', 11);
+    const items = getItems('socionics');
+    const a = randomAnswers('socionics', 11);
     const picks: Record<string, number> = {};
     const times: Record<string, number> = {};
     for (const it of items) {
       picks[it.id] = 0;
       times[it.id] = 400;
     }
-    const res = buildResult('mbti', a, picks, times);
+    const res = buildResult('socionics', a, picks, times);
     const codes = res.quality.flags.map((f) => f.code);
     expect(codes).toContain('repetitivo');
     expect(codes).toContain('muito-rapido');
@@ -198,15 +166,15 @@ describe('validação e qualidade', () => {
   });
 
   it('respostas calmas e variadas não geram alerta', () => {
-    const items = getItems('mbti');
-    const a = randomAnswers('mbti', 5);
+    const items = getItems('socionics');
+    const a = randomAnswers('socionics', 5);
     const picks: Record<string, number> = {};
     const times: Record<string, number> = {};
     items.forEach((it, i) => {
       picks[it.id] = i % 4;
       times[it.id] = 4000 + (i % 5) * 300;
     });
-    const res = buildResult('mbti', a, picks, times);
+    const res = buildResult('socionics', a, picks, times);
     expect(res.quality.level).toBe('ok');
   });
 });

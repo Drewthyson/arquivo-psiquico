@@ -64,8 +64,8 @@ describe('neighborsOf', () => {
 });
 
 describe('topsOf e systemLabel', () => {
-  it('tipos principais, mesmo com MBTI indefinido', () => {
-    const s = { mbti: mbti('INFP', [['INFP', 0.3]], 0.3), eneagrama: ennea({ 5: 0.5, 4: 0.3 }) };
+  it('tipos principais, mesmo com resultado indefinido', () => {
+    const s = { mbti: mbti('INFP', [['INFP', 0.3]]), eneagrama: ennea({ 5: 0.5, 4: 0.3 }) };
     expect(topsOf(s)).toEqual({ mbti: 'INFP', eneagrama: '5' });
   });
   it('rótulos', () => {

@@ -1,5 +1,6 @@
 import type { Leitura, LeituraSummaries } from '../src/lib/leituras';
-import type { ApSummary, EnneaSummary, EnneaType, MbtiSummary } from '../src/lib/types';
+import { SOCIO_ELEMENTS } from '../src/lib/socionics';
+import type { ApSummary, EnneaSummary, EnneaType, SocionicsSummary, Verdict } from '../src/lib/types';
 
 export const TENSAO_FI_5: Leitura = {
   id: 'teste-fi-5',
@@ -30,14 +31,21 @@ export const AFINIDADE_INFP_4: Leitura = {
   fontes: [{ label: 'Fonte de teste', url: 'https://example.org/post' }],
 };
 
-export function mbti(top: string, ranking: [string, number][], topP = ranking[0]?.[1] ?? 1): MbtiSummary {
+/** O que as leituras recebem no lugar do MBTI: o equivalente do tipo da Sociônica. */
+export function mbti(top: string, ranking: [string, number][]): NonNullable<LeituraSummaries['mbti']> {
+  return { ranking: ranking.map(([code, p]) => ({ code, p })), top };
+}
+
+export function socio(ranking: [string, number][], verdict: Verdict = 'provavel'): SocionicsSummary {
   return {
-    axes: [],
     ranking: ranking.map(([code, p]) => ({ code, p })),
-    top,
-    topP,
-    display: top,
-    verdict: 'provavel',
+    top: ranking[0][0],
+    topP: ranking[0][1],
+    verdict,
+    elements: Object.fromEntries(
+      SOCIO_ELEMENTS.map((el) => [el, { strength: 0, value: 0 }]),
+    ) as SocionicsSummary['elements'],
+    calibration: null,
   };
 }
 

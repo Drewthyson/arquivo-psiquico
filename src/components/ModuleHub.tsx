@@ -10,7 +10,7 @@ import { useModuleStatus } from './useModuleStatus';
 
 const SHORT_BLURB: Record<ModuleId, string> = {
   bigfive: 'Seus cinco grandes traços.',
-  mbti: 'Como você percebe e decide.',
+  socionics: 'O que sai fácil e o que pesa mais.',
   eneagrama: 'Suas motivações e instintos.',
   ap: 'A ordem das suas prioridades.',
 };

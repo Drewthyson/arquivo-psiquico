@@ -7,13 +7,13 @@ describe('cor de cada sistema', () => {
     expect(systemTone('bigfive')).toBe('lilas');
     expect(systemTone('mbti')).toBe('laranja');
     expect(systemTone('funcoes')).toBe('laranja');
+    expect(systemTone('socionics')).toBe('laranja');
     expect(systemTone('eneagrama')).toBe('sol');
     expect(systemTone('instintos')).toBe('sol');
     expect(systemTone('ap')).toBe('menta');
   });
 
   it('sistemas sem símbolo no kit ficam em areia', () => {
-    expect(systemTone('socionics')).toBe('areia');
     expect(systemTone('signos')).toBe('areia');
   });
 

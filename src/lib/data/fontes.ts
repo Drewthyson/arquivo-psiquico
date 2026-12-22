@@ -3,7 +3,7 @@
 //    meta-análises e revisões sistemáticas), manuais técnicos e normas profissionais.
 // 2. Obras dos criadores e livros de divulgação aparecem só para descrever o que a teoria diz —
 //    nunca como prova de que ela está certa.
-// 3. Todo DOI foi conferido no Crossref; livros sem DOI foram conferidos em catálogos de bibliotecas.
+// 3. Todo DOI foi conferido no Crossref; livros sem DOI foram conferidos em catálogos de bibliotecas ou livrarias.
 //    Quando um dado não pôde ser confirmado, a nota diz isso.
 
 import type { SystemId } from '../types';
@@ -21,6 +21,7 @@ export type FonteKind =
   | 'livro'
   | 'obra-original'
   | 'divulgacao'
+  | 'site'
   | 'norma';
 
 /** evidencia = testa a teoria · teoria = descreve o que a teoria diz · metodo = critérios e cálculo. */
@@ -46,6 +47,8 @@ export interface Fonte {
   /** Periódico, volume(número) e páginas — ou editora. */
   where?: string;
   doi?: string;
+  /** Página da internet, quando não há DOI. */
+  url?: string;
   /** Aparece como fonte principal nas fichas do sistema. */
   key?: boolean;
   note?: string;
@@ -59,7 +62,8 @@ export const KIND_INFO: Record<FonteKind, { label: string; rank: number }> = {
   livro: { label: 'Livro acadêmico', rank: 5 },
   'obra-original': { label: 'Obra do criador da teoria', rank: 6 },
   divulgacao: { label: 'Livro de divulgação', rank: 7 },
-  norma: { label: 'Norma profissional', rank: 8 },
+  site: { label: 'Site da comunidade', rank: 8 },
+  norma: { label: 'Norma profissional', rank: 9 },
 };
 
 export const FONTES: Fonte[] = [
@@ -612,7 +616,7 @@ export const FONTES: Fonte[] = [
     title: 'Psychologische Typen [Tipos psicológicos]',
     where: 'Rascher',
     key: true,
-    note: 'Origem comum do MBTI, das funções cognitivas e da Socionics. Em inglês: Collected Works, v. 6 (Princeton University Press, 1971). Em português: Obra Completa, v. 6 (Vozes).',
+    note: 'Origem comum do MBTI, das funções cognitivas e da Sociônica. Em inglês: Collected Works, v. 6 (Princeton University Press, 1971). Em português: Obra Completa, v. 6 (Vozes).',
   },
   {
     id: 'myers-1962',
@@ -682,7 +686,7 @@ export const FONTES: Fonte[] = [
     where: 'Journal of Personality, 57(1), 17–40',
     doi: '10.1111/j.1467-6494.1989.tb00759.x',
     key: true,
-    note: 'Os quatro eixos se relacionam com Extroversão, Abertura, Amabilidade e Conscienciosidade. É a base da comparação MBTI × Big Five do dossiê.',
+    note: 'Os quatro eixos se relacionam com Extroversão, Abertura, Amabilidade e Conscienciosidade. É a base da comparação Sociônica × Big Five do dossiê, que usa o equivalente do MBTI.',
   },
   {
     id: 'furnham-1996',
@@ -885,7 +889,21 @@ export const FONTES: Fonte[] = [
     note: 'Confiabilidade e validade do RHETI, o questionário de Riso e Hudson.',
   },
 
-  // ------------------------------------------------------------ Socionics
+  // ------------------------------------------------------------ Sociônica
+  {
+    id: 'kovalenko-zvonareva-2021',
+    groups: ['socionics'],
+    role: 'evidencia',
+    kind: 'artigo',
+    authors: ['Kovalenko, R. K.', 'Zvonareva, N. A.'],
+    year: 2021,
+    title:
+      'Исследование взаимосвязи между соционическим типом и моделью «большая пятерка» [Relação entre o tipo sociônico e o modelo dos cinco grandes fatores]',
+    where: 'Психолог [Psicólogo], (3), 62–88',
+    doi: '10.25136/2409-8701.2021.3.35353',
+    key: true,
+    note: 'O resumo relata correlações entre fatores do Big Five e características da Sociônica. Os autores são da própria área e só tivemos acesso ao resumo, sem o tamanho da amostra. Em russo.',
+  },
   {
     id: 'augustinaviciute-1998',
     groups: ['socionics'],
@@ -893,10 +911,69 @@ export const FONTES: Fonte[] = [
     kind: 'obra-original',
     authors: ['Augustinavičiūtė, A.'],
     year: 1998,
-    title: 'Соционика: Введение [Socionics: introdução]',
-    where: 'Coletânea organizada por L. Filippov',
+    title: 'Соционика: Введение [Sociônica: introdução]',
+    where: 'Terra Fantastica / АСТ. Coletânea organizada por L. Filippov',
+    url: 'https://www.livelib.ru/book/1000531932-sotsionika-vvedenie-aushra-augustinavichyute',
     key: true,
-    note: 'Reúne ensaios da criadora da Socionics escritos nos anos 1970–80.',
+    note: 'Reúne ensaios da criadora da Sociônica escritos nos anos 1970–80. ISBN 5-237-00708-2. Em russo.',
+  },
+  {
+    id: 'augustinaviciute-2008-socion',
+    groups: ['socionics'],
+    role: 'teoria',
+    kind: 'obra-original',
+    authors: ['Augustinavičiūtė, A.'],
+    year: 2008,
+    title: 'Социон [Socion]',
+    where: 'Чёрная белка, 192 p.',
+    url: 'https://www.livelib.ru/book/1000360333-sotsion-augustinavichute-a',
+    note: 'Inclui “Sobre a natureza dual do homem” e “Socion”, segundo o catálogo da livraria. ISBN 978-5-98982-004-7. Em russo.',
+  },
+  {
+    id: 'augustinaviciute-2008-socionica',
+    groups: ['socionics'],
+    role: 'teoria',
+    kind: 'obra-original',
+    authors: ['Augustinavičiūtė, A.'],
+    year: 2008,
+    title: 'Соционика [Sociônica]',
+    where: 'Чёрная белка, 568 p.',
+    url: 'https://knigaplus.ru/katalog/books/psihology/socionika_44885/',
+    note: 'Apresentada pela livraria como as obras completas da autora. ISBN 978-5-98982-005-4. Em russo.',
+  },
+  {
+    id: 'kepinski-1974',
+    groups: ['socionics'],
+    role: 'teoria',
+    kind: 'livro',
+    authors: ['Kępiński, A.'],
+    year: 1974,
+    title: 'Melancholia',
+    key: true,
+    note: 'Descrição mais detalhada do metabolismo da informação, a ideia em que a Sociônica se apoia, segundo a Wikipédia em inglês. Não confirmamos a editora desta edição; a 3ª, de 1985, é da PZWL. Em polonês.',
+  },
+  {
+    id: 'sociotype',
+    groups: ['socionics'],
+    role: 'teoria',
+    kind: 'site',
+    authors: ['Sociotype.com'],
+    year: 2026,
+    title: 'Socionics',
+    url: 'https://sociotype.com/socionics',
+    key: true,
+    note: 'Referência em inglês para o Modelo A, as funções e as quadras. O próprio site diz que o Modelo A não foi validado por pesquisas. Conferimos ali a ordem das oito funções e a quadra dos 16 tipos.',
+  },
+  {
+    id: 'wikisocion-dimensionality',
+    groups: ['socionics'],
+    role: 'teoria',
+    kind: 'site',
+    authors: ['Wikisocion'],
+    year: 2026,
+    title: 'Dimensionality',
+    url: 'https://wikisocion.net/en/index.php/Dimensionality',
+    note: 'Atribui a dimensionalidade das funções a Aleksandr Bukalov, em 1989. É a ideia que o teste usa para prever a força de cada função. Conferido por trechos mostrados na busca, sem abrir a página.',
   },
 
   // ------------------------------------------------------------ Psicosofia

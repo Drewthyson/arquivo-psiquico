@@ -238,7 +238,7 @@ p {
 .badge-bigfive {
   transform: rotate(-8deg);
 }
-.badge-mbti {
+.badge-socionics {
   transform: rotate(6deg);
 }
 .badge-eneagrama {
@@ -564,7 +564,7 @@ p {
 
 .btn-small {
   padding: 0.45rem 0.9rem;
-  min-height: 42px;
+  min-height: 44px;
   font-size: 0.92rem;
   border-radius: 10px;
 }
@@ -1061,7 +1061,7 @@ section {
 .chip {
   font: 700 0.94rem/1.3 var(--font-body);
   padding: 0.5rem 0.95rem;
-  min-height: 42px;
+  min-height: 44px;
   border: 1.5px solid var(--line);
   border-radius: 30px;
   background: none;
@@ -1488,6 +1488,10 @@ section {
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
 }
 
+.declare-grid-pair {
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+}
+
 .declare-grid .opt {
   justify-content: center;
   text-align: center;
@@ -1813,6 +1817,103 @@ section {
   font-size: 0.94rem;
   color: var(--muted);
   margin-top: 4px;
+}
+
+/* Modelo A: 4 blocos com 2 funções cada. */
+.socio-blocks {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+@media (min-width: 760px) {
+  .socio-blocks {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.socio-block {
+  margin: 0;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.socio-block h4 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.socio-block h4 .muted {
+  font-weight: 400;
+  font-size: 0.92rem;
+}
+
+.socio-block ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.socio-fn {
+  padding: 12px 0;
+}
+
+.socio-fn + .socio-fn {
+  border-top: 1px dashed var(--line-soft);
+}
+
+.socio-fn p {
+  margin: 0 0 8px;
+  font-size: 0.96rem;
+}
+
+.socio-fn .socio-fn-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  font-weight: 700;
+}
+
+.socio-meter {
+  display: grid;
+  grid-template-columns: 68px 1fr 84px;
+  gap: 10px;
+  align-items: center;
+  min-height: 26px;
+  font-size: 0.92rem;
+}
+
+.socio-track {
+  position: relative;
+  height: 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+}
+
+.socio-track .mid {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 1.5px dashed var(--line-soft);
+}
+
+.socio-track .marker {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--tone);
+  transform: translate(-50%, -50%);
+}
+
+.socio-lean {
+  text-align: right;
 }
 
 .counts-table {

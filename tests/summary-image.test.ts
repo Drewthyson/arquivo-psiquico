@@ -3,7 +3,7 @@ import { chanceText } from '../src/lib/declared';
 import { buildResult, getItems } from '../src/lib/modules';
 import { escapeXml, summaryData, summarySvg } from '../src/lib/summary-image';
 import type { Answers, ModuleId, ResultsMap, StoredResult } from '../src/lib/types';
-import { ap, ennea, mbti } from './leituras-fixtures';
+import { ap, ennea, socio } from './leituras-fixtures';
 
 function stored(module: ModuleId, summary: unknown, extra: Partial<StoredResult> = {}): StoredResult {
   return {
@@ -27,7 +27,7 @@ function bigfive(value: number): StoredResult {
 }
 
 const THREE: ResultsMap = {
-  mbti: stored('mbti', mbti('INFP', [['INFP', 0.62], ['INTP', 0.2]])) as ResultsMap['mbti'],
+  socionics: stored('socionics', socio([['EII', 0.62], ['LII', 0.2]])) as ResultsMap['socionics'],
   eneagrama: stored('eneagrama', ennea({ 5: 0.5, 4: 0.3 })) as ResultsMap['eneagrama'],
   ap: stored('ap', ap([['VLEF', 0.38], ['VLFE', 0.2]])) as ResultsMap['ap'],
 };
@@ -35,8 +35,8 @@ const THREE: ResultsMap = {
 describe('summaryData', () => {
   it('ordem e conteúdo dos módulos de tipo', () => {
     const d = summaryData(THREE);
-    expect(d.rows.map((r) => r.label)).toEqual(['MBTI', 'Eneagrama', 'Psicosofia']);
-    expect(d.rows[0].value).toBe('INFP');
+    expect(d.rows.map((r) => r.label)).toEqual(['Sociônica', 'Eneagrama', 'Psicosofia']);
+    expect(d.rows[0].value).toBe('EII');
     expect(d.rows[0].chance).toBe(chanceText(0.62));
     expect(d.rows[1].value).toBe('Tipo 5');
     expect(d.rows[1].chance).toBe(chanceText(0.5));
@@ -51,10 +51,10 @@ describe('summaryData', () => {
     expect(d.tension).toBeNull();
   });
 
-  it('MBTI inconclusivo usa o código com x', () => {
-    const s = { ...mbti('INFP', [['INFP', 0.3]]), display: 'INxP', verdict: 'inconclusivo' };
-    const d = summaryData({ mbti: stored('mbti', s) as ResultsMap['mbti'] });
-    expect(d.rows[0].value).toBe('INxP');
+  it('Sociônica inconclusiva mostra os dois tipos', () => {
+    const s = socio([['LSI', 0.3], ['SLI', 0.25]], 'inconclusivo');
+    const d = summaryData({ socionics: stored('socionics', s) as ResultsMap['socionics'] });
+    expect(d.rows[0].value).toBe('LSI ou SLI?');
   });
 
   it('SLOAN com x mostra as 2 primeiras possibilidades com %', () => {
@@ -89,23 +89,23 @@ describe('summaryData', () => {
   it('com escolha, a tensão (que vem do oficial) some para não contradizer a escolha', () => {
     const d = summaryData({
       ...THREE,
-      mbti: stored('mbti', mbti('INFP', [['INFP', 0.62]]), {
-        choice: { part: 'EI', code: 'ESTP', at: '2026-12-21T11:00:00.000Z' },
-      } as Partial<StoredResult>) as ResultsMap['mbti'],
+      socionics: stored('socionics', socio([['EII', 0.62], ['LII', 0.2]]), {
+        choice: { part: 'tipo', code: 'SLE', at: '2026-12-21T11:00:00.000Z' },
+      } as Partial<StoredResult>) as ResultsMap['socionics'],
     });
     expect(d.tension).toBeNull();
   });
 
-  it('MBTI inconclusivo com escolha risca o código com x', () => {
-    const s = { ...mbti('INFP', [['INFP', 0.3]]), display: 'INxP', verdict: 'inconclusivo' };
+  it('Sociônica inconclusiva com escolha risca só o tipo oficial', () => {
+    const s = socio([['EII', 0.3], ['LII', 0.25]], 'inconclusivo');
     const d = summaryData({
-      mbti: stored('mbti', s, { choice: { part: 'TF', code: 'INTP', at: 'x' } } as Partial<StoredResult>) as ResultsMap['mbti'],
+      socionics: stored('socionics', s, { choice: { part: 'tipo', code: 'LII', at: 'x' } } as Partial<StoredResult>) as ResultsMap['socionics'],
     });
-    expect(d.rows[0].struck).toBe('INxP');
+    expect(d.rows[0].struck).toBe('EII');
   });
 
   it('o risco é desenhado com uma linha própria', () => {
-    const svg = summarySvg({ rows: [{ label: 'MBTI', value: 'INTP', struck: 'ISTP' }], tension: null }, 'h');
+    const svg = summarySvg({ rows: [{ label: 'Sociônica', value: 'LII', struck: 'LSI' }], tension: null }, 'h');
     expect(svg).toContain('data-strike="1"');
   });
 });

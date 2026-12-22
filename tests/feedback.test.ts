@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { feedbackInsert, parseFeedback } from '../src/lib/feedback';
 
-const base = { module: 'mbti', code: 'ESTJ', rating: 'nao', selfType: 'INFP', comment: 'achei estranho' };
+const base = { module: 'socionics', code: 'LSE', rating: 'nao', selfType: 'EII', comment: 'achei estranho' };
 
 describe('parseFeedback', () => {
   it('monta a linha com o palpite marcado como declarado antes', () => {
@@ -9,10 +9,10 @@ describe('parseFeedback', () => {
     expect(res).toEqual({
       ok: true,
       row: {
-        module: 'mbti',
-        result_code: 'ESTJ',
+        module: 'socionics',
+        result_code: 'LSE',
         rating: 'nao',
-        self_type: 'INFP',
+        self_type: 'EII',
         self_type_before: true,
         comment: 'achei estranho',
       },
@@ -20,7 +20,7 @@ describe('parseFeedback', () => {
   });
 
   it('palpite editado vai como não declarado antes', () => {
-    const res = parseFeedback({ ...base, selfType: 'INTP', selfTypeBefore: false });
+    const res = parseFeedback({ ...base, selfType: 'LII', selfTypeBefore: false });
     expect(res.ok && res.row.self_type_before).toBe(false);
   });
 
@@ -64,7 +64,7 @@ describe('feedbackInsert', () => {
     if (!res.ok) throw new Error(res.error);
     const ins = feedbackInsert(res.row, '2.0.0');
     expect('self_type_before' in ins).toBe(false);
-    expect(ins).toMatchObject({ module: 'mbti', rating: 'nao', self_type: 'INFP', app_version: '2.0.0' });
+    expect(ins).toMatchObject({ module: 'socionics', rating: 'nao', self_type: 'EII', app_version: '2.0.0' });
   });
 
   it('com palpite, manda a marca', () => {

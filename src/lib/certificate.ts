@@ -5,7 +5,7 @@
 import { declaredLabel } from './declared';
 import { MODULE_IDS, MODULES } from './modules';
 import { resultCode } from './result-code';
-import type { ApSummary, EnneaSummary, ModuleId, ResultsMap, StoredResult } from './types';
+import type { ApSummary, EnneaSummary, ModuleId, ResultsMap, SocionicsSummary, StoredResult } from './types';
 
 export const ANONYMOUS = 'Gato anônimo';
 export const MAX_NICKNAME = 28;
@@ -27,6 +27,11 @@ export function certificateDate(r: ResultsMap): string {
     : '';
 }
 
+/** "LSI" ou, quando as respostas não decidem, "LSI ou SLI?". */
+function closeTypes(s: SocionicsSummary): string {
+  return s.verdict === 'inconclusivo' ? `${s.top} ou ${s.ranking[1].code}?` : s.top;
+}
+
 /** Texto curto de um resultado. Dúvida aparece como dúvida; a escolha da pessoa vem identificada. */
 function valueText(id: ModuleId, r: StoredResult): string {
   const chosen = r.choice?.code;
@@ -38,7 +43,8 @@ function valueText(id: ModuleId, r: StoredResult): string {
     return second ? `Tipo ${s.top} ou ${second.type}?` : `Tipo ${s.top}?`;
   }
   if (id === 'ap' && (r.summary as ApSummary).verdict === 'inconclusivo') return `${resultCode(r)}?`;
-  return resultCode(r); // o MBTI inconclusivo já vem com "x"
+  if (id === 'socionics') return closeTypes(r.summary as SocionicsSummary);
+  return resultCode(r);
 }
 
 export function certificateRows(r: ResultsMap): CertificateRow[] {

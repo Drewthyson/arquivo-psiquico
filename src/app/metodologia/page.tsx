@@ -65,7 +65,7 @@ export default function MetodologiaPage() {
           <div className="card card-flat">
             <h3>Um sistema não força o outro</h3>
             <p>
-              Cada teste é calculado sozinho. Comparações entre sistemas (como MBTI × Big Five) aparecem só como
+              Cada teste é calculado sozinho. Comparações entre sistemas (como Sociônica × Big Five) aparecem só como
               comentário — divergir não “corrige” nenhum resultado.
             </p>
           </div>
@@ -95,12 +95,12 @@ export default function MetodologiaPage() {
             técnico” na mesma tela.
           </li>
           <li>
-            <strong>Sistemas independentes.</strong> Nenhum teste corrige o outro. A comparação MBTI × Big Five é só um
+            <strong>Sistemas independentes.</strong> Nenhum teste corrige o outro. A comparação Sociônica × Big Five é só um
             comentário de coerência.
           </li>
           <li>
             <strong>Mesmas perguntas para todo mundo.</strong> O conjunto de perguntas é fixo em cada versão. Só a
-            posição das frases (MBTI) e das reações (Psicosofia) é embaralhada na tela, de forma estável, para reduzir
+            posição das frases (Sociônica) e das reações (Psicosofia) é embaralhada na tela, de forma estável, para reduzir
             vícios de posição; as escalas de concordância ficam sempre na mesma ordem.
           </li>
           <li>
@@ -181,31 +181,52 @@ export default function MetodologiaPage() {
       </section>
 
       <section>
-        <h2>MBTI ({getItems('mbti').length} perguntas)</h2>
-        <p>
-          São 8 perguntas por eixo (E/I, S/N, T/F, J/P). Cada resposta vale de +1,5 a −1,5 conforme o lado e a
-          intensidade. Para cada eixo calculamos a média e o erro-padrão (desvio-padrão ÷ √8, com um piso para não
-          superestimar a certeza quando as respostas são todas iguais). A probabilidade de a sua preferência estar do
-          lado da primeira letra é Φ(média ÷ erro-padrão), onde Φ é a distribuição normal.
-        </p>
-        <p>
-          A chance de cada um dos 16 tipos é o produto das chances das quatro letras. Um eixo abaixo de 70% aparece como
-          “x” (ex.: IN<strong>x</strong>J). O veredito é <em>claro</em> quando o tipo principal passa de 70%,{' '}
-          <em>provável</em> quando todos os eixos passam de 70%, e <em>inconclusivo</em> nos outros casos.
-        </p>
-        <p>
-          As funções cognitivas (Ni, Te…) e a correspondência com Socionics são deduzidas do tipo pela teoria — o teste
-          não as mede diretamente, e o site diz isso.
-        </p>
-      </section>
-
-      <section>
         <h2>Eneagrama ({getItems('eneagrama').length} perguntas)</h2>
         <p>
           São 4 frases por tipo e 4 por instinto, em escala de 1 a 5. Para estimar a chance de cada tipo, sorteamos 6.000
           cenários plausíveis em torno das suas médias (considerando a incerteza de cada uma) e contamos quantas vezes
           cada tipo fica em primeiro — o método de Monte Carlo (Metropolis &amp; Ulam, 1949). A asa compara os dois vizinhos do tipo principal; o subtipo combina a chance do
           tipo com a do instinto dominante.
+        </p>
+      </section>
+
+      <section>
+        <h2>Sociônica ({getItems('socionics').length} perguntas)</h2>
+        <p>
+          A Sociônica foi criada por Aušra Augustinavičiūtė a partir de Jung e do metabolismo da informação de Antoni
+          Kępiński. Ela descreve cada pessoa por 8 funções (Ne, Ni, Se, Si, Te, Ti, Fe e Fi). No <strong>Modelo A</strong>
+          , cada tipo põe essas funções em 8 posições, que dizem se a função é forte e se a pessoa a valoriza.
+        </p>
+        <p>
+          Metade das perguntas mede o que <strong>sai fácil</strong> para você, e a outra metade, o que{' '}
+          <strong>pesa mais</strong>. Em cada metade, cada função aparece 6 vezes, sempre contra uma função diferente e
+          na mesma quantidade de cada lado. As duas frases foram escritas para serem igualmente boas.
+        </p>
+        <p>
+          Cada resposta vale de +1,5 a −1,5 conforme o lado e a intensidade. Para cada um dos 16 tipos, o Modelo A prevê
+          um conjunto de respostas: a força segue a dimensionalidade das funções (de 4 a 1, ideia de Aleksandr Bukalov),
+          e o valor segue a quadra. A chance de um tipo é o quanto as suas respostas se parecem com a previsão dele. O
+          cálculo aceita três dúvidas: o ruído de cada resposta, o quanto você foge do seu tipo em cada função e a
+          intensidade das suas preferências. Os 16 tipos começam com a mesma chance.
+        </p>
+        <p>
+          O veredito é <em>claro</em> quando o primeiro tipo passa de 70%, <em>provável</em> quando passa de 45% e tem
+          pelo menos o dobro do segundo, e <em>inconclusivo</em> nos outros casos. Em simulações nossas, em que a teoria
+          está certa por definição, o tipo certo ficou em primeiro em cerca de dois terços das pessoas, e em mais de 90%
+          quando o veredito era claro. Isso testa a conta, e não se a teoria descreve pessoas reais.
+        </p>
+        <h3>Calibração</h3>
+        <p>
+          Algumas frases podem atrair quase todo mundo. Quando 100 pessoas autorizarem o uso anônimo das respostas, o
+          cálculo passa a descontar a média de cada pergunta, e até lá o resultado avisa que o teste não está calibrado.
+          Esse desconto tem um limite: ele não sabe separar uma frase atraente de um tipo que é mesmo mais comum, então
+          corrige os dois juntos.
+        </p>
+        <h3>E o MBTI?</h3>
+        <p>
+          O teste de MBTI saiu do site. O MBTI continua no acervo e aparece no resultado como equivalente, pelas duas
+          primeiras funções: LSI e ISTP têm Ti e Se, por exemplo. Parte da comunidade usa outra regra, pelas letras, que
+          dá outro resultado para tipos introvertidos. A equivalência é aproximada.
         </p>
       </section>
 
@@ -254,12 +275,12 @@ export default function MetodologiaPage() {
         <ul>
           <li>Todo questionário de autorrelato depende de autoconhecimento e de como você interpretou cada frase.</li>
           <li>
-            O MBTI divide traços contínuos em categorias. Quem fica perto do meio de um eixo pode “mudar de tipo” ao
-            refazer o teste — por isso mostramos o “x”.
+            Tipos dividem traços contínuos em categorias. Quem fica na divisa entre dois tipos pode “mudar de tipo” ao
+            refazer o teste — por isso, num empate, mostramos os dois.
           </li>
           <li>
-            Só o Big Five tem evidência consolidada (selo A). O MBTI tem evidência parcial (B); Eneagrama (C), Socionics e
-            Psicosofia (D) têm pouca ou nenhuma validação — use-os como mapas de reflexão, não como medidas.
+            Só o Big Five tem evidência consolidada (selo A). O MBTI, que está só no acervo, tem evidência
+            parcial (B). Eneagrama (C), Sociônica e Psicosofia (D) têm pouca ou nenhuma validação — use-os como mapas de reflexão, não como medidas.
           </li>
           <li>
             Nada aqui é diagnóstico psicológico, nem serve para seleção de emprego ou decisões clínicas. No Brasil, a

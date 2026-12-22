@@ -1,6 +1,6 @@
 // Tipos compartilhados entre conteúdo, motor de pontuação, páginas e API.
 
-export type ModuleId = 'mbti' | 'bigfive' | 'eneagrama' | 'ap';
+export type ModuleId = 'socionics' | 'bigfive' | 'eneagrama' | 'ap';
 
 export type SystemId =
   | 'mbti'
@@ -48,15 +48,19 @@ export interface Ficha {
 
 // ---------------------------------------------------------------- Perguntas
 
-export type MbtiAxis = 'EI' | 'SN' | 'TF' | 'JP';
+/** Elementos de informação da Sociônica. */
+export type SocioElement = 'Ne' | 'Ni' | 'Se' | 'Si' | 'Te' | 'Ti' | 'Fe' | 'Fi';
 
-/** Escolha entre duas frases. `a` é o polo da 1ª letra do eixo (E, S, T, J). */
-export interface MbtiQuestion {
+/** Metade do teste: o que sai fácil (força) ou o que pesa mais (valor). */
+export type SocioHalf = 'forca' | 'valor';
+
+/** Escolha entre duas frases, cada uma de um elemento. */
+export interface SocioQuestion {
   id: string;
-  axis: MbtiAxis;
+  half: SocioHalf;
   prompt: string;
-  a: string;
-  b: string;
+  a: { el: SocioElement; text: string };
+  b: { el: SocioElement; text: string };
 }
 
 export type BigFiveFactor = 'O' | 'C' | 'E' | 'A' | 'N';
@@ -101,8 +105,8 @@ export type Answers = Record<string, number>;
 
 // ---------------------------------------------------------------- Contestação
 
-export type ContestModule = 'mbti' | 'eneagrama' | 'ap';
-export type ContestPart = 'EI' | 'SN' | 'TF' | 'JP' | 'tipo' | 'instinto' | 'ordem';
+export type ContestModule = 'socionics' | 'eneagrama' | 'ap';
+export type ContestPart = 'tipo' | 'instinto' | 'ordem';
 
 // ---------------------------------------------------------------- Qualidade das respostas
 
@@ -129,30 +133,23 @@ export interface Ranked {
   p: number;
 }
 
-export interface MbtiAxisResult {
-  axis: MbtiAxis;
-  first: string;
-  second: string;
-  /** Média de -1,5 (2ª letra) a +1,5 (1ª letra). */
-  mean: number;
-  sd: number;
+/** Atração média de cada pergunta (a favor da frase A), descontada das respostas. */
+export interface SocioCalibration {
+  /** Pessoas na amostra. */
   n: number;
-  /** Probabilidade de a preferência estar do lado da 1ª letra. */
-  pFirst: number;
-  letter: string;
-  /** Probabilidade da letra escolhida (≥ 0,5). */
-  prob: number;
-  clarity: 'indefinida' | 'leve' | 'moderada' | 'clara';
+  offsets: Record<string, number>;
 }
 
-export interface MbtiSummary {
-  axes: MbtiAxisResult[];
+export interface SocionicsSummary {
+  /** Os 16 tipos, do mais ao menos provável. */
   ranking: Ranked[];
   top: string;
   topP: number;
-  /** Tipo com "x" nos eixos indefinidos, ex.: INxJ. */
-  display: string;
   verdict: Verdict;
+  /** Média das respostas de cada elemento, de -1,5 a +1,5, nas duas metades. */
+  elements: Record<SocioElement, { strength: number; value: number }>;
+  /** Desconto usado neste cálculo; null = ainda sem calibração. */
+  calibration: SocioCalibration | null;
 }
 
 export interface FactorResult {
@@ -214,7 +211,7 @@ export interface ApSummary {
 }
 
 export interface SummaryByModule {
-  mbti: MbtiSummary;
+  socionics: SocionicsSummary;
   bigfive: BigFiveSummary;
   eneagrama: EnneaSummary;
   ap: ApSummary;
@@ -252,4 +249,6 @@ export type SharedModules = { [M in ModuleId]?: ModuleResult<M> };
 export interface Norms {
   n: number;
   factors: Partial<Record<BigFiveFactor, { mean: number; sd: number }>>;
+  /** Calibração da Sociônica. `null` = ainda não há gente suficiente; ausente = não foi possível consultar. */
+  socionics?: SocioCalibration | null;
 }

@@ -5,7 +5,7 @@ import { MODULE_IDS } from '../src/lib/modules';
 const DATE = '2026-12-21T10:00:00.000Z';
 const blank = (): StatusMap => ({
   bigfive: { answered: 0, total: 50, completedAt: null },
-  mbti: { answered: 0, total: 32, completedAt: null },
+  socionics: { answered: 0, total: 48, completedAt: null },
   eneagrama: { answered: 0, total: 48, completedAt: null },
   ap: { answered: 0, total: 16, completedAt: null },
 });
@@ -24,14 +24,14 @@ describe('botão principal do início', () => {
 
   it('teste em andamento tem prioridade', () => {
     const s = blank();
-    s.mbti.answered = 12;
-    expect(homeAction(s)).toEqual({ label: 'Continuar testes', href: '/teste/mbti' });
+    s.socionics.answered = 12;
+    expect(homeAction(s)).toEqual({ label: 'Continuar testes', href: '/teste/socionics' });
   });
 
   it('com um concluído, segue para o próximo que falta', () => {
     const s = blank();
     s.bigfive.completedAt = DATE;
-    expect(homeAction(s)).toEqual({ label: 'Continuar testes', href: '/teste/mbti' });
+    expect(homeAction(s)).toEqual({ label: 'Continuar testes', href: '/teste/eneagrama' });
   });
 
   it('com os quatro, abre o dossiê', () => {
@@ -40,8 +40,8 @@ describe('botão principal do início', () => {
 
   it('com os quatro e um sendo refeito, continua esse teste', () => {
     const s = allDone();
-    s.mbti.answered = 3;
-    expect(homeAction(s)).toEqual({ label: 'Continuar testes', href: '/teste/mbti' });
+    s.socionics.answered = 3;
+    expect(homeAction(s)).toEqual({ label: 'Continuar testes', href: '/teste/socionics' });
   });
 });
 
@@ -51,7 +51,7 @@ describe('contagem de concluídos', () => {
     const s = blank();
     s.ap.completedAt = DATE;
     s.ap.answered = 5;
-    s.mbti.answered = 10;
+    s.socionics.answered = 10;
     expect(completedCount(s)).toBe(1);
   });
 });

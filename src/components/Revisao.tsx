@@ -20,8 +20,9 @@ import {
 import { chanceText, declaredLabel } from '@/lib/declared';
 import { fetchJson } from '@/lib/http';
 import { MODULES } from '@/lib/modules';
+import { mbtiOf } from '@/lib/socionics';
 import { loadVerifiedResults, saveChoice, saveRevision } from '@/lib/storage';
-import type { Answers, EnneaSummary, ModuleResult, ResultsMap } from '@/lib/types';
+import type { Answers, ContestModule, EnneaSummary, ModuleResult, ResultsMap } from '@/lib/types';
 
 const OTHER = '__outro';
 
@@ -29,6 +30,11 @@ const OTHER = '__outro';
 function fullText(r: ModuleResult): string {
   const p = r.module === 'eneagrama' ? (r.summary as EnneaSummary).subtype.p : (r.summary as { topP: number }).topP;
   return `${declaredLabel(r.module, officialCode(r))} ${chanceText(p)}`;
+}
+
+/** Nome do tipo na lista de escolha; na Sociônica vem com o equivalente do MBTI. */
+function optionText(module: ContestModule, code: string): string {
+  return module === 'socionics' ? `${code} · ${mbtiOf(code)} no MBTI` : declaredLabel(module, code);
 }
 
 function ItemGroup({ item, value, onPick }: { item: ReviewItem; value: number; onPick: (v: number) => void }) {
@@ -228,7 +234,7 @@ export function Revisao({
               <label key={n.code} className="check">
                 <input type="radio" name="escolha" checked={picked === n.code} onChange={() => setPicked(n.code)} />
                 <span>
-                  {declaredLabel(module, n.code)} ({chanceText(n.p)})
+                  {optionText(module, n.code)} ({chanceText(n.p)})
                 </span>
               </label>
             ))}
@@ -244,7 +250,7 @@ export function Revisao({
                 <option value="">Escolha…</option>
                 {others.map((c) => (
                   <option key={c} value={c}>
-                    {declaredLabel(module, c)}
+                    {optionText(module, c)}
                   </option>
                 ))}
               </select>

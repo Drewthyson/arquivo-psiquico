@@ -1,4 +1,5 @@
 import { BodyError, clientKey, json, randomId, randomToken, rateLimit, readJsonBody, sameOrigin, sha256 } from '@/lib/server/api';
+import { getCalibration } from '@/lib/server/norms';
 import { prepareShare, resultsInsert } from '@/lib/share';
 import { SITE } from '@/lib/site';
 import { getSupabase, isMissingTable } from '@/lib/supabase-server';
@@ -24,7 +25,8 @@ export async function POST(request: Request) {
     return json({ error: err.message }, err.status);
   }
 
-  const prepared = prepareShare(body);
+  const calibration = await getCalibration().catch(() => null);
+  const prepared = prepareShare(body, Date.now(), calibration ?? null);
   if (!prepared.ok) return json({ error: prepared.error }, 400);
   const p = prepared.value;
 

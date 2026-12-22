@@ -25,7 +25,7 @@ create index if not exists results_consent_idx on public.results (research_conse
 create table if not exists public.feedback (
   id          bigint generated always as identity primary key,
   created_at  timestamptz not null default now(),
-  module      text not null check (module in ('mbti', 'bigfive', 'eneagrama', 'ap')),
+  module      text not null check (module in ('mbti', 'socionics', 'bigfive', 'eneagrama', 'ap')),
   result_code text check (char_length(result_code) <= 60),
   rating      text not null check (rating in ('bateu', 'parcial', 'nao')),
   self_type   text check (char_length(self_type) <= 40),
@@ -43,13 +43,22 @@ alter table public.results add column if not exists choices jsonb;
 create table if not exists public.contests (
   id             bigint generated always as identity primary key,
   created_at     timestamptz not null default now(),
-  module         text not null check (module in ('mbti', 'eneagrama', 'ap')),
+  module         text not null check (module in ('mbti', 'socionics', 'eneagrama', 'ap')),
   part           text not null check (part in ('EI', 'SN', 'TF', 'JP', 'tipo', 'instinto', 'ordem')),
   official_code  text not null check (char_length(official_code) <= 8),
   chosen_code    text not null check (char_length(chosen_code) <= 8),
   revised_count  int not null check (revised_count between 0 and 200),
   app_version    text
 );
+
+-- Bancos criados antes do teste de Sociônica: acrescenta o módulo às listas aceitas.
+-- As linhas antigas de MBTI continuam válidas.
+alter table public.feedback drop constraint if exists feedback_module_check;
+alter table public.feedback add constraint feedback_module_check
+  check (module in ('mbti', 'socionics', 'bigfive', 'eneagrama', 'ap'));
+alter table public.contests drop constraint if exists contests_module_check;
+alter table public.contests add constraint contests_module_check
+  check (module in ('mbti', 'socionics', 'eneagrama', 'ap'));
 
 create index if not exists feedback_module_idx on public.feedback (module, created_at desc);
 
@@ -76,6 +85,20 @@ where research_consent
   and bigfive is not null
   and coalesce(quality ->> 'bigfive', 'ok') <> 'baixa';
 
+-- Médias por pergunta da Sociônica, a favor da frase A (0 a 3 vira +1,5 a -1,5): calibram o teste. Só de quem
+-- autorizou, sem alerta grave de qualidade e na versão atual das perguntas.
+create or replace view public.socionics_norms with (security_invoker = true) as
+select
+  a.key                          as item,
+  count(*)::int                  as n,
+  avg(1.5 - a.value::float8)     as mean
+from public.results r
+cross join lateral jsonb_each_text(r.answers -> 'socionics') a
+where r.research_consent
+  and r.modules -> 'socionics' ->> 'version' = 'socionica-1'
+  and coalesce(r.quality ->> 'socionics', 'ok') <> 'baixa'
+group by a.key;
+
 -- Permissões explícitas (não dependem dos padrões do projeto). Os papéis só existem no
 -- Supabase; num PostgreSQL comum (desenvolvimento local) este bloco simplesmente não faz nada.
 do $$
@@ -96,15 +119,15 @@ begin
   end if;
 
   if exists (select 1 from pg_roles where rolname = 'anon') then
-    revoke all on public.results, public.feedback, public.contests, public.bigfive_norms from anon;
+    revoke all on public.results, public.feedback, public.contests, public.bigfive_norms, public.socionics_norms from anon;
   end if;
   if exists (select 1 from pg_roles where rolname = 'authenticated') then
-    revoke all on public.results, public.feedback, public.contests, public.bigfive_norms from authenticated;
+    revoke all on public.results, public.feedback, public.contests, public.bigfive_norms, public.socionics_norms from authenticated;
   end if;
   if exists (select 1 from pg_roles where rolname = 'service_role') then
     grant usage on schema public to service_role;
     grant select, insert, update, delete on public.results, public.feedback, public.contests to service_role;
-    grant select on public.bigfive_norms to service_role;
+    grant select on public.bigfive_norms, public.socionics_norms to service_role;
     grant usage, select on all sequences in schema public to service_role;
   end if;
 end

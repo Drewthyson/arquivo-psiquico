@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { declaredOptions } from '@/lib/declared';
+import { mbtiOf } from '@/lib/socionics';
 import type { ModuleId } from '@/lib/types';
 
 const INSTINCT_OPTIONS: { v: string | null; label: string }[] = [
@@ -31,6 +32,11 @@ export function DeclareStep({ moduleId, onDone }: { moduleId: ModuleId; onDone: 
   const ennea = moduleId === 'eneagrama';
   const options = ennea ? declaredOptions(moduleId).filter((c) => c.length === 1) : declaredOptions(moduleId);
 
+  const label = (code: string) => {
+    if (ennea) return `Tipo ${code}`;
+    return moduleId === 'socionics' ? `${code} · ${mbtiOf(code)}` : code;
+  };
+
   const submit = () => {
     if (choice === undefined || busy) return;
     setBusy(true);
@@ -59,15 +65,20 @@ export function DeclareStep({ moduleId, onDone }: { moduleId: ModuleId; onDone: 
       <p className="muted">
         Isso não muda o seu resultado. Serve só para comparar o que você pensava com o que as suas respostas indicam.
       </p>
+      {moduleId === 'socionics' && (
+        <p className="muted">A segunda sigla é o equivalente no MBTI, caso você só conheça essa.</p>
+      )}
       {moduleId === 'ap' && (
         <p className="muted mono" style={{ fontSize: '0.92rem' }}>
           As letras são Vontade, Lógica, Emoção e Física, da 1ª à 4ª posição.
         </p>
       )}
 
-      <div className="declare-grid" role="radiogroup" aria-labelledby="declare-title">
+      <div
+        className={moduleId === 'socionics' ? 'declare-grid declare-grid-pair' : 'declare-grid'}
+        role="radiogroup" aria-labelledby="declare-title">
         {options.map((code) =>
-          radio(choice === code, () => setChoice(code), ennea ? `Tipo ${code}` : code),
+          radio(choice === code, () => setChoice(code), label(code)),
         )}
         {radio(choice === null, () => setChoice(null), 'Não sei', false)}
       </div>

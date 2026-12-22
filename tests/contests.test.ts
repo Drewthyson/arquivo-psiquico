@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { parseContest } from '../src/lib/contests';
 
-const base = { module: 'mbti', part: 'TF', official: 'ISTP', chosen: 'INFP', revised: 2 };
+const base = { module: 'socionics', part: 'tipo', official: 'LSI', chosen: 'EII', revised: 2 };
 
 describe('parseContest', () => {
   it('aceita um corpo válido', () => {
     expect(parseContest(base)).toEqual({
       ok: true,
-      row: { module: 'mbti', part: 'TF', official_code: 'ISTP', chosen_code: 'INFP', revised_count: 2 },
+      row: { module: 'socionics', part: 'tipo', official_code: 'LSI', chosen_code: 'EII', revised_count: 2 },
     });
   });
 
@@ -23,14 +23,14 @@ describe('parseContest', () => {
   });
 
   it('recusa códigos iguais ou fora das opções', () => {
-    expect(parseContest({ ...base, chosen: 'ISTP' }).ok).toBe(false);
+    expect(parseContest({ ...base, chosen: 'LSI' }).ok).toBe(false);
     expect(parseContest({ ...base, chosen: 'XXXX' }).ok).toBe(false);
     expect(parseContest({ ...base, official: 'IS' }).ok).toBe(false);
     expect(parseContest({ module: 'eneagrama', part: 'tipo', official: '8', chosen: 'sp7', revised: 0 }).ok).toBe(false);
   });
 
   it('recusa parte inválida para o módulo', () => {
-    expect(parseContest({ ...base, part: 'tipo' }).ok).toBe(false);
+    expect(parseContest({ ...base, part: 'ordem' }).ok).toBe(false);
     expect(parseContest({ ...base, part: 'XY' }).ok).toBe(false);
   });
 

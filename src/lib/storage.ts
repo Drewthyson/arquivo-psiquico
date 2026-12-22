@@ -3,11 +3,12 @@
 // - dados de versões antigas do teste são descartados em vez de quebrar a página;
 // - se o localStorage não funcionar, usamos memória e avisamos a interface.
 
+import { parseCalibration } from './calibration';
 import { sanitizeContestFields, withChoice, withoutChoice, withRevision } from './contest';
 import type { ContestModule, ContestPart } from './contest';
 import { sanitizeDeclared } from './declared';
-import { buildResult, getItems, isModuleId, MODULE_IDS, MODULES, sanitizeNumberMap, validateAnswers } from './modules';
-import type { Answers, ModuleId, ResultsMap, StoredResult } from './types';
+import { buildResult, getItems, isModuleId, MODULE_IDS, MODULES, RETIRED_MODULES, sanitizeNumberMap, validateAnswers } from './modules';
+import type { Answers, ModuleId, ResultsMap, SocioCalibration, StoredResult } from './types';
 
 const PREFIX = 'arquivo-psiquico:v2:';
 const memory = new Map<string, string>();
@@ -132,6 +133,15 @@ export function loadResults(): ResultsMap {
   return out;
 }
 
+/** Nomes dos testes que saíram do site e ainda têm resultado guardado neste navegador. */
+export function retiredResults(): string[] {
+  const raw = readJson<Record<string, unknown>>('results');
+  if (!raw || typeof raw !== 'object') return [];
+  return Object.keys(RETIRED_MODULES)
+    .filter((id) => raw[id])
+    .map((id) => RETIRED_MODULES[id]);
+}
+
 export function saveResult(result: StoredResult): boolean {
   const all = loadResults() as Record<string, StoredResult>;
   all[result.module] = result;
@@ -167,6 +177,7 @@ export function saveDeclared(module: ModuleId, declared: string | null): boolean
  */
 export function loadVerifiedResults(): ResultsMap {
   const raw = loadResults();
+  const calibration = loadCalibration();
   const out: ResultsMap = {};
   for (const id of MODULE_IDS) {
     const r = raw[id];
@@ -175,8 +186,8 @@ export function loadVerifiedResults(): ResultsMap {
       const picks = sanitizeNumberMap(id, r.picks, 10);
       const times = sanitizeNumberMap(id, r.times, 3_600_000);
       const completedAt = typeof r.completedAt === 'string' ? r.completedAt : new Date().toISOString();
-      const base = buildResult(id, r.answers, picks, times, completedAt);
-      (out as Record<ModuleId, StoredResult>)[id] = { ...base, answers: r.answers, picks, times, ...declaredField(id, r.declared), ...sanitizeContestFields(id, r, r.answers) };
+      const base = buildResult(id, r.answers, picks, times, completedAt, calibration);
+      (out as Record<ModuleId, StoredResult>)[id] = { ...base, answers: r.answers, picks, times, ...declaredField(id, r.declared), ...sanitizeContestFields(id, r, r.answers, calibration) };
     } catch {
       // módulo ilegível: ignorado
     }
@@ -219,7 +230,7 @@ export function completeModule(p: Progress): StoredResult {
   if (problem) throw new Error(problem);
   const picks = sanitizeNumberMap(p.module, p.picks, 10);
   const times = sanitizeNumberMap(p.module, p.times, 3_600_000);
-  const base = buildResult(p.module, answers, picks, times);
+  const base = buildResult(p.module, answers, picks, times, undefined, loadCalibration());
   const stored: StoredResult = { ...base, answers, picks, times };
   saveResult(stored);
   clearProgress(p.module);
@@ -234,6 +245,20 @@ export function readLocal<T>(key: string): T | null {
 
 export function writeLocal(key: string, value: unknown): void {
   writeRaw(`x:${key}`, value === null || value === undefined ? null : JSON.stringify(value));
+}
+
+const CALIBRATION_KEY = 'calibracao-socionica';
+
+function loadCalibration(): SocioCalibration | null {
+  return parseCalibration(readLocal(CALIBRATION_KEY));
+}
+
+/** Guarda a última calibração informada pelo servidor (ou a falta dela). Devolve true se ela mudou. */
+export function saveCalibration(raw: unknown): boolean {
+  const next = parseCalibration(raw);
+  if (JSON.stringify(next) === JSON.stringify(loadCalibration())) return false;
+  writeLocal(CALIBRATION_KEY, next);
+  return true;
 }
 
 /** Apaga tudo o que este site guardou neste navegador. */
@@ -316,11 +341,12 @@ export function importResults(text: string): { imported: ModuleId[]; skipped: st
   if (!file || file.app !== 'arquivo-psiquico' || !file.results || typeof file.results !== 'object') {
     throw new Error('Este arquivo não parece ser uma exportação do Arquivo Psíquico.');
   }
+  const calibration = loadCalibration();
   const imported: ModuleId[] = [];
   const skipped: string[] = [];
   for (const [id, r] of Object.entries(file.results as Record<string, Partial<StoredResult>>)) {
     if (!isModuleId(id) || !r) {
-      skipped.push(id);
+      skipped.push(Object.hasOwn(RETIRED_MODULES, id) ? `${RETIRED_MODULES[id]} (este teste saiu do site)` : id);
       continue;
     }
     if (r.version !== MODULES[id].version) {
@@ -335,8 +361,8 @@ export function importResults(text: string): { imported: ModuleId[]; skipped: st
     const picks = sanitizeNumberMap(id, r.picks, 10);
     const times = sanitizeNumberMap(id, r.times, 3_600_000);
     const completedAt = typeof r.completedAt === 'string' ? r.completedAt : new Date().toISOString();
-    const base = buildResult(id, answers, picks, times, completedAt);
-    saveResult({ ...base, answers, picks, times, ...declaredField(id, r.declared), ...sanitizeContestFields(id, r, answers) });
+    const base = buildResult(id, answers, picks, times, completedAt, calibration);
+    saveResult({ ...base, answers, picks, times, ...declaredField(id, r.declared), ...sanitizeContestFields(id, r, answers, calibration) });
     imported.push(id);
   }
   return { imported, skipped };

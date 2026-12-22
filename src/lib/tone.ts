@@ -9,7 +9,7 @@ const TONES: Record<SystemId, Tone> = {
   eneagrama: 'sol',
   instintos: 'sol',
   ap: 'menta',
-  socionics: 'areia',
+  socionics: 'laranja',
   signos: 'areia',
 };
 
