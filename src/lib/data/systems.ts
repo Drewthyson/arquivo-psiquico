@@ -74,14 +74,6 @@ export const SYSTEMS: SystemInfo[] = [
     why: 'É a teoria de tipos mais testada. As quatro escalas têm confiabilidade aceitável e se relacionam com quatro fatores do Big Five. Mas a ideia central — 16 tipos separados — não se confirmou: as preferências variam de forma contínua, e quem fica perto do meio de um eixo pode mudar de tipo ao refazer o teste.',
   },
   {
-    id: 'funcoes',
-    name: 'Funções',
-    basis: 'limitada',
-    description: 'As oito funções cognitivas junguianas.',
-    origin: 'Jung (1921); a ordem dominante–auxiliar–terciária–inferior vem de Grant et al. (1983) e de John Beebe.',
-    why: 'As oito funções vêm da obra clássica de Jung, mas a “pilha” de funções usada hoje é uma elaboração posterior, e os poucos testes empíricos não confirmaram nem a oposição rígida entre funções nem a dinâmica de tipos. O site deduz as funções do tipo; não as mede.',
-  },
-  {
     id: 'eneagrama',
     name: 'Eneagrama',
     basis: 'limitada',
@@ -105,6 +97,15 @@ export const SYSTEMS: SystemInfo[] = [
     origin:
       'Aušra Augustinavičiūtė, na Lituânia, nos anos 1970, a partir da tipologia de Jung e do metabolismo da informação do psiquiatra polonês Antoni Kępiński.',
     why: 'Tem cerca de 50 anos, mas foi desenvolvida quase toda por fundadores e seguidores. Os poucos estudos que encontramos são de autores da própria área, como o de Kovalenko & Zvonareva (2021), que relaciona os tipos ao Big Five e do qual só lemos o resumo. Não encontramos estudos independentes de confiabilidade ou validade, nem testes controlados das previsões sobre relações entre tipos.',
+  },
+  {
+    id: 'funcoes',
+    name: 'Funções',
+    basis: 'sem-validacao',
+    description: 'As oito funções da Sociônica: o que cada uma percebe e onde fica em cada tipo.',
+    origin:
+      'Ideia de Jung (1921), redefinida por Aušra Augustinavičiūtė nos anos 1970 como oito elementos do metabolismo da informação.',
+    why: 'São as funções que o teste de Sociônica mede, e por isso levam o mesmo selo. A ideia vem da obra clássica de Jung, mas as definições usadas aqui foram escritas por fundadores e seguidores da Sociônica. Não encontramos estudos independentes que mostrem oito funções separadas.',
   },
   {
     id: 'ap',

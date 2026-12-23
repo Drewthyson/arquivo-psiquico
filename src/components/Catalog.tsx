@@ -1,8 +1,10 @@
 'use client';
 
 import * as m from 'motion/react-m';
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { BASIS_ORDER, seloText, SYSTEMS, type CardData } from '@/lib/data/systems';
+import { BASIS_ORDER, fichaHref, seloText, SYSTEMS, type CardData } from '@/lib/data/systems';
+import { equivalentForSearch } from '@/lib/mbti';
 import type { Basis, SystemId } from '@/lib/types';
 import { Icon } from './art';
 import { MotionProvider } from './MotionProvider';
@@ -36,6 +38,7 @@ export function Catalog({ cards }: { cards: CardData[] }) {
   const countBy = (id: SystemId) => cards.filter((c) => c.system === id).length;
   const countBasis = (b: Basis) => cards.filter((c) => c.basis === b).length;
   const visible = filtered.slice(0, limit);
+  const equivalent = equivalentForSearch(query);
 
   const pick = (fn: () => void) => {
     fn();
@@ -60,7 +63,7 @@ export function Catalog({ cards }: { cards: CardData[] }) {
               className="search"
               type="search"
               aria-label="Buscar no acervo"
-              placeholder="Buscar: INTJ, Tipo 4, ansiedade…"
+              placeholder="Buscar: LSI, Tipo 4, ansiedade…"
               value={query}
               onChange={(e) => pick(() => setQuery(e.target.value))}
             />
@@ -71,7 +74,7 @@ export function Catalog({ cards }: { cards: CardData[] }) {
             onChange={(e) => pick(() => setBasis(e.target.value as Basis | 'todas'))}
           >
             <option value="todas">Todos os selos</option>
-            {BASIS_ORDER.map((b) => (
+            {BASIS_ORDER.filter((b) => countBasis(b) > 0).map((b) => (
               <option key={b} value={b}>
                 {seloText(b)} ({countBasis(b)})
               </option>
@@ -87,7 +90,7 @@ export function Catalog({ cards }: { cards: CardData[] }) {
           >
             Tudo<span className="count">{cards.length}</span>
           </button>
-          {SYSTEMS.map((s) => (
+          {SYSTEMS.filter((s) => countBy(s.id) > 0).map((s) => (
             <button
               key={s.id}
               type="button"
@@ -113,6 +116,15 @@ export function Catalog({ cards }: { cards: CardData[] }) {
           )}
         </div>
       </div>
+
+      {equivalent && (
+        <div className="notice notice-info">
+          <p>
+            {equivalent.mbti} é uma sigla do MBTI. Pelas funções, equivale a{' '}
+            <Link href={fichaHref.socionics(equivalent.socionics)}>{equivalent.socionics} na Sociônica</Link>.
+          </p>
+        </div>
+      )}
 
       {filtered.length === 0 ? (
         <div className="empty">Nada encontrado. Tente outra palavra ou limpe os filtros.</div>

@@ -5,11 +5,9 @@ import type { BigFiveFactor, EnneaType, Instinct } from '../types';
 import { AP_TYPE_CODES, apTypeTitle, ASPECT_NAMES } from './fichas/ap';
 import { FACTOR_NAMES, FACTOR_POLES } from './fichas/bigfive';
 import { ENNEA_ENTRIES, INSTINCT_NAMES } from './fichas/eneagrama';
-import { MBTI_FICHAS } from './fichas/mbti';
 import { SOCIONICS } from './fichas/socionics';
 
 export interface ResultLabels {
-  mbti: Record<string, string>;
   socionics: Record<string, { nickname: string; quadra: string }>;
   ennea: Record<string, { title: string; subtypes: Record<Instinct, string> }>;
   instincts: Record<Instinct, string>;
@@ -27,7 +25,6 @@ export function getResultLabels(): ResultLabels {
     factors[f] = { name: FACTOR_NAMES[f], low: FACTOR_POLES[f][0], high: FACTOR_POLES[f][1] };
   });
   cache = {
-    mbti: Object.fromEntries(MBTI_FICHAS.map((f) => [f.code, f.title])),
     socionics: Object.fromEntries(SOCIONICS.map((s) => [s.code, { nickname: s.nickname, quadra: s.quadra }])),
     ennea: Object.fromEntries(
       ENNEA_ENTRIES.map((e) => [

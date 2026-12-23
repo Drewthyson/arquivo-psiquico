@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Catalog } from '@/components/Catalog';
-import { ALL_FICHAS, toCard } from '@/lib/data/fichas';
+import { ACERVO_FICHAS, toCard } from '@/lib/data/fichas';
 import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Acervo',
-  description: `${ALL_FICHAS.length} fichas sobre Big Five, MBTI, Eneagrama, Sociônica, Psicosofia e Signos, cada uma com o seu selo de evidência.`,
+  description: `${ACERVO_FICHAS.length} fichas sobre Big Five, Eneagrama, Sociônica, Psicosofia e Signos, cada uma com o seu selo de evidência.`,
 };
 
 export default function AcervoPage() {
-  const cards = ALL_FICHAS.map(toCard);
+  const cards = ACERVO_FICHAS.map(toCard);
   return (
     <div className="container">
       <section className="page-head">

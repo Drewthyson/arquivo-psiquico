@@ -225,6 +225,19 @@ describe('Sociônica nos textos', () => {
     expect(pageText('../src/app/teste/page.tsx')).not.toContain('MBTI');
   });
 
+  it('a apresentação do site não lista o MBTI entre os sistemas', () => {
+    const intro = readFileSync(new URL('../README.md', import.meta.url), 'utf8').split('\n\n')[1];
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).description as string;
+    for (const t of [SITE.description, pkg, intro]) {
+      expect(t).toContain('Sociônica');
+      expect(t).not.toContain('MBTI');
+    }
+  });
+
+  it('nenhum texto descreve o cálculo do teste antigo, que media quatro preferências', () => {
+    for (const t of visible) expect(t.match(/.{0,40}(mede as quatro preferências|deduz (a ordem d)?as funções).{0,20}/)?.[0]).toBeUndefined();
+  });
+
   it('o número de perguntas no resumo do teste é o real', () => {
     expect(MODULES.socionics.blurb.startsWith(`${SOCIO_QUESTIONS.length} escolhas`)).toBe(true);
   });

@@ -46,3 +46,11 @@ export const SOCIONICS_BY_MBTI: Record<string, string> = {
   ENFP: 'IEE',
   ISTJ: 'SLI',
 };
+
+/** Sigla do MBTI digitada na busca do acervo e o tipo equivalente. "INTj", com a última letra minúscula, é da Sociônica. */
+export function equivalentForSearch(query: string): { mbti: string; socionics: string } | null {
+  const q = query.trim();
+  if (/^[A-Z]{3}[jp]$/.test(q)) return null;
+  const socionics = SOCIONICS_BY_MBTI[q.toUpperCase()];
+  return socionics ? { mbti: q.toUpperCase(), socionics } : null;
+}
