@@ -6,7 +6,7 @@ export const SITE = {
   edition: 'Ed. #02',
   tagline: 'Tipologia com margem de erro',
   description:
-    'Almanaque independente de tipologia: Big Five, MBTI, Eneagrama, Sociônica, Psicosofia e Signos — com selo de evidência de A a E em cada ficha, fontes conferidas e a probabilidade real de cada resultado.',
+    'Almanaque independente de tipologia: Big Five, Eneagrama, Sociônica, Psicosofia e Signos — com selo de evidência de A a E em cada ficha, fontes conferidas e a probabilidade real de cada resultado.',
   version: '2.0.0',
   /** Endereço do repositório público no GitHub (preenchido após a publicação). */
   repo: 'https://github.com/Drewthyson/arquivo-psiquico' as string,

@@ -2,7 +2,7 @@
   "name": "arquivo-psiquico",
   "version": "2.0.0",
   "private": true,
-  "description": "Almanaque de tipologia com margem de erro: Big Five, MBTI, Eneagrama, Sociônica, Psicosofia e Signos.",
+  "description": "Almanaque de tipologia com margem de erro: Big Five, Eneagrama, Sociônica, Psicosofia e Signos.",
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/migrate.mjs && next build",

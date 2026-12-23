@@ -420,7 +420,7 @@ export const FUNCAO_FICHAS: Ficha[] = FUNCTIONS.map((f) => {
       {
         heading: 'Leia com cautela',
         paragraphs: [
-          'As oito funções vêm de Jung (1921). A ordem dominante–auxiliar–terciária–inferior usada aqui foi proposta depois, por Grant et al. (1983), e ampliada por John Beebe (Beebe, 2016). Os poucos testes empíricos não confirmaram nem a oposição rígida entre funções (Loomis & Singer, 1980) nem essa “dinâmica de tipos” (Reynierse, 2009). O teste deste site mede as quatro preferências (E/I, S/N, T/F, J/P) e deduz a ordem das funções pela teoria — ela não é medida diretamente.',
+          'As oito funções vêm de Jung (1921). A ordem dominante–auxiliar–terciária–inferior usada aqui foi proposta depois, por Grant et al. (1983), e ampliada por John Beebe (Beebe, 2016). Os poucos testes empíricos não confirmaram nem a oposição rígida entre funções (Loomis & Singer, 1980) nem essa “dinâmica de tipos” (Reynierse, 2009). O teste de Sociônica deste site pergunta sobre as oito funções, mas com as definições e as posições do Modelo A. A ordem desta ficha vem só da teoria e não é medida aqui.',
         ],
       },
     ],

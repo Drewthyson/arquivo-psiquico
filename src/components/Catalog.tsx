@@ -60,7 +60,7 @@ export function Catalog({ cards }: { cards: CardData[] }) {
               className="search"
               type="search"
               aria-label="Buscar no acervo"
-              placeholder="Buscar: INTJ, Tipo 4, ansiedade…"
+              placeholder="Buscar: LSI, Tipo 4, ansiedade…"
               value={query}
               onChange={(e) => pick(() => setQuery(e.target.value))}
             />

@@ -79,7 +79,7 @@ export const SYSTEMS: SystemInfo[] = [
     basis: 'limitada',
     description: 'As oito funções cognitivas junguianas.',
     origin: 'Jung (1921); a ordem dominante–auxiliar–terciária–inferior vem de Grant et al. (1983) e de John Beebe.',
-    why: 'As oito funções vêm da obra clássica de Jung, mas a “pilha” de funções usada hoje é uma elaboração posterior, e os poucos testes empíricos não confirmaram nem a oposição rígida entre funções nem a dinâmica de tipos. O site deduz as funções do tipo; não as mede.',
+    why: 'As oito funções vêm da obra clássica de Jung, mas a “pilha” de funções usada hoje é uma elaboração posterior, e os poucos testes empíricos não confirmaram nem a oposição rígida entre funções nem a dinâmica de tipos. O teste de Sociônica pergunta sobre as oito funções, mas com as definições e as posições do Modelo A: a ordem usada nas fichas de Funções não é medida.',
   },
   {
     id: 'eneagrama',

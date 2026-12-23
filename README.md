@@ -1,6 +1,6 @@
 # Gato Soquete · Arquivo Psíquico, Ed. #02
 
-Almanaque independente de tipologia — Big Five, MBTI, Eneagrama, Sociônica, Psicosofia e Signos, nessa ordem de
+Almanaque independente de tipologia — Big Five, Eneagrama, Sociônica, Psicosofia e Signos, nessa ordem de
 evidência científica — com **selo de evidência de A a E em cada ficha**, **fontes conferidas** (todo DOI checado no
 Crossref, com aviso quando outro dado não pôde ser confirmado) e **a probabilidade real de cada resultado**, em vez de rótulos com falsa certeza.
 

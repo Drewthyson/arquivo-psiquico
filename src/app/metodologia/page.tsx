@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   description: 'Como cada teste é pontuado, o que as porcentagens significam, como detectamos respostas pouco confiáveis e quais são os limites.',
 };
 
+const times = MODULE_IDS.map((id) => MODULES[id].minutes);
+const MINUTES = `${Math.min(...times)} a ${Math.max(...times)}`;
+
 export default function MetodologiaPage() {
   return (
     <div className="container narrow prose">
@@ -35,7 +38,7 @@ export default function MetodologiaPage() {
           <div className="step">
             <span className="num">01</span>
             <h3>Escolha um módulo</h3>
-            <p>Quatro testes curtos e independentes, de 4 a 6 minutos. O progresso fica salvo se você fechar a aba.</p>
+            <p>Quatro testes curtos e independentes, de {MINUTES} minutos. O progresso fica salvo se você fechar a aba.</p>
           </div>
           <div className="step">
             <span className="num">02</span>
