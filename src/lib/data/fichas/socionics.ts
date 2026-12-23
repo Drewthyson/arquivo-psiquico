@@ -84,6 +84,6 @@ export const SOCIONICS_FICHAS: Ficha[] = SOCIONICS.map((s) => {
         ],
       },
     ],
-    related: [`mbti-${mbti.toLowerCase()}`, ...sameQuadra.map((x) => `socionics-${x.code.toLowerCase()}`)],
+    related: [`funcao-${s.base.toLowerCase()}`, `funcao-${s.creative.toLowerCase()}`, ...sameQuadra.map((x) => `socionics-${x.code.toLowerCase()}`)],
   };
 });

@@ -84,8 +84,8 @@ na visão `socionics_norms` de `supabase/schema.sql`. Depois rode `npm test`.
 
 São 48 escolhas entre duas frases: metade sobre o que sai fácil, metade sobre o que pesa mais. O modelo (funções, posições
 e tipos) está em `src/lib/socionics.ts` e a conta em `src/lib/scoring/socionics.ts`. Quando 100 pessoas autorizarem o uso
-das respostas, a calibração (`src/lib/calibration.ts`) entra sozinha. O teste de MBTI saiu do site; as fichas dele
-continuam no acervo, e o tipo da Sociônica aparece com o equivalente.
+das respostas, a calibração (`src/lib/calibration.ts`) entra sozinha. O teste de MBTI saiu do site e as fichas dele
+saíram da lista do acervo (`ACERVO_FICHAS`); as páginas abrem pelo resultado, que mostra o tipo equivalente.
 
 ## Estrutura
 

@@ -3,7 +3,8 @@ import { SYSTEM_BY_ID, type CardData } from '../systems';
 import { AP_FICHAS } from './ap';
 import { BIGFIVE_FICHAS } from './bigfive';
 import { ENEAGRAMA_FICHAS, INSTINTO_FICHAS } from './eneagrama';
-import { FUNCAO_FICHAS, MBTI_FICHAS } from './mbti';
+import { FUNCAO_FICHAS } from './funcoes';
+import { MBTI_FICHAS } from './mbti';
 import { SIGNO_FICHAS } from './signos';
 import { SOCIONICS_FICHAS } from './socionics';
 
@@ -14,13 +15,19 @@ export type { CardData, SystemInfo } from '../systems';
 export const ALL_FICHAS: Ficha[] = [
   ...BIGFIVE_FICHAS,
   ...MBTI_FICHAS,
-  ...FUNCAO_FICHAS,
   ...ENEAGRAMA_FICHAS,
   ...INSTINTO_FICHAS,
   ...SOCIONICS_FICHAS,
+  ...FUNCAO_FICHAS,
   ...AP_FICHAS,
   ...SIGNO_FICHAS,
 ];
+
+/**
+ * O que aparece na lista do acervo e no mapa do site. O MBTI não tem mais teste: as páginas dele abrem pelo
+ * resultado da Sociônica, como equivalente, e por links antigos.
+ */
+export const ACERVO_FICHAS: Ficha[] = ALL_FICHAS.filter((f) => f.system !== 'mbti');
 
 const BY_SLUG = new Map(ALL_FICHAS.map((f) => [f.slug, f]));
 

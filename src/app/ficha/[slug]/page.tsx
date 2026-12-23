@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BasisTag, FichaCard } from '@/components/FichaCard';
-import { ALL_FICHAS, basisOf, getFicha, seloText, SYSTEM_BY_ID, toCard } from '@/lib/data/fichas';
+import { ACERVO_FICHAS, ALL_FICHAS, basisOf, getFicha, seloText, SYSTEM_BY_ID, toCard } from '@/lib/data/fichas';
 import { doiUrl, fontesPrincipais, KIND_INFO, shortCite } from '@/lib/data/fontes';
 import { systemTone } from '@/lib/tone';
 import type { SystemId } from '@/lib/types';
@@ -43,7 +43,8 @@ export default async function FichaPage({ params }: { params: Promise<{ slug: st
 
   const basis = basisOf(f);
   const system = SYSTEM_BY_ID[f.system];
-  const index = ALL_FICHAS.findIndex((x) => x.slug === f.slug);
+  // Fora da lista do acervo (MBTI), a ficha não tem número de página.
+  const index = ACERVO_FICHAS.findIndex((x) => x.slug === f.slug);
   const related = (f.related ?? []).map((s) => getFicha(s)).filter((x): x is NonNullable<typeof x> => Boolean(x));
   const cta = TEST_FOR[f.system];
   const principais = fontesPrincipais(f.system);
@@ -52,7 +53,8 @@ export default async function FichaPage({ params }: { params: Promise<{ slug: st
     <div className="container">
       <header className={`ficha-hero tone-${systemTone(f.system)}`}>
         <nav className="breadcrumb" aria-label="Você está em">
-          <Link href="/acervo">Acervo</Link> / {system.name} / Pág. {String(index + 1).padStart(2, '0')}
+          <Link href="/acervo">Acervo</Link> / {system.name} /{' '}
+          {index >= 0 ? `Pág. ${String(index + 1).padStart(2, '0')}` : 'só como equivalente'}
         </nav>
         <div className="kicker" style={{ marginBottom: 0 }}>
           <span className="tag">{system.name}</span>
