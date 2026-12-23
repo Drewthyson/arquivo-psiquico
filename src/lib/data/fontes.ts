@@ -980,8 +980,8 @@ export const FONTES: Fonte[] = [
     kind: 'site',
     authors: ['Wikisocion'],
     year: 2026,
-    title: 'Dimensionality',
-    url: 'https://wikisocion.net/en/index.php/Dimensionality',
+    title: 'Dimensionality of functions',
+    url: 'https://wikisocion.github.io/content/dimensionality.html',
     note: 'Atribui a dimensionalidade das funções a Aleksandr Bukalov, em 1989. É a ideia que o teste usa para prever a força de cada função. Conferido por trechos mostrados na busca, sem abrir a página.',
   },
 

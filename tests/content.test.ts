@@ -252,6 +252,8 @@ describe('Sociônica nos textos', () => {
   it('páginas da internet usadas como fonte têm endereço e dizem o que foi conferido', () => {
     const sites = FONTES.filter((f) => f.kind === 'site');
     expect(sites.map((f) => f.id)).toContain('sociotype');
+    // O Wikisocion mudou de endereço: wikisocion.net não serve mais como link.
+    expect(FONTES.filter((f) => f.url?.includes('wikisocion.net')).map((f) => f.id)).toEqual([]);
     for (const f of sites) {
       expect(f.role, f.id).toBe('teoria');
       expect(f.url, f.id).toMatch(/^https:\/\//);
