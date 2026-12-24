@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SOCIONICS } from '@/lib/data/fichas/socionics';
 import { SOCIO_ORDER, SOCIO_QUESTIONS } from '@/lib/data/questions/socionics';
+import { getItems } from '@/lib/modules';
 import { elementWeights, scoreSocionics, SOCIO_VALUES } from '@/lib/scoring/socionics';
 import { mulberry32, normalSampler } from '@/lib/scoring/stats';
 import { contrast, modelA, mbtiOf, POSITIONS, quadraOf, SOCIO_CODES, SOCIO_ELEMENTS } from '@/lib/socionics';
@@ -118,6 +119,19 @@ describe('perguntas da Sociônica', () => {
     const all = [...texts, ...SOCIO_QUESTIONS.map((q) => q.prompt)].join(' ');
     expect(all).not.toMatch(/intuição|sensação|lógic|étic|introver|extrover|\bfunção\b|quadra/i);
     expect(all).not.toMatch(/\b(tranquil|calad|sozinh|organizad|cansad|animad|preparad)[oa]\b/i);
+  });
+
+  it('“sai mais fácil” fala do que a pessoa faz, e não do que é gostoso', () => {
+    // Quem só gosta de conforto, sem ter jeito para isso, marcaria a frase mesmo assim.
+    for (const q of SOCIO_QUESTIONS.filter((x) => x.half === 'forca')) {
+      expect([q.id, `${q.prompt} ${q.a.text} ${q.b.text}`]).toEqual([q.id, expect.not.stringMatching(/gostos|agradáve|prazer|delíci|dia livre/i)]);
+    }
+  });
+
+  it('cada pergunta do questionário sabe de que metade é', () => {
+    for (const item of getItems('socionics')) {
+      expect(item).toMatchObject({ kind: 'bipolar', half: byId.get(item.id)!.half });
+    }
   });
 
   it('nenhum elemento fica quase sempre com a frase mais longa', () => {

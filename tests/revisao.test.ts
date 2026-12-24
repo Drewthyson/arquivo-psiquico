@@ -41,6 +41,14 @@ describe('página de revisão', () => {
     expect((h.match(/checked=""/g) ?? []).length).toBe(groups(h));
   });
 
+  it('na Sociônica, a diferença entre as duas metades fica sempre à vista', () => {
+    const h = html('socionics', 'tipo', { socionics: SOCIO_LSI });
+    expect(text(h)).toContain('o que você faz com menos esforço');
+    expect(text(h)).toContain('o que faz mais falta para você');
+    expect(h).not.toContain('<details');
+    expect(text(html('ap', 'ordem', { ap: AP_VLEF }))).not.toContain('com menos esforço');
+  });
+
   it('Eneagrama e Psicosofia abrem', () => {
     expect(text(html('eneagrama', 'tipo', { eneagrama: ENNEA_SP8 }))).toContain('Você tirou Tipo 8');
     expect(text(html('ap', 'ordem', { ap: AP_VLEF }))).toContain('Você tirou VLEF');

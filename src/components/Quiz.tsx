@@ -23,6 +23,7 @@ import {
 import type { ModuleId, QuizItem } from '@/lib/types';
 import { Icon, ModuleBadge } from './art';
 import { DeclareStep } from './DeclareStep';
+import { HalfGuide } from './HalfGuide';
 
 interface DisplayOption {
   display: number;
@@ -315,6 +316,7 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
           </span>
           <span aria-live="polite">{answeredCount === 1 ? '1 respondida' : `${answeredCount} respondidas`}</span>
         </div>
+        {item.kind === 'bipolar' && <HalfGuide active={item.half} />}
         {/* A chave recria o bloco a cada pergunta, e a entrada em CSS roda sem atrasar a exibição. */}
         <div className="question-body" key={item.id}>
           {item.kind === 'bipolar' && (

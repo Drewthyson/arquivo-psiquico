@@ -34,14 +34,14 @@ export const RETIRED_MODULES: Record<string, string> = { mbti: 'MBTI' };
 export const MODULES: Record<ModuleId, ModuleDef> = {
   socionics: {
     id: 'socionics',
-    version: 'socionica-1',
+    version: 'socionica-2',
     title: 'Teste de Sociônica',
     short: 'Sociônica',
     minutes: 8,
     basis: 'sem-validacao',
     blurb: '48 escolhas entre duas frases. Mede o que sai fácil para você e o que pesa mais, e estima a chance de cada um dos 16 tipos.',
     instructions:
-      'Há dois tipos de pergunta. Em “sai mais fácil”, escolha o que você faz com menos esforço, mesmo sem dar muita importância. Em “pesa mais”, escolha o que faz mais falta para você, mesmo que não seja o seu forte. As duas frases são boas: não existe lado certo.',
+      'Há dois tipos de pergunta, e a explicação de cada um fica sempre à vista. As duas frases são boas: não existe lado certo.',
     kind: 'bipolar',
   },
   bigfive: {
@@ -93,7 +93,7 @@ export function getItems(id: ModuleId): QuizItem[] {
       const byId = new Map(SOCIO_QUESTIONS.map((q) => [q.id, q]));
       return SOCIO_ORDER.map((qid) => {
         const q = byId.get(qid)!;
-        return { kind: 'bipolar' as const, id: q.id, prompt: q.prompt, a: q.a.text, b: q.b.text };
+        return { kind: 'bipolar' as const, id: q.id, half: q.half, prompt: q.prompt, a: q.a.text, b: q.b.text };
       });
     }
     case 'bigfive':

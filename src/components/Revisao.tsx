@@ -23,6 +23,7 @@ import { MODULES } from '@/lib/modules';
 import { mbtiOf } from '@/lib/socionics';
 import { loadVerifiedResults, saveChoice, saveRevision } from '@/lib/storage';
 import type { Answers, ContestModule, EnneaSummary, ModuleResult, ResultsMap } from '@/lib/types';
+import { HalfGuide } from './HalfGuide';
 
 const OTHER = '__outro';
 
@@ -180,6 +181,7 @@ export function Revisao({
           Seu resultado vem das suas respostas. Estas foram as que mais empurraram para ele. Mude só o que você marcou
           mal.
         </p>
+        {module === 'socionics' && <HalfGuide />}
       </section>
 
       {toward.length === 0 && <p className="muted">Nenhuma resposta empurrou forte para esse resultado.</p>}

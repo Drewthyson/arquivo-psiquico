@@ -97,7 +97,7 @@ export interface ApQuestion {
 // ---------------------------------------------------------------- Questionário genérico
 
 export type QuizItem =
-  | { kind: 'bipolar'; id: string; prompt: string; a: string; b: string }
+  | { kind: 'bipolar'; id: string; half: SocioHalf; prompt: string; a: string; b: string }
   | { kind: 'likert'; id: string; text: string; part?: string }
   | { kind: 'choice'; id: string; prompt: string; options: { value: number; text: string }[] };
 
