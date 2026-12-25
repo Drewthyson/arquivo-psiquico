@@ -72,8 +72,11 @@ export default function LeiturasPage() {
         </p>
         <h2>Como escolhemos</h2>
         <ul>
-          <li>Rastreável: tem fonte, ou vem marcada como “dedução” quando é raciocínio nosso a partir da teoria.</li>
-          <li>Independente: de preferência aparece em mais de um lugar, sem um copiar o outro.</li>
+          <li>
+            Com origem à vista: vale estudo, site ou fórum. Sem fonte, vem marcada como “dedução”, que é raciocínio nosso a
+            partir da teoria.
+          </li>
+          <li>Uma fonte já basta. Aparecer em mais de um lugar conta a favor, desde que um não copie o outro.</li>
           <li>Explica o porquê, em vez de só afirmar.</li>
           <li>Sem absolutos: fala em tendência, não em regra.</li>
           <li>Descreve comportamento, não estereótipo.</li>

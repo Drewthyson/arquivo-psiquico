@@ -12,8 +12,8 @@ import type { SocioQuestion } from '../../types';
 // - As situações saem das descrições em `SOCIO_FONTES`, escritas de novo por nós: nada de copiar ou traduzir itens.
 // Mudou uma frase? Mude a `version` do módulo em src/lib/modules.ts e em supabase/schema.sql.
 
-/** Ids de `FONTES` que serviram de base para as frases. */
-export const SOCIO_FONTES: string[] = ['wikisocion-elementos', 'wikisocion-vocabulario', 'sociotype-elements', 'sakinorva-funcoes'];
+/** Ids de `FONTES` de onde saiu o conteúdo das frases. O Sakinorva inspirou só o estilo. */
+export const SOCIO_FONTES: string[] = ['wikisocion-elementos', 'wikisocion-vocabulario', 'sociotype-elements'];
 
 export const SOCIO_QUESTIONS: SocioQuestion[] = [
   { id: 'sf01', half: 'forca', prompt: 'Lendo o começo de uma história, sai mais fácil…', a: { el: 'Ne', text: 'bolar vários finais, um mais inesperado que o outro' }, b: { el: 'Ni', text: 'farejar cedo como ela vai terminar, e por quê' } },

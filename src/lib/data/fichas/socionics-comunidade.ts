@@ -18,7 +18,7 @@ export const TIPOS_COMUNIDADE: Record<string, TipoComunidade> = {
     ],
     sinais: [
       'Tem interesses demais, muitos sem ligação com o trabalho.',
-      'Perde objetos pequenos e se desliga no meio de uma conversa.',
+      'Perde objetos pequenos e passa muito tempo dentro dos próprios pensamentos.',
       'Reage com força a horário rígido e a regra que não entende.',
       'Trata quase todo mundo com a mesma informalidade, mesmo quem acabou de conhecer.',
       'Precisa de agitação emocional de tempos em tempos; na mesmice, o humor cai.',
@@ -74,10 +74,10 @@ export const TIPOS_COMUNIDADE: Record<string, TipoComunidade> = {
       'Tem facilidade para separar o principal do secundário e explicar um assunto difícil com poucas palavras. Contradição e desordem incomodam. No trato pessoal, mantém distância e, quanto mais gosta de alguém, menos deixa isso aparecer.',
     ],
     sinais: [
-      'Tem um interesse central e se aprofunda nele por anos.',
+      'Tem um interesse central e vai se aperfeiçoando nele com o tempo.',
       'Conversa bastante sobre o que interessa e quase nada sobre o resto.',
       'Vive bem com pouco conforto e se cansa com tarefas domésticas.',
-      'Ignora em silêncio uma regra que considera sem sentido.',
+      'Deixa de lado uma regra que considera sem sentido.',
       'Aceita modos de vida diferentes, mas não cede a pressão.',
     ],
     divergencia:
@@ -89,7 +89,7 @@ export const TIPOS_COMUNIDADE: Record<string, TipoComunidade> = {
   },
   SLE: {
     retrato: [
-      'Lê depressa quem tem força, quem cede e onde está o obstáculo. Prefere agir a refletir, decide com informação incompleta e se ajusta no caminho. A dificuldade dá energia; a calmaria tira.',
+      'Lê depressa quem tem força, quem cede e onde está o obstáculo. Prefere agir a refletir, espera a hora certa de avançar e se ajusta no caminho. A dificuldade dá energia; a calmaria tira.',
       'A ação tem cálculo. Compara planos, escolhe o caminho mais curto até o resultado e distribui papéis para cada pessoa. Fora da disputa, o chão fica menos firme: tem dúvida sobre o que os outros sentem e sobre o que vem depois.',
     ],
     sinais: [
@@ -108,7 +108,7 @@ export const TIPOS_COMUNIDADE: Record<string, TipoComunidade> = {
   },
   IEI: {
     retrato: [
-      'O pensamento anda para a frente e para trás no tempo. Capta tendências, pressente mudanças e percebe quando a hora chegou, embora muitas vezes não saiba explicar por quê. As imagens de dentro costumam ser mais atraentes que o dia a dia.',
+      'O pensamento anda para a frente e para trás no tempo. Capta tendências, pressente mudanças e percebe quando a hora chegou. As imagens de dentro costumam ser mais atraentes que o dia a dia.',
       'Lê o humor das pessoas e escolhe o momento e o tom para falar com elas. Consola, faz graça, aproxima quem brigou e assume a culpa para encerrar um desentendimento. Sem um empurrão de fora, adia o que é prático.',
     ],
     sinais: [
@@ -153,7 +153,7 @@ export const TIPOS_COMUNIDADE: Record<string, TipoComunidade> = {
       'Prepara tudo com antecedência e não gosta de improviso.',
       'Defende o que pensa com fatos que foi juntando.',
       'Incomoda-se quando mexem nas suas coisas sem pedir.',
-      'Explica o próprio entendimento com calma e bastante detalhe.',
+      'Explica o que pensa em detalhe, às vezes em tom de aula.',
       'Perde a confiança em alguém e demora muito para devolvê-la.',
     ],
     divergencia:
@@ -185,10 +185,10 @@ export const TIPOS_COMUNIDADE: Record<string, TipoComunidade> = {
   ILI: {
     retrato: [
       'Acompanha o fluxo dos acontecimentos e pensa nas consequências. Liga causa e efeito, lembra o que já se repetiu e prevê onde uma decisão vai dar. Para este tipo, agir só compensa na hora certa.',
-      'Avalia custo e retorno, confere os detalhes e procura o caminho mais curto e seguro. O tom costuma ser cético: avisa do risco, aponta a falha e desconfia de entusiasmo sem base. Quem ouve às vezes acha pessimista; outras vezes, sábio.',
+      'Avalia custo e retorno, confere os detalhes e procura o caminho mais curto e seguro. O tom costuma ser cético: avisa do risco, aponta a falha e desconfia de entusiasmo sem base. Quando acerta, ganha fama de sábio.',
     ],
     sinais: [
-      'Acumula conhecimento e lembra detalhes que os outros esqueceram.',
+      'Acumula conhecimento e costuma ter ótima memória.',
       'Escolhe a opção mais segura entre várias.',
       'Gosta de discutir, mas se irrita e perde o bom humor.',
       'Incomoda-se quando interrompem o sossego.',
@@ -228,7 +228,7 @@ export const TIPOS_COMUNIDADE: Record<string, TipoComunidade> = {
     sinais: [
       'Passa uma impressão de frieza no primeiro contato.',
       'Espera reciprocidade: afeto sem retorno não interessa.',
-      'Guarda por muito tempo o bem e o mal que recebeu.',
+      'Guarda por muito tempo o mal que recebeu.',
       'Não gosta de estranhos dentro de casa.',
       'Mantém as coisas em ordem e aproveita tudo o que tem.',
     ],
@@ -241,7 +241,7 @@ export const TIPOS_COMUNIDADE: Record<string, TipoComunidade> = {
   },
   IEE: {
     retrato: [
-      'Vai atrás do que é raro, interessante e ainda sem dono. Encanta-se depressa, experimenta de tudo e perde o interesse quando a novidade acaba. Percebe o talento de alguém antes da própria pessoa e sabe dar coragem para usá-lo.',
+      'Vai atrás do que é raro, interessante e ainda sem dono. Encanta-se depressa, experimenta de tudo e perde o interesse quando a novidade acaba. Percebe o talento dos outros e sabe dar coragem para que o usem.',
       'Lê intenções em pedaços de frase, tom de voz e expressão do rosto. Faz amizade com facilidade, distribui elogio sincero e aconselha sobre relacionamentos. Horário, papelada e hierarquia ficam em último lugar.',
     ],
     sinais: [
@@ -266,7 +266,7 @@ export const TIPOS_COMUNIDADE: Record<string, TipoComunidade> = {
     sinais: [
       'Faz só o necessário, mas faz com capricho.',
       'Usa roupa simples, escolhida pelo conforto.',
-      'Precisa de liberdade para montar o próprio horário.',
+      'Preocupa-se com horário que não combina com o seu ritmo.',
       'Recorre a humor ácido quando a vida aperta.',
       'Mostra carinho ajudando, e pouco com palavras.',
     ],

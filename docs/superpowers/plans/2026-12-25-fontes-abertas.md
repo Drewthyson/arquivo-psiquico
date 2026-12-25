@@ -43,10 +43,10 @@ teste não muda; mudam as frases e a versão.
 - `FonteKind` ganha `'forum'`; `ORIGEM_INFO: Record<Origem, { label: string; description: string }>`; `origemOf(f: Fonte): Origem`
 - `<OrigemTag origem={Origem} />`
 
-- [ ] Teste: `origemOf` devolve `estudo` para meta-análise, artigo, manual, livro e norma; `autor` para obra-original e divulgação; `site`; `forum`.
-- [ ] Teste: toda fonte citada em `Section.fontes` existe; site e fórum têm `role: 'teoria'`, endereço e nota.
-- [ ] Teste: a página de uma ficha com fonte mostra a etiqueta e o link `/fontes#id`.
-- [ ] Rodar e ver falhar; implementar; rodar e ver passar; commit.
+- [x] Teste: `origemOf` devolve `estudo` para meta-análise, artigo, manual, livro e norma; `autor` para obra-original e divulgação; `site`; `forum`.
+- [x] Teste: toda fonte citada em `Section.fontes` existe; site e fórum têm `role: 'teoria'`, endereço e nota.
+- [x] Teste: a página de uma ficha com fonte mostra a etiqueta e o link `/fontes#id`.
+- [x] Rodar e ver falhar; implementar; rodar e ver passar; commit.
 
 ### Task 2: Fichas dos 16 tipos
 
@@ -57,17 +57,17 @@ teste não muda; mudam as frases e a versão.
 - `TIPOS_COMUNIDADE: Record<string, { retrato: string[]; sinais: string[]; divergencia: string; subtipos: [string, string] }>`
 - `relationOf(a: string, b: string): 'dual' | 'ativacao' | 'espelho' | 'conflito' | null` em `socionics.ts`, pela ordem do Modelo A
 
-- [ ] Teste: os 16 tipos têm retrato (2+ parágrafos), 4 a 6 sinais, divergência que cita ao menos um autor, 2 subtipos.
-- [ ] Teste: sem absolutos nem "Socionics"; nenhum sinal repetido entre tipos.
-- [ ] Teste: relações conferidas: ILE–SEI dual, LSI–EIE dual, ILE–ESE ativação, ILE–LII espelho, ILE–ESI conflito; simétricas; cada tipo tem exatamente uma de cada.
-- [ ] Rodar e ver falhar; implementar; rodar e ver passar; commit.
+- [x] Teste: os 16 tipos têm retrato (2+ parágrafos), 4 a 6 sinais, divergência que cita ao menos um autor, 2 subtipos.
+- [x] Teste: sem absolutos nem "Socionics"; nenhum sinal repetido entre tipos.
+- [x] Teste: relações conferidas: ILE–SEI dual, LSI–EIE dual, ILE–ESE ativação, ILE–LII espelho, ILE–ESI conflito; simétricas; cada tipo tem exatamente uma de cada.
+- [x] Rodar e ver falhar; implementar; rodar e ver passar; commit.
 
 ### Task 3: Fichas das 8 funções
 
 **Files:** Modify `src/lib/data/fichas/funcoes.ts`. Test `tests/fichas-socionica.test.ts`.
 
-- [ ] Teste: cada função tem a parte "Como aparece na fala", com 4 exemplos nossos e fonte do Wikisocion.
-- [ ] Rodar e ver falhar; implementar; rodar e ver passar; commit.
+- [x] Teste: cada função tem a parte "Como aparece na fala", com 4 exemplos nossos e fonte do Wikisocion.
+- [x] Rodar e ver falhar; implementar; rodar e ver passar; commit.
 
 ### Task 4: As 48 perguntas
 
@@ -75,17 +75,17 @@ teste não muda; mudam as frases e a versão.
 
 **Interfaces (produces):** `SOCIO_FONTES: string[]` (ids das fontes que basearam as frases).
 
-- [ ] Teste: versão de `modules.ts` igual à do `schema.sql`; `SOCIO_FONTES` cita fontes existentes.
-- [ ] Teste: frases de Si sem memória, tradição, costume ou rotina; os testes de equilíbrio atuais seguem valendo.
-- [ ] Teste: nenhuma das 96 frases repete uma do teste anterior.
-- [ ] Rodar e ver falhar; implementar; rodar e ver passar; commit.
+- [x] Teste: versão de `modules.ts` igual à do `schema.sql`; `SOCIO_FONTES` cita fontes existentes.
+- [x] Teste: frases de Si sem memória, tradição, costume ou rotina; os testes de equilíbrio atuais seguem valendo.
+- [x] Teste: nenhuma das 96 frases repete uma do teste anterior.
+- [x] Rodar e ver falhar; implementar; rodar e ver passar; commit.
 
 ### Task 5: Textos do site e conferência na tela
 
 **Files:** Modify `src/app/fontes/page.tsx`, `src/app/metodologia/page.tsx`, `src/app/leituras/page.tsx`, `README.md`,
 `src/lib/data/systems.ts`, `src/lib/data/glossario.ts`. Test `tests/content.test.ts`.
 
-- [ ] Teste: Fontes e Metodologia explicam as cinco origens e dizem que selo informa e não barra; a regra antiga some.
-- [ ] Implementar; rodar todos os testes, a checagem de tipos e o build.
-- [ ] Abrir /fontes, uma ficha de tipo, uma de função, /metodologia e o teste em 360 px e 1280 px; conferir rolagem lateral e contraste das etiquetas.
-- [ ] Commit e push.
+- [x] Teste: Fontes e Metodologia explicam as cinco origens e dizem que selo informa e não barra; a regra antiga some.
+- [x] Implementar; rodar todos os testes, a checagem de tipos e o build.
+- [x] Abrir /fontes, uma ficha de tipo, uma de função, /metodologia e o teste em 360 px e 1280 px; conferir rolagem lateral e contraste das etiquetas.
+- [x] Commit e push.
