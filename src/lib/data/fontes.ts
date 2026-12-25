@@ -1,12 +1,12 @@
-// Bibliografia do site. Regras de seleção:
-// 1. Para dizer se uma teoria funciona, só contam estudos revisados por pares (de preferência
-//    meta-análises e revisões sistemáticas), manuais técnicos e normas profissionais.
-// 2. Obras dos criadores e livros de divulgação aparecem só para descrever o que a teoria diz —
-//    nunca como prova de que ela está certa.
+// Bibliografia do site. Regras:
+// 1. Qualquer fonte pode entrar: estudo, livro, site ou fórum. O que se exige é dizer de onde veio (a origem) e,
+//    na nota, o que foi lido. Fonte que não deu para abrir não entra como lida.
+// 2. O selo de A a E mede quanto a teoria foi testada, e só estudos mexem nele (`role: 'evidencia'`). O selo informa;
+//    ele não barra nenhum texto.
 // 3. Todo DOI foi conferido no Crossref; livros sem DOI foram conferidos em catálogos de bibliotecas ou livrarias.
 //    Quando um dado não pôde ser confirmado, a nota diz isso.
 
-import type { SystemId } from '../types';
+import type { Origem, Section, SystemId } from '../types';
 
 export const FONTES_CONFERIDAS_EM = 'dezembro de 2026';
 
@@ -22,6 +22,7 @@ export type FonteKind =
   | 'obra-original'
   | 'divulgacao'
   | 'site'
+  | 'forum'
   | 'norma';
 
 /** evidencia = testa a teoria · teoria = descreve o que a teoria diz · metodo = critérios e cálculo. */
@@ -63,8 +64,32 @@ export const KIND_INFO: Record<FonteKind, { label: string; rank: number }> = {
   'obra-original': { label: 'Obra do criador da teoria', rank: 6 },
   divulgacao: { label: 'Livro de divulgação', rank: 7 },
   site: { label: 'Site da comunidade', rank: 8 },
-  norma: { label: 'Norma profissional', rank: 9 },
+  forum: { label: 'Fórum', rank: 9 },
+  norma: { label: 'Norma profissional', rank: 10 },
 };
+
+export const ORIGEM_INFO: Record<Origem, { label: string; description: string }> = {
+  estudo: { label: 'Estudo', description: 'Pesquisa publicada, livro acadêmico, manual técnico ou norma. Só estudos mudam um selo.' },
+  autor: { label: 'Autor da teoria', description: 'Quem criou ou divulgou a teoria, em livro próprio. Conta o que a teoria diz.' },
+  site: { label: 'Site', description: 'Página escrita ou reunida pela comunidade. Conta como a teoria é entendida e usada hoje.' },
+  forum: { label: 'Fórum', description: 'Discussão entre pessoas interessadas no assunto. É relato e opinião, e pode mudar de um tópico para outro.' },
+  deducao: { label: 'Dedução nossa', description: 'Conclusão deste site a partir da teoria, sem uma fonte que diga exatamente isso.' },
+};
+
+export const ORIGEM_ORDER = Object.keys(ORIGEM_INFO) as Origem[];
+
+export function origemOf(f: Fonte): Origem {
+  switch (f.kind) {
+    case 'obra-original':
+    case 'divulgacao':
+      return 'autor';
+    case 'site':
+    case 'forum':
+      return f.kind;
+    default:
+      return 'estudo';
+  }
+}
 
 export const FONTES: Fonte[] = [
   // ------------------------------------------------------------ Critérios dos selos
@@ -1074,6 +1099,20 @@ export function authorList(f: Fonte): string {
 
 export function doiUrl(doi: string): string {
   return `https://doi.org/${encodeURI(doi)}`;
+}
+
+const BY_ID = new Map(FONTES.map((f) => [f.id, f]));
+
+/** Fontes de uma parte da ficha, na ordem em que ela cita. */
+export function fontesDaParte(s: Section): Fonte[] {
+  return (s.fontes ?? []).map((id) => BY_ID.get(id)).filter((f): f is Fonte => Boolean(f));
+}
+
+/** Origens de uma parte da ficha, sem repetir. */
+export function sectionOrigens(s: Section): Origem[] {
+  const found = new Set<Origem>(fontesDaParte(s).map(origemOf));
+  if (s.deducao) found.add('deducao');
+  return ORIGEM_ORDER.filter((o) => found.has(o));
 }
 
 const byEvidence = (a: Fonte, b: Fonte) => KIND_INFO[a.kind].rank - KIND_INFO[b.kind].rank || a.year - b.year;

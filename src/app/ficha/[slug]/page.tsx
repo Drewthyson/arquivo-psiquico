@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BasisTag, FichaCard } from '@/components/FichaCard';
+import { OrigemTag } from '@/components/OrigemTag';
 import { ACERVO_FICHAS, ALL_FICHAS, basisOf, getFicha, seloText, SYSTEM_BY_ID, toCard } from '@/lib/data/fichas';
-import { doiUrl, fontesPrincipais, KIND_INFO, shortCite } from '@/lib/data/fontes';
+import { doiUrl, fontesDaParte, fontesPrincipais, KIND_INFO, sectionOrigens, shortCite } from '@/lib/data/fontes';
 import { systemTone } from '@/lib/tone';
-import type { SystemId } from '@/lib/types';
+import type { Section, SystemId } from '@/lib/types';
 
 export const dynamicParams = false;
 
@@ -35,6 +36,24 @@ const TEST_FOR: Partial<Record<SystemId, { href: string; label: string }>> = {
   ap: { href: '/teste/ap', label: 'Fazer o teste de Psicosofia' },
   signos: { href: '/signo', label: 'Descobrir meu signo solar' },
 };
+
+/** De onde vem uma parte da ficha: a etiqueta e os links para a fonte. */
+function OrigemLine({ section }: { section: Section }) {
+  const origens = sectionOrigens(section);
+  if (!origens.length) return null;
+  return (
+    <p className="origem-line">
+      {origens.map((o) => (
+        <OrigemTag key={o} origem={o} />
+      ))}
+      {fontesDaParte(section).map((f) => (
+        <Link key={f.id} href={`/fontes#${f.id}`}>
+          {shortCite(f)}
+        </Link>
+      ))}
+    </p>
+  );
+}
 
 export default async function FichaPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -73,6 +92,7 @@ export default async function FichaPage({ params }: { params: Promise<{ slug: st
           {f.sections.map((s) => (
             <section key={s.heading} style={{ margin: '28px 0' }}>
               <h2>{s.heading}</h2>
+              <OrigemLine section={s} />
               {s.paragraphs?.map((p, i) => <p key={i}>{p}</p>)}
               {s.bullets && (
                 <ul>

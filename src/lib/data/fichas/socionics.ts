@@ -66,6 +66,7 @@ export const SOCIONICS_FICHAS: Ficha[] = SOCIONICS.map((s) => {
       { heading: 'Em resumo', paragraphs: [s.text] },
       {
         heading: 'As 8 funções no Modelo A',
+        fontes: ['sociotype'],
         bullets: modelA(s.code).map((el, i) => {
           const p = POSITIONS[i];
           return `${i + 1}ª · ${p.name} (${p.block}): ${ELEMENT_TEXT[el].name} (${el}). ${p.text[0].toUpperCase()}${p.text.slice(1)}.`;

@@ -39,13 +39,13 @@ teste não muda; mudam as frases e a versão.
 
 **Interfaces (produces):**
 - `type Origem = 'estudo' | 'autor' | 'site' | 'forum' | 'deducao'` em `types.ts`
-- `Section.origem?: { tipo: Origem; fontes: string[] }` (ids de `FONTES`; vazio só em `deducao`)
+- `Section.fontes?: string[]` (ids de `FONTES`) e `Section.deducao?: boolean`; a etiqueta sai da fonte, sem repetir o dado
 - `FonteKind` ganha `'forum'`; `ORIGEM_INFO: Record<Origem, { label: string; description: string }>`; `origemOf(f: Fonte): Origem`
 - `<OrigemTag origem={Origem} />`
 
 - [ ] Teste: `origemOf` devolve `estudo` para meta-análise, artigo, manual, livro e norma; `autor` para obra-original e divulgação; `site`; `forum`.
-- [ ] Teste: toda `Section.origem` cita fontes existentes; `deducao` pode não citar; site e fórum têm `role: 'teoria'`, endereço e nota.
-- [ ] Teste: a página de uma ficha com `origem` mostra a etiqueta e o link `/fontes#id`.
+- [ ] Teste: toda fonte citada em `Section.fontes` existe; site e fórum têm `role: 'teoria'`, endereço e nota.
+- [ ] Teste: a página de uma ficha com fonte mostra a etiqueta e o link `/fontes#id`.
 - [ ] Rodar e ver falhar; implementar; rodar e ver passar; commit.
 
 ### Task 2: Fichas dos 16 tipos
@@ -66,16 +66,16 @@ teste não muda; mudam as frases e a versão.
 
 **Files:** Modify `src/lib/data/fichas/funcoes.ts`. Test `tests/fichas-socionica.test.ts`.
 
-- [ ] Teste: cada função tem a parte "Como aparece na fala", com 4 ou mais exemplos nossos e origem `site`.
+- [ ] Teste: cada função tem a parte "Como aparece na fala", com 4 exemplos nossos e fonte do Wikisocion.
 - [ ] Rodar e ver falhar; implementar; rodar e ver passar; commit.
 
 ### Task 4: As 48 perguntas
 
 **Files:** Modify `src/lib/data/questions/socionics.ts`, `src/lib/modules.ts`, `supabase/schema.sql`. Test `tests/socionics.test.ts`.
 
-**Interfaces (produces):** `SOCIO_FONTES: Record<SocioElement, string[]>` (ids das fontes que basearam as frases de cada função).
+**Interfaces (produces):** `SOCIO_FONTES: string[]` (ids das fontes que basearam as frases).
 
-- [ ] Teste: versão de `modules.ts` igual à do `schema.sql`; `SOCIO_FONTES` cobre as 8 funções com fontes existentes.
+- [ ] Teste: versão de `modules.ts` igual à do `schema.sql`; `SOCIO_FONTES` cita fontes existentes.
 - [ ] Teste: frases de Si sem memória, tradição, costume ou rotina; os testes de equilíbrio atuais seguem valendo.
 - [ ] Teste: nenhuma das 96 frases repete uma do teste anterior.
 - [ ] Rodar e ver falhar; implementar; rodar e ver passar; commit.
