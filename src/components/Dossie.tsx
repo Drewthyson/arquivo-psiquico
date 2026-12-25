@@ -8,7 +8,14 @@ import type { ResultLabels } from '@/lib/data/labels';
 import { leituraSummaries } from '@/lib/leituras';
 import { MODULE_IDS, MODULES } from '@/lib/modules';
 import { fetchNorms } from '@/lib/norms-client';
-import { clearChoice, isPersistent, loadVerifiedResults, removeResult, retiredResults } from '@/lib/storage';
+import {
+  clearChoice,
+  isPersistent,
+  loadVerifiedResults,
+  outdatedResults,
+  removeResult,
+  retiredResults,
+} from '@/lib/storage';
 import { systemTone } from '@/lib/tone';
 import type { ContestModule, ModuleId, Norms, ResultsMap } from '@/lib/types';
 import { CertificateCard } from './CertificateCard';
@@ -65,6 +72,7 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
   const [norms, setNorms] = useState<Norms | null>(null);
   const [persist, setPersist] = useState(true);
   const [retired, setRetired] = useState<string[]>([]);
+  const [outdated, setOutdated] = useState<ModuleId[]>([]);
   const [notice, setNotice] = useState<{ revisado: boolean; chegou: boolean }>({ revisado: false, chegou: false });
 
   const reload = useCallback(() => setResults(loadVerifiedResults()), []);
@@ -73,6 +81,7 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
     reload();
     setPersist(isPersistent());
     setRetired(retiredResults());
+    setOutdated(outdatedResults());
     // Volta da página de revisão: /resultado?revisado=socionics(&chegou=1)#socionics
     const q = new URLSearchParams(window.location.search);
     setNotice({ revisado: isContestModule(q.get('revisado')), chegou: q.get('chegou') === '1' });
@@ -149,6 +158,18 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
           </p>
         </div>
       )}
+
+      {outdated
+        .filter((id) => !results[id])
+        .map((id) => (
+          <div key={id} className="notice notice-info">
+            <strong>O teste de {MODULES[id].short} mudou</strong>
+            <p>
+              As perguntas são outras, e o resultado antigo não vale para elas.{' '}
+              <Link href={`/teste/${id}`}>Fazer o teste novo</Link>
+            </p>
+          </div>
+        ))}
 
       {notice.revisado && (
         <div className="notice notice-info" role="status">

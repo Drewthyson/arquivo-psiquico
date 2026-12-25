@@ -1033,6 +1033,17 @@ export const FONTES: Fonte[] = [
     note: 'Lista de palavras e frases que a comunidade associa a cada função, em inglês. As frases das nossas fichas são outras, escritas em português.',
   },
   {
+    id: 'sakinorva-funcoes',
+    groups: ['socionics', 'funcoes'],
+    role: 'teoria',
+    kind: 'site',
+    authors: ['Sakinorva'],
+    year: 2026,
+    title: 'Cognitive Functions Test',
+    url: 'https://sakinorva.net/functions',
+    note: 'Teste de funções muito usado pela comunidade do MBTI, em inglês. Serviu de inspiração para o estilo das nossas perguntas: situações concretas, em linguagem simples. Nenhuma frase foi copiada ou traduzida, e lá as funções seguem o MBTI, com outros sentidos.',
+  },
+  {
     id: 'perfis-filatova',
     groups: ['socionics'],
     role: 'teoria',

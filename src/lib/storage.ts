@@ -142,6 +142,13 @@ export function retiredResults(): string[] {
     .map((id) => RETIRED_MODULES[id]);
 }
 
+/** Testes com resultado guardado neste navegador, mas feito com uma versão anterior das perguntas. */
+export function outdatedResults(): ModuleId[] {
+  const raw = readJson<Record<string, Partial<StoredResult> | null>>('results');
+  if (!raw || typeof raw !== 'object') return [];
+  return MODULE_IDS.filter((id) => typeof raw[id]?.version === 'string' && raw[id]?.version !== MODULES[id].version);
+}
+
 export function saveResult(result: StoredResult): boolean {
   const all = loadResults() as Record<string, StoredResult>;
   all[result.module] = result;

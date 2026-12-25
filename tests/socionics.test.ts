@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SOCIONICS } from '@/lib/data/fichas/socionics';
-import { SOCIO_ORDER, SOCIO_QUESTIONS } from '@/lib/data/questions/socionics';
+import { FONTES } from '@/lib/data/fontes';
+import { SOCIO_FONTES, SOCIO_ORDER, SOCIO_QUESTIONS } from '@/lib/data/questions/socionics';
 import { getItems } from '@/lib/modules';
 import { elementWeights, scoreSocionics, SOCIO_VALUES } from '@/lib/scoring/socionics';
 import { mulberry32, normalSampler } from '@/lib/scoring/stats';
@@ -133,6 +134,18 @@ describe('perguntas da Sociônica', () => {
     const texts = SOCIO_QUESTIONS.flatMap((q) => [q.a, q.b]).filter((x) => x.el === 'Se').map((x) => x.text);
     expect(texts).toHaveLength(12);
     for (const t of texts) expect(t).not.toMatch(/\bceder\b|cobrar|\bimpor\b|obrigar|mostrar firmeza/i);
+  });
+
+  it('Si é corpo e ambiente, e não a memória e o costume do MBTI', () => {
+    const texts = SOCIO_QUESTIONS.flatMap((q) => [q.a, q.b]).filter((x) => x.el === 'Si').map((x) => x.text);
+    expect(texts).toHaveLength(12);
+    for (const t of texts) expect(t).not.toMatch(/lembra|memória|costume|tradição|rotina|de sempre|antigament/i);
+  });
+
+  it('as fontes das perguntas existem na bibliografia', () => {
+    const ids = FONTES.map((f) => f.id);
+    expect(SOCIO_FONTES.length).toBeGreaterThan(0);
+    for (const id of SOCIO_FONTES) expect(ids).toContain(id);
   });
 
   it('cada pergunta do questionário sabe de que metade é', () => {
