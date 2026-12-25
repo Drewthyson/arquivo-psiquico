@@ -128,6 +128,13 @@ describe('perguntas da Sociônica', () => {
     }
   });
 
+  it('a força (Se) aparece como iniciativa e coragem, e não como dobrar os outros', () => {
+    // Se só soa como briga, quem tem Se forte foge da própria frase, e SLE e SEE quase não saem.
+    const texts = SOCIO_QUESTIONS.flatMap((q) => [q.a, q.b]).filter((x) => x.el === 'Se').map((x) => x.text);
+    expect(texts).toHaveLength(12);
+    for (const t of texts) expect(t).not.toMatch(/\bceder\b|cobrar|\bimpor\b|obrigar|mostrar firmeza/i);
+  });
+
   it('cada pergunta do questionário sabe de que metade é', () => {
     for (const item of getItems('socionics')) {
       expect(item).toMatchObject({ kind: 'bipolar', half: byId.get(item.id)!.half });

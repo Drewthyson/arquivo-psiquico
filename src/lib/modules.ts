@@ -34,7 +34,7 @@ export const RETIRED_MODULES: Record<string, string> = { mbti: 'MBTI' };
 export const MODULES: Record<ModuleId, ModuleDef> = {
   socionics: {
     id: 'socionics',
-    version: 'socionica-2',
+    version: 'socionica-3',
     title: 'Teste de Sociônica',
     short: 'Sociônica',
     minutes: 8,

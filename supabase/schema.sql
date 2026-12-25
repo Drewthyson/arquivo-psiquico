@@ -95,7 +95,7 @@ select
 from public.results r
 cross join lateral jsonb_each_text(r.answers -> 'socionics') a
 where r.research_consent
-  and r.modules -> 'socionics' ->> 'version' = 'socionica-2'
+  and r.modules -> 'socionics' ->> 'version' = 'socionica-3'
   and coalesce(r.quality ->> 'socionics', 'ok') <> 'baixa'
 group by a.key;
 

@@ -7,6 +7,7 @@ import type { SocioQuestion } from '../../types';
 // - As duas frases de um par devem ser igualmente atraentes: as duas boas, do mesmo tamanho, na mesma situação.
 // - Escolher uma frase não pode soar mais sensato ou mais maduro do que escolher a outra.
 // - Na força, a frase diz algo que a pessoa faz bem, e não algo gostoso: gostar é assunto da metade do valor.
+// - Se é iniciativa, disputa e coragem. Dobrar ou cobrar os outros afasta até quem tem Se forte.
 // Mudou uma frase? Mude a `version` do módulo em src/lib/modules.ts.
 export const SOCIO_QUESTIONS: SocioQuestion[] = [
   { id: 'sf01', half: 'forca', prompt: 'Pensando no futuro de um projeto, sai mais fácil…', a: { el: 'Ne', text: 'listar vários caminhos que ele ainda pode tomar' }, b: { el: 'Ni', text: 'sentir para onde ele está indo e quando vai virar' } },
@@ -15,15 +16,15 @@ export const SOCIO_QUESTIONS: SocioQuestion[] = [
   { id: 'sf04', half: 'forca', prompt: 'Para resolver um problema chato, sai mais fácil…', a: { el: 'Te', text: 'achar o jeito que funciona com menos trabalho' }, b: { el: 'Ne', text: 'inventar uma saída bem diferente das de sempre' } },
   { id: 'sf05', half: 'forca', prompt: 'Ao aprender um assunto novo, sai mais fácil…', a: { el: 'Ne', text: 'ligar o assunto a outros que parecem distantes' }, b: { el: 'Ti', text: 'organizar o assunto em partes que se encaixam' } },
   { id: 'sf06', half: 'forca', prompt: 'Ao conhecer alguém, sai mais fácil…', a: { el: 'Fi', text: 'perceber se dali pode sair uma relação de confiança' }, b: { el: 'Ne', text: 'perceber um talento que a pessoa nem sabe que tem' } },
-  { id: 'sf07', half: 'forca', prompt: 'Numa negociação difícil, sai mais fácil…', a: { el: 'Ni', text: 'reconhecer o momento certo de fazer a proposta' }, b: { el: 'Se', text: 'manter a posição até o outro lado ceder' } },
+  { id: 'sf07', half: 'forca', prompt: 'Numa negociação difícil, sai mais fácil…', a: { el: 'Ni', text: 'reconhecer o momento certo de fazer a proposta' }, b: { el: 'Se', text: 'perceber a força de cada lado e não se intimidar' } },
   { id: 'sf08', half: 'forca', prompt: 'Numa semana puxada, sai mais fácil…', a: { el: 'Ni', text: 'notar com antecedência o que vai acabar atrasando' }, b: { el: 'Si', text: 'notar a hora em que o corpo precisa de uma pausa' } },
   { id: 'sf09', half: 'forca', prompt: 'Antes de uma viagem, sai mais fácil…', a: { el: 'Ni', text: 'prever em que momento as coisas podem apertar' }, b: { el: 'Te', text: 'comparar preços e trajetos e ver o que compensa' } },
   { id: 'sf10', half: 'forca', prompt: 'Ao contar uma história, sai mais fácil…', a: { el: 'Fe', text: 'fazer as pessoas rirem ou se emocionarem junto' }, b: { el: 'Ni', text: 'mostrar como, aos poucos, uma coisa levou à outra' } },
   { id: 'sf11', half: 'forca', prompt: 'Quando uma amizade muda, sai mais fácil…', a: { el: 'Fi', text: 'perceber o que cada lado está sentindo pelo outro' }, b: { el: 'Ni', text: 'perceber que a mudança já vinha de muito tempo' } },
   { id: 'sf12', half: 'forca', prompt: 'Ao chegar a um lugar novo, sai mais fácil…', a: { el: 'Se', text: 'notar logo quem manda ali e garantir seu espaço' }, b: { el: 'Si', text: 'notar logo o que incomoda: luz, cheiro, barulho' } },
-  { id: 'sf13', half: 'forca', prompt: 'Quando alguém quebra uma regra, sai mais fácil…', a: { el: 'Se', text: 'cobrar na hora e fazer a regra ser cumprida' }, b: { el: 'Ti', text: 'explicar com clareza por que a regra existe' } },
+  { id: 'sf13', half: 'forca', prompt: 'Num jogo de tabuleiro, sai mais fácil…', a: { el: 'Se', text: 'partir para o ataque e tomar a dianteira' }, b: { el: 'Ti', text: 'entender a fundo como as regras se combinam' } },
   { id: 'sf14', half: 'forca', prompt: 'Com um grupo desanimado, sai mais fácil…', a: { el: 'Fe', text: 'levantar o astral com uma brincadeira ou uma fala' }, b: { el: 'Se', text: 'pôr as pessoas em movimento e ir na frente' } },
-  { id: 'sf15', half: 'forca', prompt: 'Quando alguém passa do limite, sai mais fácil…', a: { el: 'Se', text: 'responder na hora e mostrar firmeza' }, b: { el: 'Fi', text: 'medir a distância certa para manter da pessoa' } },
+  { id: 'sf15', half: 'forca', prompt: 'Quando alguém passa do limite, sai mais fácil…', a: { el: 'Se', text: 'dizer não na hora e defender o que é seu' }, b: { el: 'Fi', text: 'medir a distância certa para manter da pessoa' } },
   { id: 'sf16', half: 'forca', prompt: 'Arrumando um cômodo, sai mais fácil…', a: { el: 'Te', text: 'deixar o espaço prático, com tudo à mão' }, b: { el: 'Si', text: 'acertar as cores, as texturas e o aconchego' } },
   { id: 'sf17', half: 'forca', prompt: 'Fazendo uma receita nova, sai mais fácil…', a: { el: 'Si', text: 'acertar o ponto pelo cheiro, pela cor e pelo gosto' }, b: { el: 'Ti', text: 'entender por que cada passo vem naquela ordem' } },
   { id: 'sf18', half: 'forca', prompt: 'Recebendo visitas, sai mais fácil…', a: { el: 'Si', text: 'deixar comida, assento e temperatura no ponto' }, b: { el: 'Fe', text: 'animar a conversa e envolver todo mundo' } },
