@@ -13,6 +13,12 @@ const DRIFT = 0.12;
 /** Intensidades possíveis das preferências; ninguém sabe a da pessoa, então o cálculo faz a média. */
 const INTENSITIES = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6];
 
+/**
+ * Intensidade média (raiz da média dos quadrados) de quem usa a escala toda. Quem passa disso marca "com certeza" por
+ * jeito de responder, e não por preferir mais: o excesso é descontado, senão a chance mostrada passa do acerto.
+ */
+const TYPICAL_INTENSITY = 1.05;
+
 const ITEMS_PER_ELEMENT = 6;
 
 /** Elemento que nunca enfrenta o outro em cada metade (o par não informaria nada, ou informaria menos). */
@@ -85,15 +91,18 @@ function verdictOf(first: number, second: number): Verdict {
 
 export function scoreSocionics(answers: Answers, calibration: SocioCalibration | null = null): SocionicsSummary {
   const sums = { forca: vector(() => 0), valor: vector(() => 0) };
+  let squares = 0;
   for (const q of SOCIO_QUESTIONS) {
     const y = answerValue(q.id, answers[q.id], calibration);
     sums[q.half][q.a.el] += y;
     sums[q.half][q.b.el] -= y;
+    squares += y * y;
   }
+  const discount = Math.min(1, TYPICAL_INTENSITY / Math.sqrt(squares / SOCIO_QUESTIONS.length));
 
   const logs = MODEL.map((m) => {
     let fit = 0;
-    for (const half of HALVES) for (const el of SOCIO_ELEMENTS) fit += m.w[half][el] * sums[half][el];
+    for (const half of HALVES) for (const el of SOCIO_ELEMENTS) fit += m.w[half][el] * sums[half][el] * discount;
     return INTENSITIES.map((k) => k * fit - (k * k * m.norm) / 2);
   });
   const peak = Math.max(...logs.flat());

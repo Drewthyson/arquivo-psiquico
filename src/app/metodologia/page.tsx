@@ -247,6 +247,11 @@ export default function MetodologiaPage() {
           intensidade das suas preferências. Os 16 tipos começam com a mesma chance.
         </p>
         <p>
+          Algumas pessoas marcam “com certeza” em quase tudo. Isso costuma ser um jeito de responder, e não uma
+          preferência mais forte, então o cálculo desconta o que passa da intensidade de quem usa a escala toda. Sem esse
+          desconto, a chance mostrada passaria do acerto.
+        </p>
+        <p>
           O veredito é <em>claro</em> quando o primeiro tipo passa de 70%, <em>provável</em> quando passa de 45% e tem
           pelo menos o dobro do segundo, e <em>inconclusivo</em> nos outros casos. Em simulações nossas, em que a teoria
           está certa por definição, o tipo certo ficou em primeiro em cerca de dois terços das pessoas, e em mais de 90%
