@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getFicha } from '../src/lib/data/fichas';
 import { TIPOS_COMUNIDADE } from '../src/lib/data/fichas/socionics-comunidade';
-import { modelA, relationOf, RELATIONS, SOCIO_CODES, type RelationId } from '../src/lib/socionics';
+import { modelA, relationOf, RELATIONS, SOCIO_CODES, SOCIO_ELEMENTS, type RelationId } from '../src/lib/socionics';
 
 const section = (slug: string, heading: string) => getFicha(slug)!.sections.find((s) => s.heading === heading)!;
 
@@ -78,5 +78,26 @@ describe('relações entre tipos', () => {
     expect(relationOf('XXX', 'ILE')).toBeNull();
     expect(relationOf('ILE', 'XXX')).toBeNull();
     expect(relationOf('XXX', 'YYY')).toBeNull();
+  });
+});
+
+describe('fichas das 8 funções', () => {
+  it('cada função mostra como aparece na fala, com exemplos só dela', () => {
+    const all = SOCIO_ELEMENTS.flatMap((el) => {
+      const s = section(`funcao-${el.toLowerCase()}`, 'Como aparece na fala');
+      expect(s, el).toBeDefined();
+      expect(s.fontes, el).toContain('wikisocion-vocabulario');
+      expect(s.bullets, el).toHaveLength(4);
+      return s.bullets!;
+    });
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('todas as partes, fora o aviso final, dizem de onde vieram', () => {
+    for (const el of SOCIO_ELEMENTS) {
+      for (const s of getFicha(`funcao-${el.toLowerCase()}`)!.sections.filter((x) => x.heading !== 'Leia com cautela')) {
+        expect(s.fontes?.length, `${el} · ${s.heading}`).toBeGreaterThan(0);
+      }
+    }
   });
 });
