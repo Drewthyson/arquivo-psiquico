@@ -76,9 +76,12 @@ O arquivo `vercel.json` agenda uma chamada diária a `/api/health`, o que manté
 ## Editar perguntas ou o cálculo
 
 As perguntas ficam em `src/lib/data/questions/` e o cálculo em `src/lib/scoring/`.
-**Sempre que mudar perguntas ou cálculo, altere a `version` do módulo em `src/lib/modules.ts`.** Isso invalida
+**Sempre que mudar perguntas, altere a `version` do módulo em `src/lib/modules.ts`.** Isso invalida
 progresso e resultados antigos no navegador, em vez de misturar versões. Se for a Sociônica, troque também a versão
 na visão `socionics_norms` de `supabase/schema.sql`. Depois rode `npm test`.
+
+Se mudar só o cálculo e as respostas continuarem valendo, mantenha a `version`: o navegador refaz a conta a partir das
+respostas, e ninguém precisa refazer o teste. Links já salvos continuam mostrando o número do dia em que foram criados.
 
 ### Teste de Sociônica
 

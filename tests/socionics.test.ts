@@ -202,8 +202,11 @@ describe('cálculo da Sociônica', () => {
     expect(open / N).toBeGreaterThan(0.8);
   });
 
-  /** Pessoas simuladas segundo o modelo, com intensidades variadas. `pull` é a atração de cada pergunta pela frase A. */
-  function simulate(pull: Record<string, number>, calibrated: boolean, people = 1600) {
+  /**
+   * Pessoas simuladas segundo o modelo, com intensidades variadas. `pull` é a atração de cada pergunta pela frase A.
+   * `gain` é o jeito de responder: 1 usa a escala toda; muito alto marca sempre "com certeza", com as mesmas preferências.
+   */
+  function simulate(pull: Record<string, number>, calibrated: boolean, people = 1600, gain = 1) {
     const rng = mulberry32(21);
     const normal = normalSampler(rng);
     const crowd = Array.from({ length: people }, (_, i) => {
@@ -216,7 +219,7 @@ describe('cálculo da Sociônica', () => {
       for (const q of SOCIO_QUESTIONS) {
         const signal = k * (profile(code, q.half, q.a.el) - profile(code, q.half, q.b.el));
         const drift = own[q.half][q.a.el] - own[q.half][q.b.el];
-        answers[q.id] = toAnswer(signal + drift + (pull[q.id] ?? 0) + Math.sqrt(0.75) * normal());
+        answers[q.id] = toAnswer(gain * (signal + drift + (pull[q.id] ?? 0) + Math.sqrt(0.75) * normal()));
       }
       return { code, answers };
     });
@@ -252,6 +255,31 @@ describe('cálculo da Sociônica', () => {
     expect(r.confidence).toBeLessThanOrEqual(r.accuracy + 0.02);
     expect(r.accuracy - r.confidence).toBeLessThan(0.1);
     expect(r.clearAccuracy).toBeGreaterThan(0.88);
+  });
+
+  it.each([2, 1000])('usar mais as pontas da escala não infla a chance (%s vezes)', (gain) => {
+    const r = simulate({}, false, 1600, gain);
+    expect(r.accuracy).toBeGreaterThan(0.58);
+    expect(r.confidence).toBeLessThanOrEqual(r.accuracy + 0.02);
+    expect(r.clearAccuracy).toBeGreaterThan(0.87);
+  });
+
+  it('com as pontas e a calibração ligadas, a chance também não infla', () => {
+    const normal = normalSampler(mulberry32(5));
+    const pull = Object.fromEntries(SOCIO_QUESTIONS.map((q) => [q.id, 0.5 * normal()]));
+    const r = simulate(pull, true, 1600, 1000);
+    expect(r.confidence).toBeLessThanOrEqual(r.accuracy + 0.02);
+  });
+
+  it('marcar “com certeza” ao acaso quase nunca dá um tipo claro', () => {
+    const rng = mulberry32(3);
+    const N = 2000;
+    let clear = 0;
+    for (let i = 0; i < N; i++) {
+      const s = scoreSocionics(Object.fromEntries(SOCIO_QUESTIONS.map((q) => [q.id, rng() < 0.5 ? 0 : 3])));
+      if (s.verdict === 'claro') clear++;
+    }
+    expect(clear / N).toBeLessThan(0.02);
   });
 
   it('com frases soltas atraentes, ainda acerta sem calibrar', () => {
