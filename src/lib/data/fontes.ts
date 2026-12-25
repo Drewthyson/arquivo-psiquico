@@ -1,12 +1,12 @@
-// Bibliografia do site. Regras de seleção:
-// 1. Para dizer se uma teoria funciona, só contam estudos revisados por pares (de preferência
-//    meta-análises e revisões sistemáticas), manuais técnicos e normas profissionais.
-// 2. Obras dos criadores e livros de divulgação aparecem só para descrever o que a teoria diz —
-//    nunca como prova de que ela está certa.
+// Bibliografia do site. Regras:
+// 1. Qualquer fonte pode entrar: estudo, livro, site ou fórum. O que se exige é dizer de onde veio (a origem) e,
+//    na nota, o que foi lido. Fonte que não deu para abrir não entra como lida.
+// 2. O selo de A a E mede quanto a teoria foi testada, e só estudos mexem nele (`role: 'evidencia'`). O selo informa;
+//    ele não barra nenhum texto.
 // 3. Todo DOI foi conferido no Crossref; livros sem DOI foram conferidos em catálogos de bibliotecas ou livrarias.
 //    Quando um dado não pôde ser confirmado, a nota diz isso.
 
-import type { SystemId } from '../types';
+import type { Origem, Section, SystemId } from '../types';
 
 export const FONTES_CONFERIDAS_EM = 'dezembro de 2026';
 
@@ -22,6 +22,7 @@ export type FonteKind =
   | 'obra-original'
   | 'divulgacao'
   | 'site'
+  | 'forum'
   | 'norma';
 
 /** evidencia = testa a teoria · teoria = descreve o que a teoria diz · metodo = critérios e cálculo. */
@@ -63,8 +64,32 @@ export const KIND_INFO: Record<FonteKind, { label: string; rank: number }> = {
   'obra-original': { label: 'Obra do criador da teoria', rank: 6 },
   divulgacao: { label: 'Livro de divulgação', rank: 7 },
   site: { label: 'Site da comunidade', rank: 8 },
-  norma: { label: 'Norma profissional', rank: 9 },
+  forum: { label: 'Fórum', rank: 9 },
+  norma: { label: 'Norma profissional', rank: 10 },
 };
+
+export const ORIGEM_INFO: Record<Origem, { label: string; description: string }> = {
+  estudo: { label: 'Estudo', description: 'Pesquisa publicada, livro acadêmico, manual técnico ou norma. Só estudos mudam um selo.' },
+  autor: { label: 'Autor da teoria', description: 'Quem criou ou divulgou a teoria, em livro próprio. Conta o que a teoria diz.' },
+  site: { label: 'Site', description: 'Página escrita ou reunida pela comunidade. Conta como a teoria é entendida e usada hoje.' },
+  forum: { label: 'Fórum', description: 'Discussão entre pessoas interessadas no assunto. É relato e opinião, e pode mudar de um tópico para outro.' },
+  deducao: { label: 'Dedução nossa', description: 'Conclusão deste site a partir da teoria, sem uma fonte que diga exatamente isso.' },
+};
+
+export const ORIGEM_ORDER = Object.keys(ORIGEM_INFO) as Origem[];
+
+export function origemOf(f: Fonte): Origem {
+  switch (f.kind) {
+    case 'obra-original':
+    case 'divulgacao':
+      return 'autor';
+    case 'site':
+    case 'forum':
+      return f.kind;
+    default:
+      return 'estudo';
+  }
+}
 
 export const FONTES: Fonte[] = [
   // ------------------------------------------------------------ Critérios dos selos
@@ -981,8 +1006,94 @@ export const FONTES: Fonte[] = [
     authors: ['Wikisocion'],
     year: 2026,
     title: 'Dimensionality',
-    url: 'https://wikisocion.net/en/index.php/Dimensionality',
-    note: 'Atribui a dimensionalidade das funções a Aleksandr Bukalov, em 1989. É a ideia que o teste usa para prever a força de cada função. Conferido por trechos mostrados na busca, sem abrir a página.',
+    url: 'https://wikisocion.github.io/content/dimensionality.html',
+    note: 'Atribui a dimensionalidade das funções a socionistas de Kiev, entre eles Bukalov e Yermak. É a ideia que o teste usa para prever a força de cada função.',
+  },
+  {
+    id: 'wikisocion-elementos',
+    groups: ['funcoes', 'socionics'],
+    role: 'teoria',
+    kind: 'site',
+    authors: ['Wikisocion'],
+    year: 2026,
+    title: 'Information elements',
+    url: 'https://wikisocion.github.io/content/elements.html',
+    key: true,
+    note: 'Página de cada uma das oito funções, em inglês, com o que ela percebe e como aparece em cada posição do Modelo A. As perguntas do teste de Sociônica partem destas descrições.',
+  },
+  {
+    id: 'wikisocion-vocabulario',
+    groups: ['funcoes'],
+    role: 'teoria',
+    kind: 'site',
+    authors: ['Wikisocion'],
+    year: 2026,
+    title: 'Vocabulary',
+    url: 'https://wikisocion.github.io/content/vocabulary.html',
+    note: 'Lista de palavras e frases que a comunidade associa a cada função, em inglês. As frases das nossas fichas são outras, escritas em português.',
+  },
+  {
+    id: 'sakinorva-funcoes',
+    groups: ['socionics', 'funcoes'],
+    role: 'teoria',
+    kind: 'site',
+    authors: ['Sakinorva'],
+    year: 2026,
+    title: 'Cognitive Functions Test',
+    url: 'https://sakinorva.net/functions',
+    note: 'Teste de funções muito usado pela comunidade do MBTI, em inglês. Serviu de inspiração para o estilo das nossas perguntas: situações concretas, em linguagem simples. Nenhuma frase foi copiada ou traduzida, e lá as funções seguem o MBTI, com outros sentidos.',
+  },
+  {
+    id: 'perfis-filatova',
+    groups: ['socionics'],
+    role: 'teoria',
+    kind: 'site',
+    authors: ['Filatova, E. S.'],
+    short: 'Filatova, no Wikisocion',
+    year: 2026,
+    title: 'Socionics type descriptions by Filatova',
+    where: 'Wikisocion',
+    url: 'https://wikisocion.github.io/content/profile_filatova.html',
+    key: true,
+    note: 'Descrição dos 16 tipos, traduzida para o inglês pela comunidade. O ano é o da nossa leitura; a página não informa a data do original.',
+  },
+  {
+    id: 'perfis-gulenko',
+    groups: ['socionics'],
+    role: 'teoria',
+    kind: 'site',
+    authors: ['Gulenko, V. V.'],
+    short: 'Gulenko, no Wikisocion',
+    year: 2026,
+    title: 'Type profiles by Gulenko',
+    where: 'Wikisocion',
+    url: 'https://wikisocion.github.io/content/ILE_gulenko.html',
+    key: true,
+    note: 'Um perfil para cada tipo, em inglês, com texto geral e detalhado. O link abre o de ILE; os outros têm o mesmo endereço, com a sigla do tipo no lugar de ILE. O ano é o da nossa leitura.',
+  },
+  {
+    id: 'subtipos-meged-ovcharov',
+    groups: ['socionics'],
+    role: 'teoria',
+    kind: 'site',
+    authors: ['Meged, V.', 'Ovcharov, A.'],
+    short: 'Meged e Ovcharov, no Wikisocion',
+    year: 2026,
+    title: 'Subtypes',
+    where: 'Wikisocion',
+    url: 'https://wikisocion.github.io/content/ILE_subtypes.html',
+    note: 'Dois subtipos para cada tipo, em inglês. O link abre os de ILE; os outros têm o mesmo endereço, com a sigla do tipo no lugar de ILE. O ano é o da nossa leitura.',
+  },
+  {
+    id: 'wikisocion-relacoes',
+    groups: ['socionics'],
+    role: 'teoria',
+    kind: 'site',
+    authors: ['Wikisocion'],
+    year: 2026,
+    title: 'Intertype relations',
+    url: 'https://wikisocion.github.io/content/intertype.html',
+    note: 'Tabela das relações entre os 16 tipos e textos de vários autores sobre cada uma. É de lá o relato de R. K. Sedih sobre a relação de conflito.',
   },
 
   // ------------------------------------------------------------ Psicosofia
@@ -1074,6 +1185,20 @@ export function authorList(f: Fonte): string {
 
 export function doiUrl(doi: string): string {
   return `https://doi.org/${encodeURI(doi)}`;
+}
+
+const BY_ID = new Map(FONTES.map((f) => [f.id, f]));
+
+/** Fontes de uma parte da ficha, na ordem em que ela cita. */
+export function fontesDaParte(s: Section): Fonte[] {
+  return (s.fontes ?? []).map((id) => BY_ID.get(id)).filter((f): f is Fonte => Boolean(f));
+}
+
+/** Origens de uma parte da ficha, sem repetir. */
+export function sectionOrigens(s: Section): Origem[] {
+  const found = new Set<Origem>(fontesDaParte(s).map(origemOf));
+  if (s.deducao) found.add('deducao');
+  return ORIGEM_ORDER.filter((o) => found.has(o));
 }
 
 const byEvidence = (a: Fonte, b: Fonte) => KIND_INFO[a.kind].rank - KIND_INFO[b.kind].rank || a.year - b.year;

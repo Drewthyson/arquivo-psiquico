@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BasisTag } from '@/components/FichaCard';
+import { OrigemTag } from '@/components/OrigemTag';
+import { FONTES, ORIGEM_INFO, ORIGEM_ORDER } from '@/lib/data/fontes';
+import { SOCIO_FONTES } from '@/lib/data/questions/socionics';
 import { BASIS_INFO, BASIS_ORDER, SYSTEMS } from '@/lib/data/systems';
 import { getItems, MODULE_IDS, MODULES } from '@/lib/modules';
 
@@ -142,6 +145,22 @@ export default function MetodologiaPage() {
           Na prática: quando dois resultados parecerem se contradizer, dê mais peso ao sistema de selo mais alto. As
           justificativas e as referências de cada selo estão em <Link href="/fontes">Fontes</Link>.
         </p>
+        <h3 id="origem">De onde vem cada texto</h3>
+        <p>
+          O selo mede o quanto uma teoria foi testada. Ele não decide o que entra no site: quase nada em tipologia foi
+          testado a sério, então aceitamos também o que a comunidade escreve. Em troca, dizemos de onde cada coisa veio:
+        </p>
+        <ul>
+          {ORIGEM_ORDER.map((o) => (
+            <li key={o}>
+              <OrigemTag origem={o} /> {ORIGEM_INFO[o].description}
+            </li>
+          ))}
+        </ul>
+        <p>
+          Quando autores discordam, a ficha mostra as duas versões em vez de escolher uma. Hoje as etiquetas estão nas
+          fichas de Sociônica e de Funções; os outros sistemas ainda mostram só a lista de fontes no fim da ficha.
+        </p>
       </section>
 
       <section aria-labelledby="colofao">
@@ -206,8 +225,23 @@ export default function MetodologiaPage() {
           na mesma quantidade de cada lado. As duas frases foram escritas para serem igualmente boas.
         </p>
         <p>
+          As frases são nossas. Elas partem do que a comunidade diz de cada função, em{' '}
+          {FONTES.filter((f) => SOCIO_FONTES.includes(f.id)).map((f, i) => (
+            <span key={f.id}>
+              {i > 0 && ' · '}
+              <Link href={`/fontes#${f.id}`}>
+                {f.authors[0]}: {f.title}
+              </Link>
+            </span>
+          ))}
+          . O estilo, com situações concretas em linguagem simples, foi inspirado no{' '}
+          <Link href="/fontes#sakinorva-funcoes">teste do Sakinorva</Link>, muito usado pela comunidade do MBTI. Nenhuma
+          frase foi copiada ou traduzida de lá. Aqui, Si é corpo e conforto, e não a memória e o costume que o MBTI
+          descreve com a mesma sigla.
+        </p>
+        <p>
           Cada resposta vale de +1,5 a −1,5 conforme o lado e a intensidade. Para cada um dos 16 tipos, o Modelo A prevê
-          um conjunto de respostas: a força segue a dimensionalidade das funções (de 4 a 1, ideia de Aleksandr Bukalov),
+          um conjunto de respostas: a força segue a dimensionalidade das funções (de 4 a 1, ideia atribuída a Bukalov e Yermak),
           e o valor segue a quadra. A chance de um tipo é o quanto as suas respostas se parecem com a previsão dele. O
           cálculo aceita três dúvidas: o ruído de cada resposta, o quanto você foge do seu tipo em cada função e a
           intensidade das suas preferências. Os 16 tipos começam com a mesma chance.

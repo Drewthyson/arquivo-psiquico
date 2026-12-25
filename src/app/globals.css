@@ -1334,6 +1334,35 @@ section {
   border-style: dashed;
 }
 
+/* ---------------------------------------------------------------- Origem dos textos
+   Borda cheia para estudo e autor; tracejada para o que vem da comunidade ou de nós. */
+
+.origem {
+  background: none;
+  padding: 1px 8px;
+  margin-right: 6px;
+}
+
+.origem-site,
+.origem-forum,
+.origem-deducao {
+  border-style: dashed;
+}
+
+.origem-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: -4px 0 12px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.origem-line .origem {
+  margin-right: 0;
+}
+
 /* ---------------------------------------------------------------- Perguntas */
 
 .quiz {

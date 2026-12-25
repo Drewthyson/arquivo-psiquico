@@ -98,6 +98,41 @@ export function quadraOf(code: string): Quadra {
   return ne ? 'Delta' : 'Gama';
 }
 
+export type RelationId = 'dual' | 'ativacao' | 'espelho' | 'conflito';
+
+/** Relações mais citadas entre tipos. `at`: posições (0 a 7) que a Base e a Criativa do outro ocupam em você. */
+export const RELATIONS: Record<RelationId, { name: string; at: readonly [number, number]; text: string }> = {
+  dual: {
+    name: 'Dual',
+    at: [4, 5],
+    text: 'um é forte justamente no que o outro sente falta e recebe bem. A comunidade a considera a mais confortável.',
+  },
+  ativacao: {
+    name: 'Ativação',
+    at: [5, 4],
+    text: 'o começo é fácil e um anima o outro, mas o convívio longo cansa e pede pausas.',
+  },
+  espelho: {
+    name: 'Espelho',
+    at: [1, 0],
+    text: 'as mesmas forças em ordem trocada. Rende boa conversa e correção mútua, com menos intimidade.',
+  },
+  conflito: {
+    name: 'Conflito',
+    at: [3, 2],
+    text: 'o forte de um cai no ponto sensível do outro. Costuma ser descrita como a mais difícil.',
+  },
+};
+
+/** Relação entre dois tipos, ou null quando não é uma destas quatro. Vale nos dois sentidos. */
+export function relationOf(a: string, b: string): RelationId | null {
+  const mine = modelA(a);
+  const [base, creative] = modelA(b);
+  if (!mine.length || !base) return null;
+  const ids = Object.keys(RELATIONS) as RelationId[];
+  return ids.find((id) => mine[RELATIONS[id].at[0]] === base && mine[RELATIONS[id].at[1]] === creative) ?? null;
+}
+
 export interface Contrast {
   el: SocioElement;
   /** Posições (0 a 7) do elemento em cada tipo. */

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { BasisTag } from '@/components/FichaCard';
+import { OrigemTag } from '@/components/OrigemTag';
 import {
   authorList,
   doiUrl,
@@ -8,6 +9,9 @@ import {
   fontesListadasEm,
   fontesTambemEm,
   KIND_INFO,
+  ORIGEM_INFO,
+  ORIGEM_ORDER,
+  origemOf,
   shortCite,
   type Fonte,
   type FonteGroup,
@@ -17,15 +21,16 @@ import { BASIS_INFO, BASIS_ORDER, SYSTEMS } from '@/lib/data/systems';
 export const metadata: Metadata = {
   title: 'Fontes',
   description:
-    'Referências do site, organizadas por nível de evidência: o que cada teoria diz e o que a pesquisa revisada por pares encontrou.',
+    'Referências do site, com a origem de cada uma: o que a pesquisa encontrou, o que os autores escreveram e o que a comunidade conta.',
 };
 
 function Ref({ f }: { f: Fonte }) {
+  const origem = origemOf(f);
   return (
     <li id={f.id}>
-      <span className="tag" style={{ marginRight: 6 }}>
-        {KIND_INFO[f.kind].label}
-      </span>
+      <OrigemTag origem={origem} />
+      {/* Em site e fórum, a espécie repetiria a etiqueta. */}
+      {(origem === 'estudo' || origem === 'autor') && <em>{KIND_INFO[f.kind].label}: </em>}
       {authorList(f)} ({f.originalYear ? `${f.originalYear}/${f.year}` : f.year}). {f.title}.
       {f.where && <em> {f.where}.</em>}
       {f.doi && (
@@ -86,14 +91,21 @@ export default function FontesPage() {
         </div>
         <h1>Fontes</h1>
         <p>
-          Para dizer se uma teoria funciona, usamos só pesquisa revisada por pares — de preferência meta-análises e
-          revisões sistemáticas —, manuais técnicos e normas profissionais. As obras dos criadores de cada sistema
-          aparecem apenas para descrever o que a teoria diz, nunca como prova de que ela está certa. Todo DOI
-          foi conferido no Crossref; quando outro dado não pôde ser confirmado, a nota da referência diz.
+          Quase nada em tipologia foi testado a sério, e boa parte do que se sabe circula em sites e fóruns. Por isso
+          aceitamos qualquer fonte, com uma condição: dizer de onde ela veio. Cada referência traz uma etiqueta de
+          origem, que também aparece em cada parte das fichas de Sociônica e de Funções.
         </p>
+        <ul>
+          {ORIGEM_ORDER.map((o) => (
+            <li key={o}>
+              <OrigemTag origem={o} /> {ORIGEM_INFO[o].description}
+            </li>
+          ))}
+        </ul>
         <p>
-          Teorias mais antigas recebem selo mais alto quando o tempo trouxe testes independentes que as sustentam. Idade
-          sozinha não conta: a astrologia é o sistema mais antigo do site e foi testada sem sucesso.
+          O <strong>selo</strong> de A a E responde a outra pergunta: quanto a teoria foi testada por pesquisa
+          independente. Ele informa e não barra nenhum texto. Site, fórum e obra do criador não sobem selo, e idade
+          também não: a astrologia é o sistema mais antigo do site e foi testada sem sucesso.
         </p>
         <ul>
           {BASIS_ORDER.map((b) => (
@@ -108,6 +120,9 @@ export default function FontesPage() {
             </li>
           ))}
         </ul>
+        <p>
+          Todo DOI foi conferido no Crossref. Quando um dado não pôde ser confirmado, a nota da referência diz.
+        </p>
       </section>
 
       <section id="criterios">
@@ -140,7 +155,7 @@ export default function FontesPage() {
             )}
             {theory.length > 0 && (
               <>
-                <h3>De onde vem a teoria</h3>
+                <h3>O que a teoria e a comunidade dizem</h3>
                 <RefList items={theory} />
               </>
             )}

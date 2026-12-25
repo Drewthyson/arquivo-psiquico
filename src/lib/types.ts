@@ -24,12 +24,19 @@ export interface Section {
   heading: string;
   paragraphs?: string[];
   bullets?: string[];
+  /** Ids de `FONTES` em que esta parte se baseia; a página mostra a origem de cada uma. */
+  fontes?: string[];
+  /** Raciocínio nosso a partir da teoria, sem fonte que diga o mesmo. */
+  deducao?: boolean;
 }
 
 export interface Fact {
   label: string;
   value: string;
 }
+
+/** De onde vem um texto: diz o que o leitor pode esperar dele. Não muda o selo do sistema. */
+export type Origem = 'estudo' | 'autor' | 'site' | 'forum' | 'deducao';
 
 export interface Ficha {
   slug: string;

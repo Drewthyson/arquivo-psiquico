@@ -1,6 +1,7 @@
 import { SOCIONICS_BY_MBTI } from '../../mbti';
-import { ELEMENT_TEXT, modelA, POSITIONS } from '../../socionics';
-import type { Ficha } from '../../types';
+import { ELEMENT_TEXT, modelA, POSITIONS, relationOf, RELATIONS, type RelationId } from '../../socionics';
+import type { Ficha, SocioElement } from '../../types';
+import { TIPOS_COMUNIDADE } from './socionics-comunidade';
 
 interface SocioEntry {
   code: string;
@@ -46,7 +47,17 @@ export function socionicsEntry(code: string): SocioEntry | undefined {
   return SOCIONICS.find((s) => s.code === code);
 }
 
+/** Uma linha por relação: "Dual · SEI (Dumas): …". */
+function relationBullets(code: string): string[] {
+  return (Object.keys(RELATIONS) as RelationId[]).flatMap((id) =>
+    SOCIONICS.filter((x) => relationOf(code, x.code) === id).map(
+      (x) => `${RELATIONS[id].name} · ${x.code} (${x.nickname}): ${RELATIONS[id].text}`,
+    ),
+  );
+}
+
 export const SOCIONICS_FICHAS: Ficha[] = SOCIONICS.map((s) => {
+  const extra = TIPOS_COMUNIDADE[s.code];
   const mbti = MBTI_BY_SOCIONICS[s.code];
   const sameQuadra = SOCIONICS.filter((x) => x.quadra === s.quadra && x.code !== s.code);
   return {
@@ -63,13 +74,36 @@ export const SOCIONICS_FICHAS: Ficha[] = SOCIONICS.map((s) => {
       { label: 'MBTI pelas funções', value: mbti },
     ],
     sections: [
-      { heading: 'Em resumo', paragraphs: [s.text] },
+      { heading: 'Retrato', fontes: ['perfis-filatova', 'perfis-gulenko'], paragraphs: extra.retrato },
+      { heading: 'Sinais no dia a dia', fontes: ['perfis-gulenko', 'perfis-filatova'], bullets: extra.sinais },
+      {
+        heading: 'Onde os autores discordam',
+        fontes: ['perfis-filatova', 'perfis-gulenko', ...(extra.divergencia.includes('Meged') ? ['subtipos-meged-ovcharov'] : [])],
+        paragraphs: [extra.divergencia],
+      },
+      {
+        heading: 'Dois subtipos',
+        fontes: ['subtipos-meged-ovcharov'],
+        paragraphs: ['Meged e Ovcharov dividem cada tipo em dois, conforme a função que aparece mais: a Base ou a Criativa.'],
+        bullets: [s.base, s.creative].map(
+          (el, i) => `Reforço em ${ELEMENT_TEXT[el as SocioElement].name} (${el}): ${extra.subtipos[i]}`,
+        ),
+      },
       {
         heading: 'As 8 funções no Modelo A',
+        fontes: ['sociotype'],
         bullets: modelA(s.code).map((el, i) => {
           const p = POSITIONS[i];
           return `${i + 1}ª · ${p.name} (${p.block}): ${ELEMENT_TEXT[el].name} (${el}). ${p.text[0].toUpperCase()}${p.text.slice(1)}.`;
         }),
+      },
+      {
+        heading: 'Relações com outros tipos',
+        fontes: ['wikisocion-relacoes'],
+        bullets: relationBullets(s.code),
+        paragraphs: [
+          'São as quatro relações mais comentadas. Nem os autores concordam entre si: R. K. Sedih conta que, em anos de observação, quase não viu o conflito clássico e o põe no mesmo nível de conforto da ativação.',
+        ],
       },
       {
         heading: 'Sobre a correspondência com o MBTI',

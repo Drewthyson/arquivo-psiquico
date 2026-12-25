@@ -118,6 +118,16 @@ describe('resultados do teste antigo de MBTI', () => {
     expect(storage.loadProgress('socionics')).toBeNull();
   });
 
+  it('de uma versão anterior do teste: some da lista, e o site sabe avisar', async () => {
+    const { ap, socionics } = exampleResults();
+    const antigo = { ...socionics, version: 'socionica-3' };
+    const storage = await withSaved({ results: { socionics: antigo, ap, mbti: old } });
+    expect(Object.keys(storage.loadVerifiedResults())).toEqual(['ap']);
+    expect(storage.outdatedResults()).toEqual(['socionics']);
+    storage.saveResult(socionics as StoredResult);
+    expect(storage.outdatedResults()).toEqual([]);
+  });
+
   it('num arquivo exportado: importa o resto e diz o que ficou de fora', async () => {
     const storage = await withSaved({});
     const file = { app: 'arquivo-psiquico', format: 2, results: { mbti: old, ap: exampleResults().ap } };

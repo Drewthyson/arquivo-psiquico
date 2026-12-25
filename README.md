@@ -1,8 +1,8 @@
 # Gato Soquete · Arquivo Psíquico, Ed. #02
 
 Almanaque independente de tipologia — Big Five, Eneagrama, Sociônica, Psicosofia e Signos, nessa ordem de
-evidência científica — com **selo de evidência de A a E em cada ficha**, **fontes conferidas** (todo DOI checado no
-Crossref, com aviso quando outro dado não pôde ser confirmado) e **a probabilidade real de cada resultado**, em vez de rótulos com falsa certeza.
+evidência científica — com **selo de evidência de A a E em cada ficha**, **origem à vista em cada fonte** (estudo,
+autor da teoria, site, fórum ou dedução nossa; todo DOI checado no Crossref) e **a probabilidade real de cada resultado**, em vez de rótulos com falsa certeza.
 
 **No ar:** <https://arquivo-psiquico.vercel.app>
 
@@ -86,9 +86,17 @@ respostas, e ninguém precisa refazer o teste. Links já salvos continuam mostra
 ### Teste de Sociônica
 
 São 48 escolhas entre duas frases: metade sobre o que sai fácil, metade sobre o que pesa mais. O modelo (funções, posições
-e tipos) está em `src/lib/socionics.ts` e a conta em `src/lib/scoring/socionics.ts`. Quando 100 pessoas autorizarem o uso
+e tipos) está em `src/lib/socionics.ts` e a conta em `src/lib/scoring/socionics.ts`. As frases são nossas e partem das
+descrições da comunidade listadas em `SOCIO_FONTES`. Quando 100 pessoas autorizarem o uso
 das respostas, a calibração (`src/lib/calibration.ts`) entra sozinha. O teste de MBTI saiu do site e as fichas dele
 saíram da lista do acervo (`ACERVO_FICHAS`); as páginas abrem pelo resultado, que mostra o tipo equivalente.
+
+## Acrescentar uma fonte ou ampliar uma ficha
+
+Qualquer fonte pode entrar em `src/lib/data/fontes.ts`. O `kind` define a etiqueta de origem; site e fórum pedem `url`,
+`note` e `role: 'teoria'`, porque contam o que a comunidade diz e não mexem no selo. Na ficha, cada parte cita as suas
+fontes em `fontes` (ids) e marca `deducao: true` quando a conclusão é nossa. Os textos dos 16 tipos ficam em
+`src/lib/data/fichas/socionics-comunidade.ts`. Escreva com palavras próprias: nada de copiar ou traduzir trechos.
 
 ## Estrutura
 
