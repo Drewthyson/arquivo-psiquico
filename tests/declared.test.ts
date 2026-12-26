@@ -13,7 +13,7 @@ import {
   sanitizeDeclared,
 } from '../src/lib/declared';
 import { buildResult, getItems } from '../src/lib/modules';
-import { enneaAnswers, idealAnswers } from './contest-fixtures';
+import { apAnswers, enneaAnswers, idealAnswers } from './contest-fixtures';
 import type { Answers, ModuleId, StoredResult } from '../src/lib/types';
 
 // ---------------------------------------------------------------- localStorage em memória
@@ -240,28 +240,21 @@ describe('palpite: comparação com o resultado', () => {
     expect(declaredComparison(stored('eneagrama', ans, '8'))!.instinct).toBeUndefined();
   });
 
-  it('Psicosofia: com tudo na 1ª posição, nunca lista o aspecto que o palpite põe em 1º', () => {
-    const r = stored('ap', answersFor('ap', 1), 'FELV');
-    const c = declaredComparison(r)!;
-    expect(c.against.length).toBeLessThanOrEqual(3);
-    for (const a of c.against) {
-      const q = AP_QUESTIONS.find((x) => x.id === a.id)!;
-      expect(q.aspect).not.toBe('F');
-      expect(a.answer).toBe(q.options[0]);
-      expect(a.text).toBe(q.prompt);
-    }
-  });
-
   it('Psicosofia: respostas que seguem VLEF contra o palpite FELV', () => {
-    const pos = { V: 1, L: 2, E: 3, F: 4 } as const;
-    const ans: Answers = Object.fromEntries(AP_QUESTIONS.map((q) => [q.id, pos[q.aspect]]));
-    const r = stored('ap', ans, 'FELV');
+    const r = stored('ap', apAnswers('VLEF'), 'FELV');
     expect((r.summary as { top: unknown }).top).toBe('VLEF');
     const c = declaredComparison(r)!;
     expect(c.agrees).toBe(false);
     expect(c.against).toHaveLength(3);
-    // V (1ª → palpite 4ª) e F (4ª → palpite 1ª) distam 3 posições; L e E distam 1.
-    for (const a of c.against) expect(['V', 'F']).toContain(AP_QUESTIONS.find((x) => x.id === a.id)!.aspect);
+    for (const a of c.against) {
+      const q = AP_QUESTIONS.find((x) => x.id === a.id)!;
+      const v = r.answers[q.id];
+      const [mine, other] = v < 2 ? [q.a, q.b] : [q.b, q.a];
+      // Escolheu a área que o VLEF põe nesta posição, contra a que o palpite põe.
+      expect([mine.target, other.target]).toEqual(['VLEF'[q.pos - 1], 'FELV'[q.pos - 1]]);
+      expect(a.text).toBe(`${q.prompt.slice(0, -1)} ${mine.text}`);
+      expect(a.answer).toBe('com certeza');
+    }
   });
 
   it('Sociônica: palpite empatado em 1º lugar concorda', () => {

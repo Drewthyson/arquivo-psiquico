@@ -1,13 +1,18 @@
 import { AP_QUESTIONS } from '../data/questions/ap';
-import type { Answers, ApAspect, ApSummary } from '../types';
-import { dirichletSample, mulberry32, normalSampler, permutations, round, seedFromAnswers, tallyToRanking } from './stats';
+import type { Answers, ApAspect, ApPosition, ApSummary } from '../types';
 import { verdictFor } from './eneagrama';
+import { fitPairs, pullToward, unsureShare } from './pairs';
+import { mulberry32, normalSampler, permutations, round, seedFromAnswers, tallyToRanking } from './stats';
 
 export const AP_ASPECTS: ApAspect[] = ['V', 'L', 'E', 'F'];
 
-/** Prior de Jeffreys (0,5) por posição: neutro e pouco informativo. */
-const PRIOR = 0.5;
-const DRAWS = 5000;
+export const AP_POSITIONS: ApPosition[] = [1, 2, 3, 4];
+
+/** Freio da conta (ver `fitPairs`), acertado com pessoas simuladas nos testes. */
+const PRIOR_TIES = 6;
+const DRAWS = 6000;
+
+const BY_POSITION = AP_POSITIONS.map((pos) => AP_QUESTIONS.filter((q) => q.pos === pos));
 
 /** As 24 maneiras de distribuir as posições 1–4 entre V, L, E, F. */
 const ASSIGNMENTS: number[][] = permutations([0, 1, 2, 3]); // ASSIGNMENTS[k][aspectIndex] = posição (0–3)
@@ -31,54 +36,40 @@ export function positionsOf(code: string): Record<ApAspect, number> {
 }
 
 export function scoreAp(answers: Answers): ApSummary {
-  const counts = { V: [0, 0, 0, 0], L: [0, 0, 0, 0], E: [0, 0, 0, 0], F: [0, 0, 0, 0] } as ApSummary['counts'];
-  for (const q of AP_QUESTIONS) {
-    const pos = answers[q.id]; // 1–4
-    counts[q.aspect][pos - 1]++;
-  }
+  // Em cada posição, quanto cada área puxa quando comparada com as outras na mesma atitude.
+  const fits = BY_POSITION.map((qs) => fitPairs(AP_ASPECTS, qs, answers, PRIOR_TIES));
 
-  // Modelo: para cada aspecto, θ ~ Dirichlet(prior + contagens).
-  // Em cada sorteio escolhemos a distribuição de posições mais verossímil (uma posição por aspecto).
+  // Monte Carlo reproduzível: em cada cenário plausível, a melhor ordem entre as 24 (cada área numa posição só).
   const rng = mulberry32(seedFromAnswers('ap', answers));
   const normal = normalSampler(rng);
-  const tally = new Map<string, number>();
+  const wins = new Array<number>(ASSIGNMENTS.length).fill(0);
   for (let d = 0; d < DRAWS; d++) {
-    const logTheta = AP_ASPECTS.map((a) =>
-      dirichletSample(
-        counts[a].map((c) => c + PRIOR),
-        rng,
-        normal,
-      ).map((x) => Math.log(Math.max(x, 1e-12))),
-    );
+    const drawn = fits.map((f) => f.pull.map((x) => x + f.se * normal())); // drawn[posição][área]
     let best = 0;
     let bestScore = -Infinity;
     for (let k = 0; k < ASSIGNMENTS.length; k++) {
       const asg = ASSIGNMENTS[k];
-      const score = logTheta[0][asg[0]] + logTheta[1][asg[1]] + logTheta[2][asg[2]] + logTheta[3][asg[3]];
+      const score = drawn[asg[0]][0] + drawn[asg[1]][1] + drawn[asg[2]][2] + drawn[asg[3]][3];
       if (score > bestScore) {
         bestScore = score;
         best = k;
       }
     }
-    const code = apCode(ASSIGNMENTS[best]);
-    tally.set(code, (tally.get(code) ?? 0) + 1);
+    wins[best]++;
   }
-  // Garante que os 24 tipos apareçam (mesmo com probabilidade ~0).
-  for (const asg of ASSIGNMENTS) {
-    const code = apCode(asg);
-    if (!tally.has(code)) tally.set(code, 0);
-  }
+  // Os 24 tipos aparecem sempre, mesmo com chance perto de zero.
+  const tally = new Map(ASSIGNMENTS.map((asg, k) => [apCode(asg), wins[k]]));
   const ranking = tallyToRanking(tally, DRAWS).map((r) => ({ code: r.code, p: round(r.p, 4) }));
 
-  const total = AP_QUESTIONS.length;
-  const favorable = AP_ASPECTS.reduce((s, a) => s + counts[a][0] + counts[a][1], 0);
+  const won = (a: ApAspect) =>
+    BY_POSITION.map((qs) => qs.filter((q) => pullToward(q, answers[q.id], a) > 0).length) as [number, number, number, number];
 
   return {
     ranking,
     top: ranking[0].code,
     topP: ranking[0].p,
     verdict: verdictFor(ranking[0].p),
-    counts,
-    desirability: round(favorable / total),
+    counts: { V: won('V'), L: won('L'), E: won('E'), F: won('F') },
+    unsure: round(unsureShare(AP_QUESTIONS, answers)),
   };
 }

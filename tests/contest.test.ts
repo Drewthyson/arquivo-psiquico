@@ -30,6 +30,7 @@ import { ENNEA_QUESTIONS } from '../src/lib/data/questions/eneagrama';
 import { SOCIO_QUESTIONS } from '../src/lib/data/questions/socionics';
 import { getItems } from '../src/lib/modules';
 import type { Leitura } from '../src/lib/leituras';
+import { AP_QUESTIONS } from '../src/lib/data/questions/ap';
 import { AP_VLEF, ENNEA_SP8, idealAnswers, SOCIO_LSI, T0, T1 } from './contest-fixtures';
 
 const ids = SOCIO_QUESTIONS.map((q) => q.id);
@@ -73,7 +74,7 @@ describe('contestação: respostas que empurraram', () => {
     );
     expect(partItems(ENNEA_SP8, 'tipo')).toHaveLength(36);
     expect(partItems(ENNEA_SP8, 'instinto')).toHaveLength(12);
-    expect(partItems(AP_VLEF, 'ordem')).toHaveLength(16);
+    expect(partItems(AP_VLEF, 'ordem')).toHaveLength(48);
   });
 
   it('towardItems da Sociônica: respostas que aproximam do tipo, no máximo 6, maior peso primeiro', () => {
@@ -115,8 +116,12 @@ describe('contestação: respostas que empurraram', () => {
   it('towardItems da Psicosofia: todos coincidem com a ordem oficial', () => {
     const t = towardItems(AP_VLEF, 'ordem');
     expect(t).toHaveLength(6);
-    expect(t.every((i) => i.weight === 4)).toBe(true);
-    expect(t[0].options.map((o) => o.value)).toEqual([1, 2, 3, 4]);
+    expect(t.every((i) => i.weight === 2)).toBe(true);
+    for (const i of t) {
+      const q = AP_QUESTIONS.find((x) => x.id === i.id)!;
+      expect([q.a.target, q.b.target]).toContain('VLEF'[q.pos - 1]);
+    }
+    expect(t[0].options.map((o) => o.value)).toEqual([0, 1, 2, 3, 4]);
   });
 
   it('rótulos das opções: os pares mostram a frase, e “Não sei” fica sem frase', () => {
@@ -135,7 +140,6 @@ describe('contestação: respostas que empurraram', () => {
     expect(naturalPick('bipolar', 2)).toBe(2);
     expect(naturalPick('pair', 4)).toBe(4);
     expect(naturalPick('likert', 4)).toBe(3);
-    expect(naturalPick('choice', 1)).toBe(0);
   });
 });
 

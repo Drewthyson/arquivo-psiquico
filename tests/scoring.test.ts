@@ -1,19 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { buildResult, getItems, MODULE_IDS, validateAnswers } from '../src/lib/modules';
-import { scoreAp } from '../src/lib/scoring/ap';
 import { scoreBigFive } from '../src/lib/scoring/bigfive';
 import { scoreEnneagram } from '../src/lib/scoring/eneagrama';
 import { functionStack, SOCIONICS_BY_MBTI } from '../src/lib/mbti';
 import { mulberry32, normCdf } from '../src/lib/scoring/stats';
 import { BIGFIVE_QUESTIONS } from '../src/lib/data/questions/bigfive';
-import { AP_QUESTIONS } from '../src/lib/data/questions/ap';
 import type { Answers, ModuleId } from '../src/lib/types';
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
 function randomAnswers(id: ModuleId, seed: number): Answers {
   const rng = mulberry32(seed);
-  const range: Record<ModuleId, [number, number]> = { socionics: [0, 3], bigfive: [1, 5], eneagrama: [0, 4], ap: [1, 4] };
+  const range: Record<ModuleId, [number, number]> = { socionics: [0, 3], bigfive: [1, 5], eneagrama: [0, 4], ap: [0, 4] };
   const [lo, hi] = range[id];
   const out: Answers = {};
   for (const item of getItems(id)) out[item.id] = lo + Math.floor(rng() * (hi - lo + 1));
@@ -88,28 +86,6 @@ describe('Eneagrama', () => {
     expect(sum(r1.types.map((t) => t.p))).toBeCloseTo(1, 2);
     expect(sum(r1.instincts.map((t) => t.p))).toBeCloseTo(1, 2);
     expect(sum(r1.stacks.map((t) => t.p))).toBeCloseTo(1, 2);
-  });
-});
-
-describe('Psicosofia (AP)', () => {
-  it('padrão nítido recupera o tipo', () => {
-    // V=1, L=2, F=3, E=4  →  VLFE
-    const pos: Record<string, number> = { V: 1, L: 2, F: 3, E: 4 };
-    const a: Answers = {};
-    for (const q of AP_QUESTIONS) a[q.id] = pos[q.aspect];
-    const r = scoreAp(a);
-    expect(r.top).toBe('VLFE');
-    expect(r.ranking).toHaveLength(24);
-    expect(sum(r.ranking.map((x) => x.p))).toBeCloseTo(1, 2);
-  });
-
-  it('escolher só a 1ª posição em tudo gera alerta de autoimagem e baixa certeza', () => {
-    const a: Answers = {};
-    for (const q of AP_QUESTIONS) a[q.id] = 1;
-    const r = scoreAp(a);
-    expect(r.verdict).toBe('inconclusivo');
-    const res = buildResult('ap', a, {}, {});
-    expect(res.quality.flags.map((f) => f.code)).toContain('autoimagem');
   });
 });
 

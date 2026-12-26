@@ -86,32 +86,31 @@ export type Instinct = 'sp' | 'so' | 'sx';
 /** Tipo ou instinto que uma frase representa. */
 export type EnneaTarget = EnneaType | Instinct;
 
-/** Escolha entre dois motivos, cada um de um tipo ou de um instinto. */
-export interface EnneaQuestion {
+/** Escolha entre duas frases que completam a mesma situação, cada uma a favor de um alvo. */
+export interface PairQuestion<T> {
   id: string;
   prompt: string;
-  a: { target: EnneaTarget; text: string };
-  b: { target: EnneaTarget; text: string };
+  a: { target: T; text: string };
+  b: { target: T; text: string };
 }
+
+/** Escolha entre dois motivos, cada um de um tipo ou de um instinto. */
+export type EnneaQuestion = PairQuestion<EnneaTarget>;
 
 export type ApAspect = 'V' | 'L' | 'E' | 'F';
 
-/** Cada opção corresponde a uma posição (1ª a 4ª) do aspecto. */
-export interface ApQuestion {
-  id: string;
-  aspect: ApAspect;
-  prompt: string;
-  /** options[0] = 1ª posição … options[3] = 4ª posição */
-  options: [string, string, string, string];
-}
+/** Lugar de uma área na ordem do tipo. */
+export type ApPosition = 1 | 2 | 3 | 4;
+
+/** Escolha entre duas áreas na mesma atitude, a da posição `pos`. */
+export type ApQuestion = PairQuestion<ApAspect> & { pos: ApPosition };
 
 // ---------------------------------------------------------------- Questionário genérico
 
 export type QuizItem =
   | { kind: 'bipolar'; id: string; half: SocioHalf; prompt: string; a: string; b: string }
   | { kind: 'pair'; id: string; prompt: string; a: string; b: string }
-  | { kind: 'likert'; id: string; text: string; part?: string }
-  | { kind: 'choice'; id: string; prompt: string; options: { value: number; text: string }[] };
+  | { kind: 'likert'; id: string; text: string; part?: string };
 
 export type Answers = Record<string, number>;
 
@@ -216,10 +215,10 @@ export interface ApSummary {
   top: string;
   topP: number;
   verdict: Verdict;
-  /** Quantas vezes cada posição (1ª–4ª) foi escolhida em cada aspecto. */
+  /** Quantas das 6 comparações de cada posição (1ª–4ª) a área ganhou. */
   counts: Record<ApAspect, [number, number, number, number]>;
-  /** Fração de escolhas nas posições 1 e 2 (autoimagem favorável). */
-  desirability: number;
+  /** Fração de respostas "Não sei", de 0 a 1. */
+  unsure: number;
 }
 
 export interface SummaryByModule {

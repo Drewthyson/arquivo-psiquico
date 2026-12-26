@@ -15,16 +15,17 @@ import { ENNEA_QUESTIONS } from './data/questions/eneagrama';
 import { SOCIO_QUESTIONS } from './data/questions/socionics';
 import { leiturasFor, leituraSummaries, topsOf, type Leitura, type LeituraSystem } from './leituras';
 import { buildResult, getItems, validateAnswers } from './modules';
-import { positionsOf } from './scoring/ap';
-import { pullToward } from './scoring/eneagrama';
+import { pullToward } from './scoring/pairs';
 import { answerValue, elementWeights } from './scoring/socionics';
 import { mbtiOf } from './socionics';
 import type {
   Answers,
+  ApAspect,
   ApSummary,
   ContestModule,
   ContestPart,
   EnneaSummary,
+  EnneaTarget,
   ModuleId,
   ModuleResult,
   QuizItem,
@@ -110,8 +111,7 @@ function optionsOf(item: QuizItem): { value: number; label: string }[] {
       label: side ? `${label}: ${side === 'A' ? item.a : item.b}` : label,
     }));
   }
-  if (item.kind === 'likert') return LIKERT_LABELS.map((label, i) => ({ value: i + 1, label }));
-  return item.options.map((o) => ({ value: o.value, label: o.text }));
+  return LIKERT_LABELS.map((label, i) => ({ value: i + 1, label }));
 }
 
 /** Peso de cada pergunta da parte (undefined = a pergunta não pertence à parte). */
@@ -133,15 +133,15 @@ function weightFn(r: StoredResult, part: ContestPart): ((id: string, v: number) 
     const byId = new Map(ENNEA_QUESTIONS.map((x) => [x.id, x]));
     return (id, v) => {
       const q = byId.get(id);
-      return q && typeof q.a.target === typeof target ? pullToward(q, v, target) : undefined;
+      return q && typeof q.a.target === typeof target ? pullToward<EnneaTarget>(q, v, target) : undefined;
     };
   }
   if (r.module === 'ap' && part === 'ordem') {
-    const pos = positionsOf(official);
-    const aspects = new Map(AP_QUESTIONS.map((x) => [x.id, x.aspect]));
+    const byId = new Map(AP_QUESTIONS.map((x) => [x.id, x]));
     return (id, v) => {
-      const a = aspects.get(id);
-      return a ? 4 - Math.abs(v - pos[a]) : undefined;
+      const q = byId.get(id);
+      // Conta a favor quando a área escolhida é a que o tipo põe naquela posição.
+      return q ? pullToward(q, v, official[q.pos - 1] as ApAspect) : undefined;
     };
   }
   return null;

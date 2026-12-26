@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BasisTag } from '@/components/FichaCard';
 import { OrigemTag } from '@/components/OrigemTag';
 import { FONTES, ORIGEM_INFO, ORIGEM_ORDER } from '@/lib/data/fontes';
+import { AP_FONTES } from '@/lib/data/questions/ap';
 import { ENNEA_FONTES } from '@/lib/data/questions/eneagrama';
 import { SOCIO_FONTES } from '@/lib/data/questions/socionics';
 import { BASIS_INFO, BASIS_ORDER, SYSTEMS } from '@/lib/data/systems';
@@ -119,8 +120,8 @@ export default function MetodologiaPage() {
           </li>
           <li>
             <strong>Mesmas perguntas para todo mundo.</strong> O conjunto de perguntas é fixo em cada versão. Só a
-            posição das frases (Sociônica e Eneagrama) e das reações (Psicosofia) é embaralhada na tela, de forma
-            estável, para reduzir vícios de posição; as escalas de concordância ficam sempre na mesma ordem.
+            posição das duas frases (Sociônica, Eneagrama e Psicosofia) é embaralhada na tela, de forma estável, para
+            reduzir vícios de posição; as escalas de concordância ficam sempre na mesma ordem.
           </li>
           <li>
             <strong>Reprodutível.</strong> As mesmas respostas geram sempre o mesmo resultado — inclusive as simulações,
@@ -299,12 +300,32 @@ export default function MetodologiaPage() {
       </section>
 
       <section>
-        <h2>Psicosofia ({getItems('ap').length} situações)</h2>
+        <h2>Psicosofia ({getItems('ap').length} pares)</h2>
         <p>
-          Cada situação tem quatro reações, cada uma típica de uma posição (1ª a 4ª) de um aspecto. Contamos as escolhas
-          por aspecto e estimamos, com um modelo Dirichlet (prior de Jeffreys, 1946), a probabilidade de cada posição. Como cada
-          tipo exige uma posição diferente para cada aspecto, sorteamos 5.000 cenários e, em cada um, escolhemos a
-          combinação de posições mais verossímil entre as 24 possíveis.
+          A Psicosofia põe quatro áreas da vida em ordem: <strong>Vontade</strong>, <strong>Lógica</strong>,{' '}
+          <strong>Emoção</strong> e <strong>Física</strong>. Cada lugar da ordem tem uma atitude. Na 1ª posição a pessoa é
+          firme e dispensa conselho; na 2ª, gosta de trocar e de cuidar dos outros; na 3ª, é sensível e se cobra; na 4ª, dá
+          pouca importância e deixa com os outros.
+        </p>
+        <p>
+          Cada pergunta traz <strong>a mesma atitude em duas áreas diferentes</strong>, e você marca em qual ela combina
+          mais com você ou responde “Não sei”. Assim, quem gosta de parecer firme ou evita o que soa frágil faz isso dos
+          dois lados, e a escolha continua dizendo algo. Cada atitude compara cada par de áreas duas vezes, uma de cada
+          lado.
+        </p>
+        <p>
+          As frases são nossas. O sentido de cada atitude e de cada área segue <FonteLinks ids={AP_FONTES} />. Nenhuma frase
+          foi copiada ou traduzida de outro teste.
+        </p>
+        <p>
+          A conta é a mesma do Eneagrama, feita uma vez para cada atitude. Como cada área fica num lugar só, sorteamos 6.000
+          cenários plausíveis e, em cada um, escolhemos a melhor entre as 24 ordens possíveis.
+        </p>
+        <p>
+          Também aqui conferimos com milhares de pessoas inventadas pelo computador. A chance mostrada ficou perto da taxa
+          de acerto, com até 5 pontos a mais no pior caso, que é o de quem responde “Com certeza” em quase tudo. Um
+          resultado “claro” acertou de 5 a 9 vezes em cada 10, conforme o jeito de responder. Isso testa a nossa conta, e não
+          a Psicosofia.
         </p>
       </section>
 
@@ -320,17 +341,14 @@ export default function MetodologiaPage() {
           </li>
           <li>
             <strong>Padrão repetitivo:</strong> mesma posição de botão quase sempre, ou longas sequências iguais. Como a
-            ordem das opções na tela é embaralhada, clicar sempre no mesmo lugar não produz um resultado coerente — e o
+            posição das frases na tela é embaralhada, clicar sempre no mesmo lugar não produz um resultado coerente — e o
             site avisa.
           </li>
           <li>
             <strong>Aquiescência (Big Five):</strong> concordar com frases opostas do mesmo traço (Paulhus, 1991).
           </li>
           <li>
-            <strong>Pouca diferenciação (Eneagrama):</strong> “Não sei” em 4 de cada 10 perguntas ou mais.
-          </li>
-          <li>
-            <strong>Autoimagem (Psicosofia):</strong> escolher quase sempre as reações mais “confiantes”.
+            <strong>Pouca diferenciação (Eneagrama e Psicosofia):</strong> “Não sei” em 4 de cada 10 perguntas ou mais.
           </li>
         </ul>
         <p>

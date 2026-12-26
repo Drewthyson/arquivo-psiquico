@@ -1,7 +1,6 @@
 import { ENNEA_QUESTIONS } from '../data/questions/eneagrama';
 import type {
   Answers,
-  EnneaQuestion,
   EnneaSummary,
   EnneaTarget,
   EnneaType,
@@ -9,57 +8,18 @@ import type {
   Instinct,
   Verdict,
 } from '../types';
+import { fitPairs, unsureShare } from './pairs';
 import { mulberry32, normCdf, normalSampler, round, seedFromAnswers } from './stats';
 
 export const ENNEA_TYPES: EnneaType[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 export const INSTINCTS: Instinct[] = ['sp', 'so', 'sx'];
 
-/** Resposta de 0 ("com certeza a frase A") a 4 ("com certeza a frase B"), a favor da frase A. O meio é "Não sei". */
-export const PAIR_VALUES = [2, 1, 0, -1, -2] as const;
-/** Valor guardado de "Não sei". */
-export const UNSURE = 2;
-
-/** Menor incerteza por resposta: ninguém responde sem ruído nenhum. */
-const NOISE_FLOOR = 0.6;
-/**
- * Freio: a conta começa como se cada tipo já tivesse 4 empates. Com poucos pares por tipo, o primeiro lugar sai em
- * parte por sorte, e sem isso a chance mostrada passaria do acerto (ver o teste com pessoas simuladas).
- */
+/** Freio da conta (ver `fitPairs`), acertado com pessoas simuladas nos testes. */
 const PRIOR_TIES = 4;
 const DRAWS = 6000;
 
 const TYPE_QUESTIONS = ENNEA_QUESTIONS.filter((q) => typeof q.a.target === 'number');
 const INSTINCT_QUESTIONS = ENNEA_QUESTIONS.filter((q) => typeof q.a.target === 'string');
-
-/** Quanto a resposta favorece um alvo: positivo a favor, negativo contra, zero se o par não o envolve. */
-export function pullToward(q: EnneaQuestion, value: number, target: EnneaTarget): number {
-  if (q.a.target === target) return PAIR_VALUES[value];
-  if (q.b.target === target) return 0 - PAIR_VALUES[value];
-  return 0;
-}
-
-/**
- * Quanto cada alvo puxa, e a incerteza disso.
- *
- * O modelo é resposta = puxão de A − puxão de B + ruído. Como cada alvo enfrenta todos os outros o mesmo número de
- * vezes, a melhor estimativa é a soma dos pontos dele dividida por `n` (alvos × encontros por par). O ruído sai do
- * que sobra: respostas que se contradizem aumentam a incerteza.
- */
-export function fitPairs(
-  targets: readonly EnneaTarget[],
-  questions: readonly EnneaQuestion[],
-  answers: Answers,
-): { pull: number[]; se: number } {
-  const n = (2 * questions.length) / (targets.length - 1);
-  const sums = targets.map((t) => questions.reduce((s, q) => s + pullToward(q, answers[q.id], t), 0));
-  const at = new Map(targets.map((t, i) => [t, sums[i] / n]));
-  const misfit = questions.reduce(
-    (s, q) => s + (PAIR_VALUES[answers[q.id]] - (at.get(q.a.target)! - at.get(q.b.target)!)) ** 2,
-    0,
-  );
-  const noise = Math.max(NOISE_FLOOR, Math.sqrt(misfit / (questions.length - targets.length + 1)));
-  return { pull: sums.map((s) => s / (n + PRIOR_TIES)), se: noise / Math.sqrt(n + PRIOR_TIES) };
-}
 
 export function verdictFor(topP: number): Verdict {
   if (topP >= 0.6) return 'claro';
@@ -68,8 +28,8 @@ export function verdictFor(topP: number): Verdict {
 }
 
 export function scoreEnneagram(answers: Answers): EnneaSummary {
-  const typeFit = fitPairs(ENNEA_TYPES, TYPE_QUESTIONS, answers);
-  const instFit = fitPairs(INSTINCTS, INSTINCT_QUESTIONS, answers);
+  const typeFit = fitPairs<EnneaTarget>(ENNEA_TYPES, TYPE_QUESTIONS, answers, PRIOR_TIES);
+  const instFit = fitPairs<EnneaTarget>(INSTINCTS, INSTINCT_QUESTIONS, answers, PRIOR_TIES);
 
   // Monte Carlo reproduzível: sorteia cenários plausíveis e conta quem fica em 1º.
   const rng = mulberry32(seedFromAnswers('enea', answers));
@@ -128,6 +88,6 @@ export function scoreEnneagram(answers: Answers): EnneaSummary {
     instincts,
     stacks,
     subtype: { code: `${instincts[0].inst}${top}`, p: round(topP * instincts[0].p, 4) },
-    unsure: round(ENNEA_QUESTIONS.filter((q) => answers[q.id] === UNSURE).length / ENNEA_QUESTIONS.length),
+    unsure: round(unsureShare(ENNEA_QUESTIONS, answers)),
   };
 }

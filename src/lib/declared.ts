@@ -8,12 +8,23 @@
 import { AP_QUESTIONS } from './data/questions/ap';
 import { ENNEA_QUESTIONS } from './data/questions/eneagrama';
 import { SOCIO_QUESTIONS } from './data/questions/socionics';
-import { AP_ASPECTS, positionsOf } from './scoring/ap';
-import { pullToward, UNSURE } from './scoring/eneagrama';
+import { AP_ASPECTS } from './scoring/ap';
+import { pullToward, UNSURE } from './scoring/pairs';
 import { answerValue, elementWeights } from './scoring/socionics';
 import { permutations } from './scoring/stats';
 import { SOCIO_CODES } from './socionics';
-import type { ApSummary, EnneaSummary, EnneaType, Instinct, ModuleId, SocionicsSummary, StoredResult } from './types';
+import type {
+  ApAspect,
+  ApSummary,
+  EnneaSummary,
+  EnneaTarget,
+  EnneaType,
+  Instinct,
+  ModuleId,
+  PairQuestion,
+  SocionicsSummary,
+  StoredResult,
+} from './types';
 
 /** Módulos que perguntam o palpite. O Big Five não tem "tipo" para declarar. */
 export const DECLARABLE: readonly ModuleId[] = ['eneagrama', 'socionics', 'ap'];
@@ -129,29 +140,40 @@ function socioAgainst(s: SocionicsSummary, code: string, answers: StoredResult['
   );
 }
 
-function enneaAgainst(s: EnneaSummary, type: number, answers: StoredResult['answers']): AgainstItem[] {
+/** Nos testes em pares: o quanto cada resposta puxou para o alvo do resultado e para longe do alvo do palpite. */
+function pairsAgainst<T, Q extends PairQuestion<T>>(
+  questions: readonly Q[],
+  answers: StoredResult['answers'],
+  targets: (q: Q) => { top: T; mine: T },
+): AgainstItem[] {
   return pickTop(
-    ENNEA_QUESTIONS.map((q, order) => {
+    questions.map((q, order) => {
       const v = answers[q.id];
+      const { top, mine } = targets(q);
       return {
         id: q.id,
         text: sentence(q.prompt, v < UNSURE ? q.a.text : q.b.text),
         answer: sureness(v === 0 || v === 4),
-        weight: pullToward(q, v, s.top) - pullToward(q, v, type as EnneaType),
+        weight: pullToward<T>(q, v, top) - pullToward<T>(q, v, mine),
         order,
       };
     }),
   );
 }
 
-function apAgainst(code: string, answers: StoredResult['answers']): AgainstItem[] {
-  const pos = positionsOf(code);
-  return pickTop(
-    AP_QUESTIONS.map((q, order) => {
-      const v = answers[q.id];
-      return { id: q.id, text: q.prompt, answer: q.options[v - 1], weight: Math.abs(v - pos[q.aspect]), order };
-    }),
-  );
+function enneaAgainst(s: EnneaSummary, type: number, answers: StoredResult['answers']): AgainstItem[] {
+  return pairsAgainst<EnneaTarget, (typeof ENNEA_QUESTIONS)[number]>(ENNEA_QUESTIONS, answers, () => ({
+    top: s.top,
+    mine: type as EnneaType,
+  }));
+}
+
+/** Na Psicosofia, cada pergunta é de uma posição: compara a área que cada código põe nela. */
+function apAgainst(s: ApSummary, code: string, answers: StoredResult['answers']): AgainstItem[] {
+  return pairsAgainst<ApAspect, (typeof AP_QUESTIONS)[number]>(AP_QUESTIONS, answers, (q) => ({
+    top: s.top[q.pos - 1] as ApAspect,
+    mine: code[q.pos - 1] as ApAspect,
+  }));
 }
 
 /**
@@ -189,5 +211,5 @@ export function declaredComparison(r: StoredResult): DeclaredComparison | null {
   const s = r.summary as ApSummary;
   const p = s.ranking.find((x) => x.code === code)?.p ?? 0;
   const agrees = p >= s.ranking[0].p;
-  return { ...base, p, agrees, against: agrees ? [] : apAgainst(code, r.answers) };
+  return { ...base, p, agrees, against: agrees ? [] : apAgainst(s, code, r.answers) };
 }

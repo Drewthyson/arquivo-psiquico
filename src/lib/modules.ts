@@ -70,15 +70,15 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
   },
   ap: {
     id: 'ap',
-    version: 'ap-1',
-    title: 'Psicosofia (AP)',
+    version: 'ap-2',
+    title: 'Psicosofia',
     short: 'Psicosofia',
-    minutes: 4,
+    minutes: 8,
     basis: 'sem-validacao',
-    blurb: '16 situações com 4 reações cada. Estima a ordem de Vontade, Lógica, Emoção e Física.',
+    blurb: '48 escolhas entre duas áreas da vida. Estima a ordem de Vontade, Lógica, Emoção e Física em você.',
     instructions:
-      'Escolha a reação mais honesta, mesmo que não seja a mais bonita. Todo mundo tem áreas de segurança e áreas sensíveis.',
-    kind: 'choice',
+      'As duas frases têm a mesma atitude em áreas diferentes. Escolha a área em que ela combina mais com você. Marque “Não sei” quando as duas combinarem igual ou nenhuma servir.',
+    kind: 'pair',
   },
 };
 
@@ -109,12 +109,7 @@ export function getItems(id: ModuleId): QuizItem[] {
       const byId = new Map(AP_QUESTIONS.map((q) => [q.id, q]));
       return AP_ORDER.map((qid) => {
         const q = byId.get(qid)!;
-        return {
-          kind: 'choice' as const,
-          id: q.id,
-          prompt: q.prompt,
-          options: q.options.map((text, i) => ({ value: i + 1, text })),
-        };
+        return { kind: 'pair' as const, id: q.id, prompt: q.prompt, a: q.a.text, b: q.b.text };
       });
     }
   }
@@ -124,7 +119,7 @@ const VALID_RANGE: Record<ModuleId, [number, number]> = {
   socionics: [0, 3],
   bigfive: [1, 5],
   eneagrama: [0, 4],
-  ap: [1, 4],
+  ap: [0, 4],
 };
 
 /** Retorna uma mensagem de erro, ou null se as respostas estiverem completas e válidas. */

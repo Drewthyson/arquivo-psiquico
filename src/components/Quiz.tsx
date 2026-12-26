@@ -8,7 +8,7 @@ import { LIKERT_LABELS } from '@/lib/data/questions/bigfive';
 import { isDeclarable } from '@/lib/declared';
 import { getItems, MODULE_IDS, MODULES } from '@/lib/modules';
 import { fetchNorms } from '@/lib/norms-client';
-import { hashString, seededShuffle } from '@/lib/scoring/stats';
+import { hashString } from '@/lib/scoring/stats';
 import {
   clearProgress,
   completeModule,
@@ -50,12 +50,7 @@ export function buildDisplay(item: QuizItem, seed: number): Display {
       options: labels.map(([label, sub], d) => ({ display: d, value: swap ? labels.length - 1 - d : d, label, sub })),
     };
   }
-  if (item.kind === 'likert') {
-    return { options: LIKERT_LABELS.map((label, d) => ({ display: d, value: d + 1, label })) };
-  }
-  return {
-    options: seededShuffle(item.options, h).map((o, d) => ({ display: d, value: o.value, label: o.text })),
-  };
+  return { options: LIKERT_LABELS.map((label, d) => ({ display: d, value: d + 1, label })) };
 }
 
 function hasAllResults(): boolean {
@@ -373,29 +368,6 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
                     onClick={() => answer(o)}
                   >
                     <span className="key">{o.display + 1}</span>
-                    <span>{o.label}</span>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-
-          {item.kind === 'choice' && (
-            <>
-              <h2 id={groupLabel} ref={headingRef} tabIndex={-1}>
-                {item.prompt}
-              </h2>
-              <div className="choice-list" role="radiogroup" aria-labelledby={groupLabel}>
-                {display.options.map((o) => (
-                  <button
-                    key={o.display}
-                    type="button"
-                    role="radio"
-                    aria-checked={value === o.value}
-                    className="opt"
-                    onClick={() => answer(o)}
-                  >
-                    <span className="key">{'ABCD'[o.display]}</span>
                     <span>{o.label}</span>
                   </button>
                 ))}

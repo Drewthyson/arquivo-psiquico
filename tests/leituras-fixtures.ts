@@ -76,7 +76,7 @@ export function ap(ranking: [string, number][]): ApSummary {
     topP: ranking[0][1],
     verdict: 'provavel',
     counts: { V: [0, 0, 0, 0], L: [0, 0, 0, 0], E: [0, 0, 0, 0], F: [0, 0, 0, 0] },
-    desirability: 0.5,
+    unsure: 0,
   };
 }
 

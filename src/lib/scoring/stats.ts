@@ -97,36 +97,6 @@ export function normalSampler(rng: () => number): () => number {
   };
 }
 
-/** Amostra Gamma(k, 1) — Marsaglia & Tsang (2000), com reforço para k < 1. */
-export function gammaSample(k: number, rng: () => number, normal: () => number): number {
-  if (k < 1) {
-    let u = 0;
-    while (u === 0) u = rng();
-    return gammaSample(k + 1, rng, normal) * Math.pow(u, 1 / k);
-  }
-  const d = k - 1 / 3;
-  const c = 1 / Math.sqrt(9 * d);
-  for (;;) {
-    let x: number;
-    let v: number;
-    do {
-      x = normal();
-      v = 1 + c * x;
-    } while (v <= 0);
-    v = v * v * v;
-    const u = rng();
-    if (u < 1 - 0.0331 * x ** 4) return d * v;
-    if (Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v;
-  }
-}
-
-/** Amostra de uma Dirichlet com parâmetros `alphas`. */
-export function dirichletSample(alphas: number[], rng: () => number, normal: () => number): number[] {
-  const g = alphas.map((a) => gammaSample(a, rng, normal));
-  const total = g.reduce((s, x) => s + x, 0) || 1;
-  return g.map((x) => x / total);
-}
-
 /** Todas as permutações de um vetor (usado com 3 ou 4 elementos). */
 export function permutations<T>(items: T[]): T[][] {
   if (items.length <= 1) return [items.slice()];
@@ -143,15 +113,4 @@ export function tallyToRanking(tally: Map<string, number>, total: number): { cod
   return [...tally.entries()]
     .map(([code, count]) => ({ code, p: count / total }))
     .sort((a, b) => b.p - a.p || a.code.localeCompare(b.code));
-}
-
-/** Embaralhamento determinístico (Fisher–Yates) a partir de uma semente. */
-export function seededShuffle<T>(items: T[], seed: number): T[] {
-  const rng = mulberry32(seed);
-  const out = items.slice();
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
 }

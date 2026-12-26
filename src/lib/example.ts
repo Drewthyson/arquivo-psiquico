@@ -9,7 +9,7 @@ import { SOCIO_QUESTIONS } from './data/questions/socionics';
 import { buildResult, getItems } from './modules';
 import { positionsOf } from './scoring/ap';
 import { modelA, POSITIONS } from './socionics';
-import type { Answers, BigFiveFactor, EnneaTarget, ModuleId, ResultsMap, SocioElement, SocioHalf, StoredResult } from './types';
+import type { Answers, ApAspect, BigFiveFactor, EnneaTarget, ModuleId, ResultsMap, SocioElement, SocioHalf, StoredResult } from './types';
 
 const DATE = '2026-12-22T15:00:00.000Z';
 
@@ -53,10 +53,14 @@ export function exampleResults(): ResultsMap {
     eneagrama[q.id] = 2 - Math.sign(gap) * step;
   });
 
+  // LVEF, com uma resposta fora do previsto de vez em quando.
   const position = positionsOf('LVEF');
   const ap: Answers = {};
   AP_QUESTIONS.forEach((q, i) => {
-    ap[q.id] = i % 7 === 6 ? (position[q.aspect] % 4) + 1 : position[q.aspect];
+    const away = (a: ApAspect) => Math.abs(position[a] - q.pos); // 0 = é a área desta posição
+    const gap = Math.sign(away(q.b.target) - away(q.a.target)) * (i % 7 === 6 ? -1 : 1);
+    const sure = away(q.a.target) === 0 || away(q.b.target) === 0;
+    ap[q.id] = 2 - gap * (sure && i % 3 !== 0 ? 2 : 1);
   });
 
   return {

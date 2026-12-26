@@ -2,7 +2,6 @@ import { AP_QUESTIONS } from '../src/lib/data/questions/ap';
 import { ENNEA_QUESTIONS } from '../src/lib/data/questions/eneagrama';
 import { SOCIO_QUESTIONS } from '../src/lib/data/questions/socionics';
 import { buildResult } from '../src/lib/modules';
-import { positionsOf } from '../src/lib/scoring/ap';
 import { modelA, POSITIONS } from '../src/lib/socionics';
 import type { Answers, EnneaTarget, EnneaType, Instinct, ModuleId, SocioElement, StoredResult } from '../src/lib/types';
 
@@ -39,8 +38,10 @@ export function enneaAnswers(type: EnneaType, inst: Instinct): Answers {
 }
 export const ENNEA_SP8 = stored('eneagrama', enneaAnswers(8, 'sp'));
 
-/** Cada resposta é a posição do aspecto em VLEF. */
-const apAnswers: Answers = {};
-const apPos = positionsOf('VLEF');
-for (const q of AP_QUESTIONS) apAnswers[q.id] = apPos[q.aspect];
-export const AP_VLEF = stored('ap', apAnswers);
+/** Em cada posição, escolhe com certeza a área que o código põe nela; no resto, "Não sei". */
+export function apAnswers(code: string): Answers {
+  return Object.fromEntries(
+    AP_QUESTIONS.map((q) => [q.id, q.a.target === code[q.pos - 1] ? 0 : q.b.target === code[q.pos - 1] ? 4 : 2]),
+  );
+}
+export const AP_VLEF = stored('ap', apAnswers('VLEF'));
