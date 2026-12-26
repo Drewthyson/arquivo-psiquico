@@ -217,14 +217,13 @@ export function ApResult({ s, labels }: { s: ApSummary; labels: ResultLabels }) 
         <div className="result-id">
           <ModuleBadge id="ap" />
           <div>
-            <p className="eyebrow">Psicosofia (AP) · selo {seloText(SYSTEM_BY_ID.ap.basis)}</p>
+            <p className="eyebrow">Psicosofia · selo {seloText(SYSTEM_BY_ID.ap.basis)}</p>
             <p className="verdict-code">{s.top}</p>
             <p className="verdict-line">
               {s.verdict === 'inconclusivo' ? (
                 <>
                   Hipótese mais forte: <strong>{s.top}</strong> ({pct(s.topP)}), seguida de{' '}
-                  <strong>{second.code}</strong> ({pct(second.p)}). Com 4 situações por aspecto, a incerteza ainda é
-                  grande.
+                  <strong>{second.code}</strong> ({pct(second.p)}). As suas respostas ainda não separam bem as áreas.
                 </>
               ) : (
                 <>
@@ -247,16 +246,16 @@ export function ApResult({ s, labels }: { s: ApSummary; labels: ResultLabels }) 
         }))}
       />
       <details className="details">
-        <summary>Suas escolhas por aspecto</summary>
+        <summary>Suas escolhas por área</summary>
         <div style={{ overflowX: 'auto' }}>
           <table className="counts-table">
             <thead>
               <tr>
-                <th scope="col">Aspecto</th>
-                <th scope="col">1ª</th>
-                <th scope="col">2ª</th>
-                <th scope="col">3ª</th>
-                <th scope="col">4ª</th>
+                <th scope="col">Área</th>
+                <th scope="col">1ª firme</th>
+                <th scope="col">2ª troca</th>
+                <th scope="col">3ª sensível</th>
+                <th scope="col">4ª solta</th>
               </tr>
             </thead>
             <tbody>
@@ -272,8 +271,8 @@ export function ApResult({ s, labels }: { s: ApSummary; labels: ResultLabels }) 
           </table>
         </div>
         <p className="axis-note">
-          Cada linha mostra quantas vezes você escolheu a reação típica de cada posição. Como o tipo exige uma posição
-          diferente para cada aspecto, o cálculo procura a combinação que melhor explica o conjunto.
+          Cada número diz quantas vezes, de 6, você escolheu aquela área em vez de outra na atitude da coluna. Como o tipo
+          põe cada área numa posição só, o cálculo procura a ordem que melhor explica o conjunto.
         </p>
       </details>
       <div className="btn-row" style={{ marginTop: 16 }}>

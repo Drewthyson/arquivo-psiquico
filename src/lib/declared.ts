@@ -6,14 +6,25 @@
  * do módulo, e não vai para o link de compartilhamento.
  */
 import { AP_QUESTIONS } from './data/questions/ap';
-import { LIKERT_LABELS } from './data/questions/bigfive';
 import { ENNEA_QUESTIONS } from './data/questions/eneagrama';
 import { SOCIO_QUESTIONS } from './data/questions/socionics';
-import { AP_ASPECTS, positionsOf } from './scoring/ap';
+import { AP_ASPECTS } from './scoring/ap';
+import { pullToward, UNSURE } from './scoring/pairs';
 import { answerValue, elementWeights } from './scoring/socionics';
 import { permutations } from './scoring/stats';
 import { SOCIO_CODES } from './socionics';
-import type { ApSummary, EnneaSummary, Instinct, ModuleId, SocionicsSummary, StoredResult } from './types';
+import type {
+  ApAspect,
+  ApSummary,
+  EnneaSummary,
+  EnneaTarget,
+  EnneaType,
+  Instinct,
+  ModuleId,
+  PairQuestion,
+  SocionicsSummary,
+  StoredResult,
+} from './types';
 
 /** Módulos que perguntam o palpite. O Big Five não tem "tipo" para declarar. */
 export const DECLARABLE: readonly ModuleId[] = ['eneagrama', 'socionics', 'ap'];
@@ -106,6 +117,10 @@ function pickTop(items: Weighted[]): AgainstItem[] {
     .map(({ id, text, answer }) => ({ id, text, answer }));
 }
 
+/** A situação completada pela frase escolhida, como a pessoa leu no teste. */
+const sentence = (prompt: string, chosen: string) => `${prompt.replace(/…$/, '')} ${chosen}`;
+const sureness = (sure: boolean) => (sure ? 'com certeza' : 'mais para esta');
+
 /** Respostas que mais aproximaram do tipo do resultado e afastaram do palpite. */
 function socioAgainst(s: SocionicsSummary, code: string, answers: StoredResult['answers']): AgainstItem[] {
   return pickTop(
@@ -116,8 +131,8 @@ function socioAgainst(s: SocionicsSummary, code: string, answers: StoredResult['
       const pull = top[q.a.el] - mine[q.a.el] - (top[q.b.el] - mine[q.b.el]);
       return {
         id: q.id,
-        text: `${q.prompt.replace(/…$/, '')} ${v <= 1 ? q.a.text : q.b.text}`,
-        answer: v === 0 || v === 3 ? 'com certeza' : 'mais para esta',
+        text: sentence(q.prompt, v <= 1 ? q.a.text : q.b.text),
+        answer: sureness(v === 0 || v === 3),
         weight: answerValue(q.id, v, s.calibration) * pull,
         order,
       };
@@ -125,24 +140,40 @@ function socioAgainst(s: SocionicsSummary, code: string, answers: StoredResult['
   );
 }
 
-function enneaAgainst(s: EnneaSummary, type: number, answers: StoredResult['answers']): AgainstItem[] {
-  const out: Weighted[] = [];
-  ENNEA_QUESTIONS.forEach((q, order) => {
-    const v = answers[q.id];
-    const weight = q.target === type ? 3 - v : q.target === s.top ? v - 3 : 0;
-    out.push({ id: q.id, text: q.text, answer: LIKERT_LABELS[v - 1], weight, order });
-  });
-  return pickTop(out);
-}
-
-function apAgainst(code: string, answers: StoredResult['answers']): AgainstItem[] {
-  const pos = positionsOf(code);
+/** Nos testes em pares: o quanto cada resposta puxou para o alvo do resultado e para longe do alvo do palpite. */
+function pairsAgainst<T, Q extends PairQuestion<T>>(
+  questions: readonly Q[],
+  answers: StoredResult['answers'],
+  targets: (q: Q) => { top: T; mine: T },
+): AgainstItem[] {
   return pickTop(
-    AP_QUESTIONS.map((q, order) => {
+    questions.map((q, order) => {
       const v = answers[q.id];
-      return { id: q.id, text: q.prompt, answer: q.options[v - 1], weight: Math.abs(v - pos[q.aspect]), order };
+      const { top, mine } = targets(q);
+      return {
+        id: q.id,
+        text: sentence(q.prompt, v < UNSURE ? q.a.text : q.b.text),
+        answer: sureness(v === 0 || v === 4),
+        weight: pullToward<T>(q, v, top) - pullToward<T>(q, v, mine),
+        order,
+      };
     }),
   );
+}
+
+function enneaAgainst(s: EnneaSummary, type: number, answers: StoredResult['answers']): AgainstItem[] {
+  return pairsAgainst<EnneaTarget, (typeof ENNEA_QUESTIONS)[number]>(ENNEA_QUESTIONS, answers, () => ({
+    top: s.top,
+    mine: type as EnneaType,
+  }));
+}
+
+/** Na Psicosofia, cada pergunta é de uma posição: compara a área que cada código põe nela. */
+function apAgainst(s: ApSummary, code: string, answers: StoredResult['answers']): AgainstItem[] {
+  return pairsAgainst<ApAspect, (typeof AP_QUESTIONS)[number]>(AP_QUESTIONS, answers, (q) => ({
+    top: s.top[q.pos - 1] as ApAspect,
+    mine: code[q.pos - 1] as ApAspect,
+  }));
 }
 
 /**
@@ -180,5 +211,5 @@ export function declaredComparison(r: StoredResult): DeclaredComparison | null {
   const s = r.summary as ApSummary;
   const p = s.ranking.find((x) => x.code === code)?.p ?? 0;
   const agrees = p >= s.ranking[0].p;
-  return { ...base, p, agrees, against: agrees ? [] : apAgainst(code, r.answers) };
+  return { ...base, p, agrees, against: agrees ? [] : apAgainst(s, code, r.answers) };
 }

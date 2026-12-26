@@ -7,7 +7,7 @@ const blank = (): StatusMap => ({
   bigfive: { answered: 0, total: 50, completedAt: null },
   socionics: { answered: 0, total: 48, completedAt: null },
   eneagrama: { answered: 0, total: 48, completedAt: null },
-  ap: { answered: 0, total: 16, completedAt: null },
+  ap: { answered: 0, total: 48, completedAt: null },
 });
 const allDone = (): StatusMap => {
   const s = blank();

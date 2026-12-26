@@ -5,8 +5,8 @@ import { median } from './stats';
 const MIN_MEDIAN_MS: Record<ModuleId, number> = {
   socionics: 1800,
   bigfive: 1100,
-  eneagrama: 1300,
-  ap: 2200,
+  eneagrama: 1800,
+  ap: 1800,
 };
 
 interface QualityInput<M extends ModuleId> {
@@ -85,24 +85,13 @@ export function assessQuality<M extends ModuleId>(input: QualityInput<M>): Quali
       });
     }
   }
-  if (module === 'eneagrama') {
-    const s = input.summary as SummaryByModule['eneagrama'];
-    if (s.spread < 0.6) {
+  if (module === 'eneagrama' || module === 'ap') {
+    const s = input.summary as SummaryByModule['eneagrama' | 'ap'];
+    if (s.unsure >= 0.4) {
       flags.push({
         code: 'pouca-diferenciacao',
         level: 'atencao',
-        message: 'Suas respostas variaram muito pouco entre si, então os tipos ficaram parecidos. Tente usar mais as pontas da escala.',
-      });
-    }
-  }
-  if (module === 'ap') {
-    const s = input.summary as SummaryByModule['ap'];
-    if (s.desirability >= 0.85) {
-      flags.push({
-        code: 'autoimagem',
-        level: 'atencao',
-        message:
-          'Quase todas as escolhas foram as opções mais “confiantes”. Na Psicosofia todo mundo tem um aspecto inseguro e um despreocupado — releia pensando nos seus pontos fracos reais.',
+        message: 'Você marcou “Não sei” em boa parte dos pares, então o resultado se apoia em poucas respostas. Se um lado pesar um pouco mais, marque “Mais para”.',
       });
     }
   }

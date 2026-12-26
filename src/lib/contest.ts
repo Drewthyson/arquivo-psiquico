@@ -8,22 +8,24 @@
  * Tudo aqui é puro: não lê nem grava nada. O motivo (`reason`) fica só no navegador.
  */
 import { declaredOptions } from './declared';
-import { BIPOLAR_LABELS } from './data/labels-quiz';
+import { BIPOLAR_LABELS, PAIR_LABELS } from './data/labels-quiz';
 import { AP_QUESTIONS } from './data/questions/ap';
 import { LIKERT_LABELS } from './data/questions/bigfive';
 import { ENNEA_QUESTIONS } from './data/questions/eneagrama';
 import { SOCIO_QUESTIONS } from './data/questions/socionics';
 import { leiturasFor, leituraSummaries, topsOf, type Leitura, type LeituraSystem } from './leituras';
 import { buildResult, getItems, validateAnswers } from './modules';
-import { positionsOf } from './scoring/ap';
+import { pullToward } from './scoring/pairs';
 import { answerValue, elementWeights } from './scoring/socionics';
 import { mbtiOf } from './socionics';
 import type {
   Answers,
+  ApAspect,
   ApSummary,
   ContestModule,
   ContestPart,
   EnneaSummary,
+  EnneaTarget,
   ModuleId,
   ModuleResult,
   QuizItem,
@@ -103,14 +105,13 @@ export interface ReviewItem {
 }
 
 function optionsOf(item: QuizItem): { value: number; label: string }[] {
-  if (item.kind === 'bipolar') {
-    return BIPOLAR_LABELS.map(([label, side], value) => ({
+  if (item.kind === 'bipolar' || item.kind === 'pair') {
+    return (item.kind === 'pair' ? PAIR_LABELS : BIPOLAR_LABELS).map(([label, side], value) => ({
       value,
-      label: `${label}: ${side === 'A' ? item.a : item.b}`,
+      label: side ? `${label}: ${side === 'A' ? item.a : item.b}` : label,
     }));
   }
-  if (item.kind === 'likert') return LIKERT_LABELS.map((label, i) => ({ value: i + 1, label }));
-  return item.options.map((o) => ({ value: o.value, label: o.text }));
+  return LIKERT_LABELS.map((label, i) => ({ value: i + 1, label }));
 }
 
 /** Peso de cada pergunta da parte (undefined = a pergunta não pertence à parte). */
@@ -126,31 +127,21 @@ function weightFn(r: StoredResult, part: ContestPart): ((id: string, v: number) 
     };
   }
   if (r.module === 'eneagrama') {
-    const targets = new Map(ENNEA_QUESTIONS.map((x) => [x.id, x.target]));
-    if (part === 'tipo') {
-      const type = Number(official.slice(-1));
-      return (id, v) => {
-        const t = targets.get(id);
-        if (typeof t !== 'number') return undefined;
-        return t === type ? v - 3 : 3 - v;
-      };
-    }
-    if (part === 'instinto') {
-      const inst = official.slice(0, -1);
-      return (id, v) => {
-        const t = targets.get(id);
-        if (typeof t !== 'string') return undefined;
-        return t === inst ? v - 3 : 3 - v;
-      };
-    }
-    return null;
+    if (part !== 'tipo' && part !== 'instinto') return null;
+    const s = r.summary as EnneaSummary;
+    const target = part === 'tipo' ? s.top : s.instincts[0].inst;
+    const byId = new Map(ENNEA_QUESTIONS.map((x) => [x.id, x]));
+    return (id, v) => {
+      const q = byId.get(id);
+      return q && typeof q.a.target === typeof target ? pullToward<EnneaTarget>(q, v, target) : undefined;
+    };
   }
   if (r.module === 'ap' && part === 'ordem') {
-    const pos = positionsOf(official);
-    const aspects = new Map(AP_QUESTIONS.map((x) => [x.id, x.aspect]));
+    const byId = new Map(AP_QUESTIONS.map((x) => [x.id, x]));
     return (id, v) => {
-      const a = aspects.get(id);
-      return a ? 4 - Math.abs(v - pos[a]) : undefined;
+      const q = byId.get(id);
+      // Conta a favor quando a área escolhida é a que o tipo põe naquela posição.
+      return q ? pullToward(q, v, official[q.pos - 1] as ApAspect) : undefined;
     };
   }
   return null;
@@ -189,7 +180,7 @@ export function towardItems(r: StoredResult, part: ContestPart, max = MAX_TOWARD
 
 /** Posição da opção na tela de revisão, que mostra as opções na ordem natural. */
 export function naturalPick(kind: QuizItem['kind'], value: number): number {
-  return kind === 'bipolar' ? value : value - 1;
+  return kind === 'bipolar' || kind === 'pair' ? value : value - 1;
 }
 
 // ---------------------------------------------------------------- Prévia e revisão

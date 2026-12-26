@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { BasisTag } from '@/components/FichaCard';
 import { OrigemTag } from '@/components/OrigemTag';
 import { FONTES, ORIGEM_INFO, ORIGEM_ORDER } from '@/lib/data/fontes';
+import { AP_FONTES } from '@/lib/data/questions/ap';
+import { ENNEA_FONTES } from '@/lib/data/questions/eneagrama';
 import { SOCIO_FONTES } from '@/lib/data/questions/socionics';
 import { BASIS_INFO, BASIS_ORDER, SYSTEMS } from '@/lib/data/systems';
 import { getItems, MODULE_IDS, MODULES } from '@/lib/modules';
@@ -14,6 +16,18 @@ export const metadata: Metadata = {
 
 const times = MODULE_IDS.map((id) => MODULES[id].minutes);
 const MINUTES = `${Math.min(...times)} a ${Math.max(...times)}`;
+
+/** Links para as fontes das perguntas, na ordem da bibliografia. */
+function FonteLinks({ ids }: { ids: string[] }) {
+  return FONTES.filter((f) => ids.includes(f.id)).map((f, i) => (
+    <span key={f.id}>
+      {i > 0 && ' · '}
+      <Link href={`/fontes#${f.id}`}>
+        {f.authors[0]}: {f.title}
+      </Link>
+    </span>
+  ));
+}
 
 export default function MetodologiaPage() {
   return (
@@ -106,8 +120,8 @@ export default function MetodologiaPage() {
           </li>
           <li>
             <strong>Mesmas perguntas para todo mundo.</strong> O conjunto de perguntas é fixo em cada versão. Só a
-            posição das frases (Sociônica) e das reações (Psicosofia) é embaralhada na tela, de forma estável, para reduzir
-            vícios de posição; as escalas de concordância ficam sempre na mesma ordem.
+            posição das duas frases (Sociônica, Eneagrama e Psicosofia) é embaralhada na tela, de forma estável, para
+            reduzir vícios de posição; as escalas de concordância ficam sempre na mesma ordem.
           </li>
           <li>
             <strong>Reprodutível.</strong> As mesmas respostas geram sempre o mesmo resultado — inclusive as simulações,
@@ -159,7 +173,8 @@ export default function MetodologiaPage() {
         </ul>
         <p>
           Quando autores discordam, a ficha mostra as duas versões em vez de escolher uma. Hoje as etiquetas estão nas
-          fichas de Sociônica e de Funções; os outros sistemas ainda mostram só a lista de fontes no fim da ficha.
+          fichas de Sociônica, Funções, Eneagrama, Instintos e Psicosofia; os outros sistemas ainda mostram só a lista de fontes no fim
+          da ficha.
         </p>
       </section>
 
@@ -205,10 +220,30 @@ export default function MetodologiaPage() {
       <section>
         <h2>Eneagrama ({getItems('eneagrama').length} perguntas)</h2>
         <p>
-          São 4 frases por tipo e 4 por instinto, em escala de 1 a 5. Para estimar a chance de cada tipo, sorteamos 6.000
-          cenários plausíveis em torno das suas médias (considerando a incerteza de cada uma) e contamos quantas vezes
-          cada tipo fica em primeiro — o método de Monte Carlo (Metropolis &amp; Ulam, 1949). A asa compara os dois vizinhos do tipo principal; o subtipo combina a chance do
-          tipo com a do instinto dominante.
+          Tipos diferentes podem fazer a mesma coisa por motivos diferentes. Por isso cada pergunta traz uma situação e{' '}
+          <strong>dois motivos</strong>, e você marca o que pesa mais ou responde “Não sei”. Em 36 perguntas os tipos se
+          enfrentam: cada um encontra os outros oito uma vez, quatro vezes de cada lado. As outras 12 comparam os três
+          instintos.
+        </p>
+        <p>
+          As frases são nossas. O contraste de cada par segue as diferenças descritas em{' '}
+          <FonteLinks ids={ENNEA_FONTES} />. Nenhuma frase foi copiada ou traduzida de outro teste.
+        </p>
+        <p>
+          Cada resposta soma pontos para um tipo e tira do outro: 2 em “Com certeza”, 1 em “Mais para” e zero em “Não
+          sei”. A sua posição em cada tipo vem dessa soma, e a incerteza vem de quanto as suas respostas se contradizem.
+          Aí sorteamos 6.000 cenários plausíveis e contamos quantas vezes cada tipo fica em primeiro — o método de Monte
+          Carlo (Metropolis &amp; Ulam, 1949). Como são só oito perguntas por tipo, a conta segura um pouco as diferenças
+          para não prometer mais do que sabe.
+        </p>
+        <p>
+          Conferimos isso com milhares de pessoas inventadas pelo computador, das quais sabíamos o tipo: a chance mostrada
+          ficou perto da taxa de acerto, ou um pouco abaixo dela, e um resultado “claro” acertou de 7 a 9 vezes em cada
+          10. Isso testa a nossa conta, e não o Eneagrama.
+        </p>
+        <p>
+          A asa compara os dois vizinhos do tipo principal; o subtipo combina a chance do tipo com a do instinto
+          dominante.
         </p>
       </section>
 
@@ -226,15 +261,7 @@ export default function MetodologiaPage() {
         </p>
         <p>
           As frases são nossas. Elas partem do que a comunidade diz de cada função, em{' '}
-          {FONTES.filter((f) => SOCIO_FONTES.includes(f.id)).map((f, i) => (
-            <span key={f.id}>
-              {i > 0 && ' · '}
-              <Link href={`/fontes#${f.id}`}>
-                {f.authors[0]}: {f.title}
-              </Link>
-            </span>
-          ))}
-          . O estilo, com situações concretas em linguagem simples, foi inspirado no{' '}
+          <FonteLinks ids={SOCIO_FONTES} />. O estilo, com situações concretas em linguagem simples, foi inspirado no{' '}
           <Link href="/fontes#sakinorva-funcoes">teste do Sakinorva</Link>, muito usado pela comunidade do MBTI. Nenhuma
           frase foi copiada ou traduzida de lá. Aqui, Si é corpo e conforto, e não a memória e o costume que o MBTI
           descreve com a mesma sigla.
@@ -273,12 +300,32 @@ export default function MetodologiaPage() {
       </section>
 
       <section>
-        <h2>Psicosofia ({getItems('ap').length} situações)</h2>
+        <h2>Psicosofia ({getItems('ap').length} pares)</h2>
         <p>
-          Cada situação tem quatro reações, cada uma típica de uma posição (1ª a 4ª) de um aspecto. Contamos as escolhas
-          por aspecto e estimamos, com um modelo Dirichlet (prior de Jeffreys, 1946), a probabilidade de cada posição. Como cada
-          tipo exige uma posição diferente para cada aspecto, sorteamos 5.000 cenários e, em cada um, escolhemos a
-          combinação de posições mais verossímil entre as 24 possíveis.
+          A Psicosofia põe quatro áreas da vida em ordem: <strong>Vontade</strong>, <strong>Lógica</strong>,{' '}
+          <strong>Emoção</strong> e <strong>Física</strong>. Cada lugar da ordem tem uma atitude. Na 1ª posição a pessoa é
+          firme e dispensa conselho; na 2ª, gosta de trocar e de cuidar dos outros; na 3ª, é sensível e se cobra; na 4ª, dá
+          pouca importância e deixa com os outros.
+        </p>
+        <p>
+          Cada pergunta traz <strong>a mesma atitude em duas áreas diferentes</strong>, e você marca em qual ela combina
+          mais com você ou responde “Não sei”. Assim, quem gosta de parecer firme ou evita o que soa frágil faz isso dos
+          dois lados, e a escolha continua dizendo algo. Cada atitude compara cada par de áreas duas vezes, uma de cada
+          lado.
+        </p>
+        <p>
+          As frases são nossas. O sentido de cada atitude e de cada área segue <FonteLinks ids={AP_FONTES} />. Nenhuma frase
+          foi copiada ou traduzida de outro teste.
+        </p>
+        <p>
+          A conta é a mesma do Eneagrama, feita uma vez para cada atitude. Como cada área fica num lugar só, sorteamos 6.000
+          cenários plausíveis e, em cada um, escolhemos a melhor entre as 24 ordens possíveis.
+        </p>
+        <p>
+          Também aqui conferimos com milhares de pessoas inventadas pelo computador. A chance mostrada ficou perto da taxa
+          de acerto, com até 5 pontos a mais no pior caso, que é o de quem responde “Com certeza” em quase tudo. Um
+          resultado “claro” acertou de 5 a 9 vezes em cada 10, conforme o jeito de responder. Isso testa a nossa conta, e não
+          a Psicosofia.
         </p>
       </section>
 
@@ -294,17 +341,14 @@ export default function MetodologiaPage() {
           </li>
           <li>
             <strong>Padrão repetitivo:</strong> mesma posição de botão quase sempre, ou longas sequências iguais. Como a
-            ordem das opções na tela é embaralhada, clicar sempre no mesmo lugar não produz um resultado coerente — e o
+            posição das frases na tela é embaralhada, clicar sempre no mesmo lugar não produz um resultado coerente — e o
             site avisa.
           </li>
           <li>
             <strong>Aquiescência (Big Five):</strong> concordar com frases opostas do mesmo traço (Paulhus, 1991).
           </li>
           <li>
-            <strong>Pouca diferenciação (Eneagrama):</strong> notas quase iguais para tudo.
-          </li>
-          <li>
-            <strong>Autoimagem (Psicosofia):</strong> escolher quase sempre as reações mais “confiantes”.
+            <strong>Pouca diferenciação (Eneagrama e Psicosofia):</strong> “Não sei” em 4 de cada 10 perguntas ou mais.
           </li>
         </ul>
         <p>

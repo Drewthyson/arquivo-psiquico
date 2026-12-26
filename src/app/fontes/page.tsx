@@ -93,7 +93,8 @@ export default function FontesPage() {
         <p>
           Quase nada em tipologia foi testado a sério, e boa parte do que se sabe circula em sites e fóruns. Por isso
           aceitamos qualquer fonte, com uma condição: dizer de onde ela veio. Cada referência traz uma etiqueta de
-          origem, que também aparece em cada parte das fichas de Sociônica e de Funções.
+          origem, que também aparece em cada parte das fichas de Sociônica, Funções, Eneagrama, Instintos e
+          Psicosofia.
         </p>
         <ul>
           {ORIGEM_ORDER.map((o) => (

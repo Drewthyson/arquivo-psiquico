@@ -58,27 +58,27 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
   },
   eneagrama: {
     id: 'eneagrama',
-    version: 'enea-1',
+    version: 'enea-2',
     title: 'Eneagrama + Instintos',
     short: 'Eneagrama',
-    minutes: 6,
+    minutes: 8,
     basis: 'limitada',
-    blurb: '48 frases sobre motivações, medos e prioridades. Estima tipo, asa, instinto dominante e subtipo.',
+    blurb: '48 escolhas entre dois motivos para a mesma situação. Estima tipo, asa, instinto dominante e subtipo.',
     instructions:
-      'Pense no motivo por trás do que você faz, não só no comportamento. Use as pontas da escala quando a frase for muito (ou nada) a sua cara.',
-    kind: 'likert',
+      'As duas frases podem acontecer com você. Escolha o motivo que pesa mais, e não o que parece mais bonito. Marque “Não sei” quando os dois pesarem igual ou nenhum servir.',
+    kind: 'pair',
   },
   ap: {
     id: 'ap',
-    version: 'ap-1',
-    title: 'Psicosofia (AP)',
+    version: 'ap-2',
+    title: 'Psicosofia',
     short: 'Psicosofia',
-    minutes: 4,
+    minutes: 8,
     basis: 'sem-validacao',
-    blurb: '16 situações com 4 reações cada. Estima a ordem de Vontade, Lógica, Emoção e Física.',
+    blurb: '48 escolhas entre duas áreas da vida. Estima a ordem de Vontade, Lógica, Emoção e Física em você.',
     instructions:
-      'Escolha a reação mais honesta, mesmo que não seja a mais bonita. Todo mundo tem áreas de segurança e áreas sensíveis.',
-    kind: 'choice',
+      'As duas frases têm a mesma atitude em áreas diferentes. Escolha a área em que ela combina mais com você. Marque “Não sei” quando as duas combinarem igual ou nenhuma servir.',
+    kind: 'pair',
   },
 };
 
@@ -102,19 +102,14 @@ export function getItems(id: ModuleId): QuizItem[] {
       const byId = new Map(ENNEA_QUESTIONS.map((q) => [q.id, q]));
       return ENNEA_ORDER.map((qid) => {
         const q = byId.get(qid)!;
-        return { kind: 'likert' as const, id: q.id, text: q.text };
+        return { kind: 'pair' as const, id: q.id, prompt: q.prompt, a: q.a.text, b: q.b.text };
       });
     }
     case 'ap': {
       const byId = new Map(AP_QUESTIONS.map((q) => [q.id, q]));
       return AP_ORDER.map((qid) => {
         const q = byId.get(qid)!;
-        return {
-          kind: 'choice' as const,
-          id: q.id,
-          prompt: q.prompt,
-          options: q.options.map((text, i) => ({ value: i + 1, text })),
-        };
+        return { kind: 'pair' as const, id: q.id, prompt: q.prompt, a: q.a.text, b: q.b.text };
       });
     }
   }
@@ -123,8 +118,8 @@ export function getItems(id: ModuleId): QuizItem[] {
 const VALID_RANGE: Record<ModuleId, [number, number]> = {
   socionics: [0, 3],
   bigfive: [1, 5],
-  eneagrama: [1, 5],
-  ap: [1, 4],
+  eneagrama: [0, 4],
+  ap: [0, 4],
 };
 
 /** Retorna uma mensagem de erro, ou null se as respostas estiverem completas e válidas. */

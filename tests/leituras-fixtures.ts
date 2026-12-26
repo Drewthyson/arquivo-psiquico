@@ -52,8 +52,7 @@ export function socio(ranking: [string, number][], verdict: Verdict = 'provavel'
 export function ennea(ps: Partial<Record<EnneaType, number>>): EnneaSummary {
   const types = (Object.entries(ps) as [string, number][]).map(([t, p]) => ({
     type: Number(t) as EnneaType,
-    mean: 3,
-    sd: 1,
+    pull: 0,
     p,
   }));
   const top = [...types].sort((x, y) => y.p - x.p)[0];
@@ -66,7 +65,7 @@ export function ennea(ps: Partial<Record<EnneaType, number>>): EnneaSummary {
     instincts: [],
     stacks: [],
     subtype: { code: '', p: 0 },
-    spread: 1,
+    unsure: 0,
   };
 }
 
@@ -77,7 +76,7 @@ export function ap(ranking: [string, number][]): ApSummary {
     topP: ranking[0][1],
     verdict: 'provavel',
     counts: { V: [0, 0, 0, 0], L: [0, 0, 0, 0], E: [0, 0, 0, 0], F: [0, 0, 0, 0] },
-    desirability: 0.5,
+    unsure: 0,
   };
 }
 

@@ -1,19 +1,25 @@
 import { ENNEA_QUESTIONS } from '../data/questions/eneagrama';
-import type { Answers, EnneaSummary, EnneaType, EnneaTypeResult, Instinct, Verdict } from '../types';
-import { mean, mulberry32, normCdf, normalSampler, round, sd, seedFromAnswers } from './stats';
+import type {
+  Answers,
+  EnneaSummary,
+  EnneaTarget,
+  EnneaType,
+  EnneaTypeResult,
+  Instinct,
+  Verdict,
+} from '../types';
+import { fitPairs, unsureShare } from './pairs';
+import { mulberry32, normCdf, normalSampler, round, seedFromAnswers } from './stats';
 
 export const ENNEA_TYPES: EnneaType[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 export const INSTINCTS: Instinct[] = ['sp', 'so', 'sx'];
 
-const SD_FLOOR = 0.6;
+/** Freio da conta (ver `fitPairs`), acertado com pessoas simuladas nos testes. */
+const PRIOR_TIES = 4;
 const DRAWS = 6000;
 
-function stats(xs: number[]) {
-  const m = mean(xs);
-  const s = sd(xs);
-  const se = Math.max(s, SD_FLOOR) / Math.sqrt(xs.length);
-  return { m, s, se };
-}
+const TYPE_QUESTIONS = ENNEA_QUESTIONS.filter((q) => typeof q.a.target === 'number');
+const INSTINCT_QUESTIONS = ENNEA_QUESTIONS.filter((q) => typeof q.a.target === 'string');
 
 export function verdictFor(topP: number): Verdict {
   if (topP >= 0.6) return 'claro';
@@ -22,16 +28,10 @@ export function verdictFor(topP: number): Verdict {
 }
 
 export function scoreEnneagram(answers: Answers): EnneaSummary {
-  const typeStats = ENNEA_TYPES.map((t) => {
-    const xs = ENNEA_QUESTIONS.filter((q) => q.target === t).map((q) => answers[q.id]);
-    return { t, ...stats(xs) };
-  });
-  const instStats = INSTINCTS.map((i) => {
-    const xs = ENNEA_QUESTIONS.filter((q) => q.target === i).map((q) => answers[q.id]);
-    return { i, ...stats(xs) };
-  });
+  const typeFit = fitPairs<EnneaTarget>(ENNEA_TYPES, TYPE_QUESTIONS, answers, PRIOR_TIES);
+  const instFit = fitPairs<EnneaTarget>(INSTINCTS, INSTINCT_QUESTIONS, answers, PRIOR_TIES);
 
-  // Monte Carlo reproduzível: sorteia médias plausíveis e conta quem fica em 1º.
+  // Monte Carlo reproduzível: sorteia cenários plausíveis e conta quem fica em 1º.
   const rng = mulberry32(seedFromAnswers('enea', answers));
   const normal = normalSampler(rng);
   const typeWins = new Array<number>(9).fill(0);
@@ -41,42 +41,43 @@ export function scoreEnneagram(answers: Answers): EnneaSummary {
     let best = 0;
     let bestVal = -Infinity;
     for (let k = 0; k < 9; k++) {
-      const v = typeStats[k].m + typeStats[k].se * normal();
+      const v = typeFit.pull[k] + typeFit.se * normal();
       if (v > bestVal) {
         bestVal = v;
         best = k;
       }
     }
     typeWins[best]++;
-    const sampled = instStats.map((s) => ({ i: s.i, v: s.m + s.se * normal() }));
+    const sampled = INSTINCTS.map((i, k) => ({ i, v: instFit.pull[k] + instFit.se * normal() }));
     sampled.sort((a, b) => b.v - a.v);
     instWins[INSTINCTS.indexOf(sampled[0].i)]++;
     const key = sampled.map((s) => s.i).join('/');
     stackWins.set(key, (stackWins.get(key) ?? 0) + 1);
   }
 
-  const types: EnneaTypeResult[] = typeStats
-    .map((s, k) => ({ type: s.t, mean: round(s.m), sd: round(s.s), p: round(typeWins[k] / DRAWS, 4) }))
-    .sort((a, b) => b.p - a.p || b.mean - a.mean);
+  const types: EnneaTypeResult[] = ENNEA_TYPES.map((type, k) => ({
+    type,
+    pull: round(typeFit.pull[k]),
+    p: round(typeWins[k] / DRAWS, 4),
+  })).sort((a, b) => b.p - a.p || b.pull - a.pull);
   const top = types[0].type;
   const topP = types[0].p;
 
-  // Asa: o vizinho com média mais alta, com a probabilidade de ser mesmo o mais alto.
+  // Asa: o vizinho que puxa mais, com a probabilidade de ser mesmo o mais alto.
   const left = (top === 1 ? 9 : top - 1) as EnneaType;
   const right = (top === 9 ? 1 : top + 1) as EnneaType;
-  const ls = typeStats.find((s) => s.t === left)!;
-  const rs = typeStats.find((s) => s.t === right)!;
-  const pLeft = normCdf((ls.m - rs.m) / Math.sqrt(ls.se ** 2 + rs.se ** 2));
+  const gap = typeFit.pull[left - 1] - typeFit.pull[right - 1];
+  const pLeft = normCdf(gap / (typeFit.se * Math.SQRT2));
   const wing = pLeft >= 0.5 ? { type: left, p: round(pLeft, 4) } : { type: right, p: round(1 - pLeft, 4) };
 
-  const instincts = instStats
-    .map((s, k) => ({ inst: s.i, mean: round(s.m), p: round(instWins[k] / DRAWS, 4) }))
-    .sort((a, b) => b.p - a.p || b.mean - a.mean);
+  const instincts = INSTINCTS.map((inst, k) => ({
+    inst,
+    pull: round(instFit.pull[k]),
+    p: round(instWins[k] / DRAWS, 4),
+  })).sort((a, b) => b.p - a.p || b.pull - a.pull);
   const stacks = [...stackWins.entries()]
     .map(([key, count]) => ({ order: key.split('/') as Instinct[], p: round(count / DRAWS, 4) }))
     .sort((a, b) => b.p - a.p);
-
-  const allValues = ENNEA_QUESTIONS.map((q) => answers[q.id]);
 
   return {
     types,
@@ -87,6 +88,6 @@ export function scoreEnneagram(answers: Answers): EnneaSummary {
     instincts,
     stacks,
     subtype: { code: `${instincts[0].inst}${top}`, p: round(topP * instincts[0].p, 4) },
-    spread: round(sd(allValues)),
+    unsure: round(unsureShare(ENNEA_QUESTIONS, answers)),
   };
 }

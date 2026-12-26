@@ -37,23 +37,24 @@ describe('perguntas', () => {
     }
   });
 
-  it('Eneagrama tem 4 itens por tipo e por instinto', () => {
+  it('no Eneagrama, cada tipo e cada instinto aparece em 8 pares', () => {
     for (const t of [1, 2, 3, 4, 5, 6, 7, 8, 9, 'sp', 'so', 'sx']) {
-      expect(count(ENNEA_QUESTIONS, (q) => q.target === t)).toBe(4);
+      expect(count(ENNEA_QUESTIONS, (q) => q.a.target === t || q.b.target === t)).toBe(8);
     }
   });
 
-  it('Psicosofia tem 4 situações por aspecto, cada uma com 4 opções diferentes', () => {
+  it('na Psicosofia, cada área aparece em 6 pares de cada posição', () => {
     for (const a of ['V', 'L', 'E', 'F']) {
-      expect(count(AP_QUESTIONS, (q) => q.aspect === a)).toBe(4);
+      for (const pos of [1, 2, 3, 4]) {
+        expect(count(AP_QUESTIONS, (q) => q.pos === pos && (q.a.target === a || q.b.target === a))).toBe(6);
+      }
     }
-    for (const q of AP_QUESTIONS) expect(new Set(q.options).size).toBe(4);
   });
 
   it('nenhum texto de pergunta está vazio', () => {
     for (const id of MODULE_IDS) {
       for (const item of getItems(id)) {
-        const texts = item.kind === 'bipolar' ? [item.prompt, item.a, item.b] : item.kind === 'likert' ? [item.text] : [item.prompt, ...item.options.map((o) => o.text)];
+        const texts = item.kind === 'likert' ? [item.text] : [item.prompt, item.a, item.b];
         for (const t of texts) expect(t.trim().length).toBeGreaterThan(5);
       }
     }
@@ -216,7 +217,8 @@ describe('Sociônica nos textos', () => {
   ];
 
   it('o nome do sistema é "Sociônica"', () => {
-    for (const t of visible) expect(t.match(/.{0,40}\bSocionics\b.{0,20}/)?.[0]).toBeUndefined();
+    // "Best Socionics" é o nome de um site, e nome próprio não se traduz.
+    for (const t of visible) expect(t.match(/.{0,40}(?<!Best )\bSocionics\b.{0,20}/)?.[0]).toBeUndefined();
   });
 
   it('nenhum texto oferece o teste de MBTI, que saiu do site', () => {

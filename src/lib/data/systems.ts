@@ -111,9 +111,9 @@ export const SYSTEMS: SystemInfo[] = [
     id: 'ap',
     name: 'Psicosofia',
     basis: 'sem-validacao',
-    description: 'Attitudinal Psyche: Vontade, Lógica, Emoção e Física.',
+    description: 'A ordem que Vontade, Lógica, Emoção e Física têm para cada pessoa.',
     origin: 'Alexander Afanasyev, inspirado na Sociônica; primeira edição do livro em 1993, segundo fontes da comunidade.',
-    why: 'É o sistema mais recente do site e o que tem menos literatura. Não encontramos nenhum estudo empírico publicado sobre ele, nem do autor nem independente.',
+    why: 'É o sistema mais recente do site e o que tem menos pesquisa. Encontramos um estudo, de 2026, com 252 pessoas. Ele só trata da Lógica, uma das quatro áreas, e usa um questionário do próprio centro de pesquisa da autora. Não achamos nenhum que teste a ordem das áreas ou os 24 tipos.',
   },
   {
     id: 'signos',
