@@ -64,7 +64,7 @@ export function ExportImport({ hasResults, onChange }: { hasResults: boolean; on
       <h3>Exportar, importar ou apagar</h3>
       <p>
         Os resultados ficam guardados só neste navegador. Exporte um arquivo para não perder nada ao limpar o histórico
-        ou trocar de aparelho. Ao importar, tudo é recalculado a partir das respostas.
+        ou trocar de aparelho; os resultados anteriores vão junto. Ao importar, tudo é recalculado a partir das respostas.
       </p>
       <div className="btn-row">
         <button type="button" className="btn btn-small" onClick={doExport} disabled={!hasResults}>

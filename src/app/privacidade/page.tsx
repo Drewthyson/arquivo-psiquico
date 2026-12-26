@@ -23,7 +23,9 @@ export default function PrivacidadePage() {
         <h2>O que fica no seu navegador</h2>
         <p>
           Suas respostas, o progresso de cada módulo e os resultados ficam no armazenamento local do navegador
-          (localStorage), assim como o gato que você montar para o certificado. Eles não saem do seu aparelho, a menos que você gere um link ou envie um retorno. Para apagar,
+          (localStorage), assim como o gato que você montar para o certificado. Ao refazer um teste, o resultado anterior
+          também fica guardado ali, até 10 por teste, e ele não entra no link. Nada disso sai do seu aparelho, a menos que
+          você gere um link ou envie um retorno. Para apagar,
           use “Apagar tudo deste navegador” no <Link href="/resultado">seu dossiê</Link> ou limpe os dados do site no
           navegador.
         </p>

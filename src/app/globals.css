@@ -2007,6 +2007,35 @@ section {
   text-align: center;
 }
 
+.compare-table th:first-child {
+  text-align: left;
+}
+
+/* O que a diferença quer dizer, embaixo do nome do traço (cabe em 320px). */
+.compare-table span {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.compare-table span[data-beyond='true'] {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+@media (max-width: 400px) {
+  .compare-table th,
+  .compare-table td {
+    padding: 6px;
+  }
+}
+
+@media (max-width: 340px) {
+  .compare-table {
+    font-size: 0.82rem;
+  }
+}
+
 .details {
   border-top: 1px dashed var(--line-soft);
   margin-top: 18px;

@@ -5,9 +5,14 @@ import { clamp, mean, normCdf, round, sd } from './stats';
 export const BIGFIVE_FACTORS: BigFiveFactor[] = ['O', 'C', 'E', 'A', 'N'];
 
 /** t de Student, 97,5%, 9 graus de liberdade (10 itens por fator). */
-const T_975_DF9 = 2.262;
+export const T_975_DF9 = 2.262;
 /** Piso do desvio-padrão (escala 1–5) para não exagerar a precisão. */
 const SD_FLOOR = 0.5;
+
+/** Erro-padrão da média de um fator (escala 1–5). */
+export function factorSe(f: { sd: number; n: number }): number {
+  return Math.max(f.sd, SD_FLOOR) / Math.sqrt(f.n);
+}
 
 export function scoreBigFive(answers: Answers): BigFiveSummary {
   const factors: FactorResult[] = BIGFIVE_FACTORS.map((factor) => {
@@ -16,7 +21,7 @@ export function scoreBigFive(answers: Answers): BigFiveSummary {
     const m = mean(xs);
     const s = sd(xs);
     const n = xs.length;
-    const se = Math.max(s, SD_FLOOR) / Math.sqrt(n);
+    const se = factorSe({ sd: s, n });
     const lo = clamp(m - T_975_DF9 * se, 1, 5);
     const hi = clamp(m + T_975_DF9 * se, 1, 5);
     const toPct = (x: number) => round((x - 1) * 25, 1);
