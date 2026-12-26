@@ -155,10 +155,12 @@ export function saveResult(result: StoredResult): boolean {
   return writeRaw('results', JSON.stringify(all));
 }
 
+/** Remove o resultado de um teste e os anteriores dele. */
 export function removeResult(module: ModuleId): void {
   const all = loadResults() as Record<string, StoredResult>;
   delete all[module];
   writeRaw('results', JSON.stringify(all));
+  removePrevious(module);
 }
 
 /** Campo `declared` validado; um palpite inválido some sem invalidar o resultado. */
@@ -178,6 +180,16 @@ export function saveDeclared(module: ModuleId, declared: string | null): boolean
   return saveResult({ ...current, declared: d } as StoredResult);
 }
 
+/** Recalcula resumo e qualidade a partir das respostas. Lança erro se as respostas não derem um resultado. */
+function rebuild(id: ModuleId, r: Partial<StoredResult>, calibration: SocioCalibration | null): StoredResult {
+  const answers = r.answers as Answers;
+  const picks = sanitizeNumberMap(id, r.picks, 10);
+  const times = sanitizeNumberMap(id, r.times, 3_600_000);
+  const completedAt = typeof r.completedAt === 'string' ? r.completedAt : new Date().toISOString();
+  const base = buildResult(id, answers, picks, times, completedAt, calibration);
+  return { ...base, answers, picks, times, ...declaredField(id, r.declared), ...sanitizeContestFields(id, r, answers, calibration) };
+}
+
 /**
  * Lê os resultados e RECALCULA resumo e qualidade a partir das respostas.
  * Assim um dado corrompido ou editado à mão nunca chega à tela.
@@ -190,16 +202,62 @@ export function loadVerifiedResults(): ResultsMap {
     const r = raw[id];
     if (!r) continue;
     try {
-      const picks = sanitizeNumberMap(id, r.picks, 10);
-      const times = sanitizeNumberMap(id, r.times, 3_600_000);
-      const completedAt = typeof r.completedAt === 'string' ? r.completedAt : new Date().toISOString();
-      const base = buildResult(id, r.answers, picks, times, completedAt, calibration);
-      (out as Record<ModuleId, StoredResult>)[id] = { ...base, answers: r.answers, picks, times, ...declaredField(id, r.declared), ...sanitizeContestFields(id, r, r.answers, calibration) };
+      (out as Record<ModuleId, StoredResult>)[id] = rebuild(id, r, calibration);
     } catch {
       // módulo ilegível: ignorado
     }
   }
   return out;
+}
+
+// ---------------------------------------------------------------- Resultados anteriores
+
+/** Resultados substituídos ao refazer cada teste, do mais novo para o mais antigo. */
+export type PreviousMap = Partial<Record<ModuleId, StoredResult[]>>;
+
+const PREVIOUS_KEY = 'anteriores';
+/** Quantos anteriores ficam guardados por teste. */
+export const MAX_PREVIOUS = 10;
+
+/** Aceita só o que ainda dá para comparar: mesma versão das perguntas, respostas completas e data legível. */
+function readPrevious(raw: unknown): PreviousMap {
+  const out: PreviousMap = {};
+  if (!raw || typeof raw !== 'object') return out;
+  const calibration = loadCalibration();
+  for (const id of MODULE_IDS) {
+    const list = (raw as Record<string, unknown>)[id];
+    if (!Array.isArray(list)) continue;
+    const byDate = new Map<string, StoredResult>();
+    for (const r of list as (Partial<StoredResult> | null)[]) {
+      if (!r || r.version !== MODULES[id].version || Number.isNaN(Date.parse(String(r.completedAt)))) continue;
+      if (validateAnswers(id, r.answers) !== null) continue;
+      byDate.set(String(r.completedAt), rebuild(id, r, calibration));
+    }
+    const kept = [...byDate.values()]
+      .sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt))
+      .slice(0, MAX_PREVIOUS);
+    if (kept.length) out[id] = kept;
+  }
+  return out;
+}
+
+export function loadPrevious(): PreviousMap {
+  return readPrevious(readJson(PREVIOUS_KEY));
+}
+
+function savePrevious(map: PreviousMap): void {
+  writeRaw(PREVIOUS_KEY, Object.keys(map).length ? JSON.stringify(map) : null);
+}
+
+function addPrevious(id: ModuleId, results: StoredResult[]): void {
+  const map = loadPrevious();
+  savePrevious(readPrevious({ ...map, [id]: [...(map[id] ?? []), ...results] }));
+}
+
+export function removePrevious(id: ModuleId): void {
+  const map = loadPrevious();
+  delete map[id];
+  savePrevious(map);
 }
 
 /**
@@ -228,7 +286,7 @@ export function clearChoice(module: ContestModule): boolean {
   return saveResult(withoutChoice(current));
 }
 
-/** Finaliza um módulo: calcula e guarda o resultado, e apaga o progresso. */
+/** Finaliza um módulo: calcula e guarda o resultado, passa o que havia para os anteriores e apaga o progresso. */
 export function completeModule(p: Progress): StoredResult {
   const known = new Set(getItems(p.module).map((i) => i.id));
   const answers: Answers = {};
@@ -239,6 +297,8 @@ export function completeModule(p: Progress): StoredResult {
   const times = sanitizeNumberMap(p.module, p.times, 3_600_000);
   const base = buildResult(p.module, answers, picks, times, undefined, loadCalibration());
   const stored: StoredResult = { ...base, answers, picks, times };
+  const replaced = loadVerifiedResults()[p.module];
+  if (replaced) addPrevious(p.module, [replaced]);
   saveResult(stored);
   clearProgress(p.module);
   return stored;
@@ -330,10 +390,12 @@ export interface ExportFile {
   format: 2;
   exportedAt: string;
   results: ResultsMap;
+  /** Ausente nos arquivos exportados antes de o site guardar os anteriores. */
+  previous?: PreviousMap;
 }
 
 export function exportResults(): ExportFile {
-  return { app: 'arquivo-psiquico', format: 2, exportedAt: new Date().toISOString(), results: loadResults() };
+  return { app: 'arquivo-psiquico', format: 2, exportedAt: new Date().toISOString(), results: loadResults(), previous: loadPrevious() };
 }
 
 /** Importa um arquivo exportado. Recalcula tudo a partir das respostas (nunca confia no resumo do arquivo). */
@@ -364,13 +426,9 @@ export function importResults(text: string): { imported: ModuleId[]; skipped: st
       skipped.push(`${MODULES[id].short} (respostas incompletas)`);
       continue;
     }
-    const answers = r.answers as Answers;
-    const picks = sanitizeNumberMap(id, r.picks, 10);
-    const times = sanitizeNumberMap(id, r.times, 3_600_000);
-    const completedAt = typeof r.completedAt === 'string' ? r.completedAt : new Date().toISOString();
-    const base = buildResult(id, answers, picks, times, completedAt, calibration);
-    saveResult({ ...base, answers, picks, times, ...declaredField(id, r.declared), ...sanitizeContestFields(id, r, answers, calibration) });
+    saveResult(rebuild(id, r, calibration));
     imported.push(id);
   }
+  for (const [id, list] of Object.entries(readPrevious(file.previous))) addPrevious(id as ModuleId, list);
   return { imported, skipped };
 }
