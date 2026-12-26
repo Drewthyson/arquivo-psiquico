@@ -6,9 +6,10 @@ export interface Term {
 
 export const GLOSSARIO: Term[] = [
   { term: 'Aquiescência', text: 'Tendência a concordar com as frases independentemente do conteúdo. É detectada comparando respostas a itens diretos e invertidos do mesmo traço.' },
-  { term: 'Asa (Eneagrama)', text: 'Tipo vizinho ao tipo central que dá cor ao estilo da pessoa. Ex.: 3w2 é um Tipo 3 com asa 2.' },
+  { term: 'Asa (Eneagrama)', text: 'Tipo vizinho que dá um tempero ao principal. Ex.: 3w2 é um tipo 3 com asa 2. Algumas escolas dizem que uma asa pesa mais; outras, que as duas contam igual.' },
   { term: 'Big Five', text: 'Modelo de cinco grandes fatores — Abertura, Conscienciosidade, Extroversão, Amabilidade e Neuroticismo — obtido por análise fatorial da linguagem e de questionários. É o modelo de personalidade com mais evidência científica (selo A).', href: '/ficha/bigfive-o' },
   { term: 'Confiabilidade', text: 'O quanto um teste produz resultados consistentes, seja entre itens que medem a mesma coisa, seja ao repetir o teste depois de um tempo.' },
+  { term: 'Contratipo (Eneagrama)', text: 'Entre os três subtipos de um tipo, o que vai contra o jeito mais conhecido dele. O exemplo clássico é o 6 que enfrenta o medo em vez de fugir.', href: '/ficha/eneagrama-6' },
   { term: 'Dicotomia', text: 'Cada um dos quatro eixos do MBTI: Extroversão/Introversão, Sensação/Intuição, Pensamento/Sentimento e Julgamento/Percepção.' },
   { term: 'DOI', text: 'Digital Object Identifier: código permanente de um artigo ou livro. Na página de Fontes, cada DOI leva direto à publicação original.', href: '/fontes' },
   { term: 'Dual (Sociônica)', text: 'Tipo cujas funções fortes são as que o outro sente falta e recebe bem. A comunidade considera essa a relação mais confortável, mas nenhum teste controlado confirmou isso.', href: '/fontes' },

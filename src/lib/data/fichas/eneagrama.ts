@@ -1,4 +1,5 @@
-import type { EnneaType, Ficha, Instinct } from '../../types';
+import type { EnneaType, Ficha, Instinct, Section } from '../../types';
+import { INSTINTOS_ENEAGRAMA, TIPOS_ENEAGRAMA } from './eneagrama-comunidade';
 
 interface SubtypeEntry {
   name: string;
@@ -204,9 +205,26 @@ export function subtypeName(code: string): string | null {
   return entry ? entry.subtypes[m[1] as Instinct].name : null;
 }
 
+/** Abre a lista de sinais: o traço vem dos autores, a cena não. */
+const SINAIS_NOTA = 'Os autores descrevem o traço; as cenas são exemplos nossos.';
+
+/** Quem é citado em "Onde os autores discordam" de cada tipo. */
+const DIVERGENCIA_FONTES: Record<EnneaType, string[]> = {
+  1: ['enneagram-institute-tipos', 'chestnut-paes-subtipos'],
+  2: ['eclectic-eneagrama', 'chestnut-paes-subtipos'],
+  3: ['sociotype-eneagrama'],
+  4: ['eclectic-eneagrama', 'chestnut-paes-subtipos'],
+  5: ['enneagram-institute-tipos', 'sociotype-eneagrama'],
+  6: ['chestnut-paes-subtipos', 'sociotype-eneagrama'],
+  7: ['eclectic-eneagrama', 'chestnut-paes-subtipos'],
+  8: ['sociotype-eneagrama', 'chestnut-paes-subtipos'],
+  9: ['enneagram-institute-tipos', 'chestnut-paes-subtipos'],
+};
+
 export const ENEAGRAMA_FICHAS: Ficha[] = ENNEA_ENTRIES.map((e) => {
   const left = e.type === 1 ? 9 : e.type - 1;
   const right = e.type === 9 ? 1 : e.type + 1;
+  const t = TIPOS_ENEAGRAMA[e.type];
   return {
     slug: `eneagrama-${e.type}`,
     system: 'eneagrama',
@@ -225,12 +243,66 @@ export const ENEAGRAMA_FICHAS: Ficha[] = ENNEA_ENTRIES.map((e) => {
       { label: 'Estresse → / Crescimento →', value: `Tipo ${STRESS[e.type]} / Tipo ${GROWTH[e.type]}` },
     ],
     sections: [
-      { heading: 'Como costuma funcionar', paragraphs: [e.how] },
+      {
+        heading: 'O que move por dentro',
+        paragraphs: t.move,
+        fontes: ['sociotype-eneagrama', 'enneagram-institute-tipos'],
+      },
+      {
+        heading: 'Como costuma funcionar',
+        paragraphs: [e.how],
+        fontes: ['enneagram-institute-tipos', 'sociotype-eneagrama'],
+      },
+      {
+        heading: 'Sinais no dia a dia',
+        paragraphs: [SINAIS_NOTA],
+        bullets: t.sinais,
+        fontes: ['sociotype-eneagrama', 'eclectic-eneagrama'],
+        deducao: true,
+      },
+      {
+        heading: 'As duas asas',
+        paragraphs: [
+          'A asa é o tipo vizinho que dá um tempero ao principal. O Enneagram Institute diz que uma das duas costuma pesar mais; outras escolas dizem que as duas contam igual.',
+        ],
+        bullets: [left, right].map((w, i) => `${e.type}w${w}, com asa ${w}: ${t.asas[i]}`),
+        fontes: ['sociotype-eneagrama-asas', 'enneagram-institute-tipos'],
+      },
+      {
+        heading: 'Sob pressão e quando cresce',
+        paragraphs: [
+          'Estas mudanças foram descritas por Riso e Hudson. Segundo o Sociotype, Naranjo não concordava com uma linha boa e outra ruim: para ele, os dois tipos ligados ficam disponíveis o tempo todo.',
+        ],
+        bullets: [
+          `Sob pressão, lembra o lado difícil do tipo ${STRESS[e.type]}. ${t.pressao}`,
+          `Quando cresce, ganha o lado bom do tipo ${GROWTH[e.type]}. ${t.cresce}`,
+        ],
+        fontes: ['sociotype-eneagrama-linhas', 'enneagram-institute-tipos', 'sociotype-eneagrama'],
+      },
+      {
+        heading: 'Com quem costuma ser confundido',
+        bullets: t.confunde.map((c) => `Tipo ${c.type}: ${c.text}`),
+        fontes: ['enneagram-institute-confusoes', 'sociotype-eneagrama', 'eclectic-eneagrama'],
+      },
       {
         heading: 'Os três subtipos (Naranjo)',
+        fontes: ['naranjo-1994', 'chestnut-paes-subtipos'],
         bullets: (['sp', 'so', 'sx'] as Instinct[]).map(
           (i) => `${i.toUpperCase()}${e.type} · ${e.subtypes[i].name}: ${e.subtypes[i].text}`,
         ),
+      },
+      {
+        heading: 'O contratipo',
+        paragraphs: [
+          `Em cada tipo, um dos três subtipos vai contra o jeito mais conhecido e, por isso, é o mais difícil de reconhecer. Aqui é o de instinto ${INSTINCT_NAMES[t.contratipo.inst].toLowerCase()} (${t.contratipo.inst.toUpperCase()}${e.type}).`,
+          t.contratipo.text,
+        ],
+        fontes: ['chestnut-paes-subtipos', 'sociotype-eneagrama-subtipos'],
+      },
+      {
+        heading: 'Onde os autores discordam',
+        paragraphs: [t.divergencia],
+        fontes: DIVERGENCIA_FONTES[e.type],
       },
       {
         heading: 'Leia com cautela',
@@ -252,6 +324,34 @@ const INSTINCT_CAUTION = {
   ],
 };
 
+/** Partes tiradas da comunidade, iguais na forma para os três instintos. */
+function instinctSections(inst: Instinct): Section[] {
+  const i = INSTINTOS_ENEAGRAMA[inst];
+  return [
+    {
+      heading: 'Sinais no dia a dia',
+      paragraphs: [SINAIS_NOTA],
+      bullets: i.sinais,
+      fontes: ['sociotype-eneagrama-subtipos', 'eclectic-eneagrama'],
+      deducao: true,
+    },
+    {
+      heading: 'O que costuma ser confundido',
+      bullets: i.confunde,
+      fontes: ['sociotype-eneagrama-subtipos', 'eclectic-eneagrama'],
+      deducao: true,
+    },
+    {
+      heading: 'Onde os autores discordam',
+      paragraphs: [i.divergencia],
+      fontes:
+        inst === 'so'
+          ? ['eclectic-eneagrama', 'chestnut-paes-subtipos', 'sociotype-eneagrama-subtipos']
+          : ['sociotype-eneagrama-subtipos', 'chestnut-paes-subtipos'],
+    },
+  ];
+}
+
 export const INSTINTO_FICHAS: Ficha[] = [
   {
     slug: 'instinto-sp',
@@ -267,16 +367,19 @@ export const INSTINTO_FICHAS: Ficha[] = [
     sections: [
       {
         heading: 'Como aparece',
+        fontes: ['sociotype-eneagrama-subtipos', 'chestnut-paes-subtipos'],
         paragraphs: [
           'Quem tem o instinto de autopreservação em primeiro lugar pensa antes nas condições práticas: horário, comida, cansaço, dinheiro, temperatura. Tende a ser prudente, caseiro e atento à saúde e à estabilidade.',
         ],
       },
       {
         heading: 'Quando é o instinto “cego”',
+        deducao: true,
         paragraphs: [
           'Quando é o último da ordem, a pessoa pode descuidar de sono, finanças e saúde, e só perceber o desgaste quando ele já virou problema.',
         ],
       },
+      ...instinctSections('sp'),
       INSTINCT_CAUTION,
     ],
     related: ['instinto-so', 'instinto-sx'],
@@ -295,16 +398,19 @@ export const INSTINTO_FICHAS: Ficha[] = [
     sections: [
       {
         heading: 'Como aparece',
+        fontes: ['sociotype-eneagrama-subtipos', 'chestnut-paes-subtipos'],
         paragraphs: [
           'Quem tem o instinto social em primeiro lugar lê rapidamente hierarquias, alianças e regras não ditas. Preocupa-se com reputação, contribuição e pertencimento, e costuma se envolver com comunidades, causas e redes.',
         ],
       },
       {
         heading: 'Quando é o instinto “cego”',
+        deducao: true,
         paragraphs: [
           'Quando é o último da ordem, a pessoa pode ignorar dinâmicas de grupo, parecer alheia a convenções e se surpreender com consequências sociais das próprias escolhas.',
         ],
       },
+      ...instinctSections('so'),
       INSTINCT_CAUTION,
     ],
     related: ['instinto-sp', 'instinto-sx'],
@@ -323,16 +429,19 @@ export const INSTINTO_FICHAS: Ficha[] = [
     sections: [
       {
         heading: 'Como aparece',
+        fontes: ['sociotype-eneagrama-subtipos', 'chestnut-paes-subtipos'],
         paragraphs: [
           'Apesar do nome, não se trata só de sexualidade: é a busca por intensidade e conexão profunda com uma pessoa, uma ideia ou uma experiência. Conversas superficiais cansam; o interesse, quando vem, é concentrado e total.',
         ],
       },
       {
         heading: 'Quando é o instinto “cego”',
+        deducao: true,
         paragraphs: [
           'Quando é o último da ordem, a pessoa pode evitar intensidade e exposição, preferindo vínculos estáveis e previsíveis, e ter dificuldade em se entregar.',
         ],
       },
+      ...instinctSections('sx'),
       INSTINCT_CAUTION,
     ],
     related: ['instinto-sp', 'instinto-so'],

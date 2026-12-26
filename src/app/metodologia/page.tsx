@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BasisTag } from '@/components/FichaCard';
 import { OrigemTag } from '@/components/OrigemTag';
 import { FONTES, ORIGEM_INFO, ORIGEM_ORDER } from '@/lib/data/fontes';
+import { ENNEA_FONTES } from '@/lib/data/questions/eneagrama';
 import { SOCIO_FONTES } from '@/lib/data/questions/socionics';
 import { BASIS_INFO, BASIS_ORDER, SYSTEMS } from '@/lib/data/systems';
 import { getItems, MODULE_IDS, MODULES } from '@/lib/modules';
@@ -14,6 +15,18 @@ export const metadata: Metadata = {
 
 const times = MODULE_IDS.map((id) => MODULES[id].minutes);
 const MINUTES = `${Math.min(...times)} a ${Math.max(...times)}`;
+
+/** Links para as fontes das perguntas, na ordem da bibliografia. */
+function FonteLinks({ ids }: { ids: string[] }) {
+  return FONTES.filter((f) => ids.includes(f.id)).map((f, i) => (
+    <span key={f.id}>
+      {i > 0 && ' · '}
+      <Link href={`/fontes#${f.id}`}>
+        {f.authors[0]}: {f.title}
+      </Link>
+    </span>
+  ));
+}
 
 export default function MetodologiaPage() {
   return (
@@ -106,7 +119,7 @@ export default function MetodologiaPage() {
           </li>
           <li>
             <strong>Mesmas perguntas para todo mundo.</strong> O conjunto de perguntas é fixo em cada versão. Só a
-            posição das frases (Sociônica) e das reações (Psicosofia) é embaralhada na tela, de forma estável, para reduzir
+            posição das frases (Sociônica e Eneagrama) e das reações (Psicosofia) é embaralhada na tela, de forma estável, para reduzir
             vícios de posição; as escalas de concordância ficam sempre na mesma ordem.
           </li>
           <li>
@@ -159,7 +172,8 @@ export default function MetodologiaPage() {
         </ul>
         <p>
           Quando autores discordam, a ficha mostra as duas versões em vez de escolher uma. Hoje as etiquetas estão nas
-          fichas de Sociônica e de Funções; os outros sistemas ainda mostram só a lista de fontes no fim da ficha.
+          fichas de Sociônica, Funções, Eneagrama e Instintos; os outros sistemas ainda mostram só a lista de fontes no fim
+          da ficha.
         </p>
       </section>
 
@@ -205,10 +219,30 @@ export default function MetodologiaPage() {
       <section>
         <h2>Eneagrama ({getItems('eneagrama').length} perguntas)</h2>
         <p>
-          São 4 frases por tipo e 4 por instinto, em escala de 1 a 5. Para estimar a chance de cada tipo, sorteamos 6.000
-          cenários plausíveis em torno das suas médias (considerando a incerteza de cada uma) e contamos quantas vezes
-          cada tipo fica em primeiro — o método de Monte Carlo (Metropolis &amp; Ulam, 1949). A asa compara os dois vizinhos do tipo principal; o subtipo combina a chance do
-          tipo com a do instinto dominante.
+          Tipos diferentes podem fazer a mesma coisa por motivos diferentes. Por isso cada pergunta traz uma situação e{' '}
+          <strong>dois motivos</strong>, e você marca o que pesa mais ou responde “Não sei”. Em 36 perguntas os tipos se
+          enfrentam: cada um encontra os outros oito uma vez, quatro vezes de cada lado. As outras 12 comparam os três
+          instintos.
+        </p>
+        <p>
+          As frases são nossas. O contraste de cada par segue as diferenças descritas em{' '}
+          <FonteLinks ids={ENNEA_FONTES} />. Nenhuma frase foi copiada ou traduzida de outro teste.
+        </p>
+        <p>
+          Cada resposta soma pontos para um tipo e tira do outro: 2 em “Com certeza”, 1 em “Mais para” e zero em “Não
+          sei”. A sua posição em cada tipo vem dessa soma, e a incerteza vem de quanto as suas respostas se contradizem.
+          Aí sorteamos 6.000 cenários plausíveis e contamos quantas vezes cada tipo fica em primeiro — o método de Monte
+          Carlo (Metropolis &amp; Ulam, 1949). Como são só oito perguntas por tipo, a conta segura um pouco as diferenças
+          para não prometer mais do que sabe.
+        </p>
+        <p>
+          Conferimos isso com milhares de pessoas inventadas pelo computador, das quais sabíamos o tipo: a chance mostrada
+          ficou perto da taxa de acerto, ou um pouco abaixo dela, e um resultado “claro” acertou de 7 a 9 vezes em cada 10. Isso testa a nossa
+          conta, e não o Eneagrama.
+        </p>
+        <p>
+          A asa compara os dois vizinhos do tipo principal; o subtipo combina a chance do tipo com a do instinto
+          dominante.
         </p>
       </section>
 
@@ -226,15 +260,7 @@ export default function MetodologiaPage() {
         </p>
         <p>
           As frases são nossas. Elas partem do que a comunidade diz de cada função, em{' '}
-          {FONTES.filter((f) => SOCIO_FONTES.includes(f.id)).map((f, i) => (
-            <span key={f.id}>
-              {i > 0 && ' · '}
-              <Link href={`/fontes#${f.id}`}>
-                {f.authors[0]}: {f.title}
-              </Link>
-            </span>
-          ))}
-          . O estilo, com situações concretas em linguagem simples, foi inspirado no{' '}
+          <FonteLinks ids={SOCIO_FONTES} />. O estilo, com situações concretas em linguagem simples, foi inspirado no{' '}
           <Link href="/fontes#sakinorva-funcoes">teste do Sakinorva</Link>, muito usado pela comunidade do MBTI. Nenhuma
           frase foi copiada ou traduzida de lá. Aqui, Si é corpo e conforto, e não a memória e o costume que o MBTI
           descreve com a mesma sigla.
@@ -301,7 +327,7 @@ export default function MetodologiaPage() {
             <strong>Aquiescência (Big Five):</strong> concordar com frases opostas do mesmo traço (Paulhus, 1991).
           </li>
           <li>
-            <strong>Pouca diferenciação (Eneagrama):</strong> notas quase iguais para tudo.
+            <strong>Pouca diferenciação (Eneagrama):</strong> “Não sei” em 4 de cada 10 perguntas ou mais.
           </li>
           <li>
             <strong>Autoimagem (Psicosofia):</strong> escolher quase sempre as reações mais “confiantes”.

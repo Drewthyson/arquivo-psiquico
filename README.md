@@ -91,12 +91,20 @@ descrições da comunidade listadas em `SOCIO_FONTES`. Quando 100 pessoas autori
 das respostas, a calibração (`src/lib/calibration.ts`) entra sozinha. O teste de MBTI saiu do site e as fichas dele
 saíram da lista do acervo (`ACERVO_FICHAS`); as páginas abrem pelo resultado, que mostra o tipo equivalente.
 
+### Teste de Eneagrama
+
+São 48 pares de motivos para a mesma situação, com “Não sei” no meio: 36 comparam dois tipos (cada par aparece uma vez) e
+12 comparam dois instintos (cada par, quatro vezes). A conta está em `src/lib/scoring/eneagrama.ts` e depende desse
+equilíbrio: ao trocar uma frase, mantenha os dois alvos do par. `tests/eneagrama.test.ts` confere o equilíbrio e, com
+pessoas simuladas, se a chance mostrada combina com o acerto.
+
 ## Acrescentar uma fonte ou ampliar uma ficha
 
 Qualquer fonte pode entrar em `src/lib/data/fontes.ts`. O `kind` define a etiqueta de origem; site e fórum pedem `url`,
 `note` e `role: 'teoria'`, porque contam o que a comunidade diz e não mexem no selo. Na ficha, cada parte cita as suas
 fontes em `fontes` (ids) e marca `deducao: true` quando a conclusão é nossa. Os textos dos 16 tipos ficam em
-`src/lib/data/fichas/socionics-comunidade.ts`. Escreva com palavras próprias: nada de copiar ou traduzir trechos.
+`src/lib/data/fichas/socionics-comunidade.ts`, e os do Eneagrama e dos instintos em `eneagrama-comunidade.ts`, na mesma
+pasta. Escreva com palavras próprias: nada de copiar ou traduzir trechos.
 
 ## Estrutura
 
