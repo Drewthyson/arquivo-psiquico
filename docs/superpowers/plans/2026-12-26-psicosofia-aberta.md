@@ -36,23 +36,23 @@ posição. Os textos das fichas ficam em `fichas/ap-comunidade.ts`; `fichas/ap.t
 `fitPairs(targets, questions, answers)`; `ApSummary { ranking, top, topP, verdict, counts, unsure }`, em que `counts[área][posição]`
 é quantas das 6 comparações a área ganhou.
 
-- [ ] Testes: equilíbrio (cada posição × par de áreas 2 vezes, 1 de cada lado), texto, ordem sem repetir posição nem par
-- [ ] Testes: cada um dos 24 tipos é recuperado; tudo "Não sei"; tudo de um lado; chance mostrada × acerto simulado
-- [ ] Implementar; tirar o formato `choice`, que ninguém mais usa
-- [ ] Revisão, palpite e exemplo seguem os pares; suíte e `tsc` limpos; commit
+- [x] Testes: equilíbrio (cada posição × par de áreas 2 vezes, 1 de cada lado), texto, ordem sem repetir posição nem par
+- [x] Testes: cada um dos 24 tipos é recuperado; tudo "Não sei"; tudo de um lado; chance mostrada × acerto simulado
+- [x] Implementar; tirar o formato `choice`, que ninguém mais usa
+- [x] Revisão, palpite e exemplo seguem os pares; suíte e `tsc` limpos; commit
 
 ### Task 2: fichas
 
 **Files:** Create `src/lib/data/fichas/ap-comunidade.ts`, `tests/fichas-psicosofia.test.ts`. Modify `src/lib/data/fichas/ap.ts`,
 `src/lib/data/fontes.ts`.
 
-- [ ] Testes: 24 tipos com todas as partes e fontes; nada repetido; sem absolutos, doença, famosos ou ofensa
-- [ ] Escrever 24 tipos e 4 áreas; conferir cada afirmação com a página lida; commit
+- [x] Testes: 24 tipos com todas as partes e fontes; nada repetido; sem absolutos, doença, famosos ou ofensa
+- [x] Escrever 24 tipos e 4 áreas; conferir cada afirmação com a página lida; commit
 
 ### Task 3: textos do site e conferência
 
 **Files:** Modify `systems.ts`, `glossario.ts`, `metodologia/page.tsx`, `fontes/page.tsx`, `README.md`, `ModuleResults.tsx`.
 
-- [ ] Estudo de 2026 e autoria corrigidos em todos os lugares; nenhum texto diz mais que não há estudo
-- [ ] Navegador: teste inteiro, aviso de versão antiga, revisão, fichas, 360 e 1280, claro e escuro
-- [ ] Revisão do ramo com olhos novos; commit
+- [x] Estudo de 2026 e autoria corrigidos em todos os lugares; nenhum texto diz mais que não há estudo
+- [x] Navegador: teste inteiro, aviso de versão antiga, revisão, fichas, 360 e 1280, claro e escuro
+- [x] Revisão do ramo com olhos novos; commit

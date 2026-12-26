@@ -167,7 +167,7 @@ const ASPECT_FICHAS: Ficha[] = ASPECTS.map((a) => {
         heading: 'Leia com cautela',
         paragraphs: [
           'A Psicosofia foi criada por Alexander Afanasyev, inspirado na Sociônica; a primeira edição de Sintaxe do amor saiu em 1993, segundo fontes da comunidade. A Attitudinal Psyche é outro sistema: Rob Zeke Collopy a montou depois, a partir da Psicosofia. Os apelidos das posições (confiante, flexível, sensível, despreocupada) e as marcas Self e Others vêm dela.',
-          'Encontramos um estudo, com 252 pessoas, e ele só trata da Lógica (Zvonareva, 2026). Nenhum testou se as quatro áreas formam mesmo uma ordem. Serve como vocabulário para pensar em confiança e pontos sensíveis, não como medida.',
+          'Encontramos um estudo, com 252 pessoas, e ele só trata da Lógica (Zvonareva, 2026). Não achamos nenhum que teste se as quatro áreas formam mesmo uma ordem. Serve como vocabulário para pensar em confiança e pontos sensíveis, não como medida.',
         ],
         fontes: ['zvonareva-2026', 'afanasyev-1993', 'psychosophy-library-diferencas'],
       },
@@ -230,7 +230,7 @@ const TYPE_FICHAS: Ficha[] = AP_TYPE_CODES.map((code) => {
       {
         heading: 'Leia com cautela',
         paragraphs: [
-          'Encontramos um estudo sobre a Psicosofia, e ele só trata da Lógica (Zvonareva, 2026). Nenhum testou os 24 tipos. Use esta descrição como hipótese para pensar sobre você, não como resultado de uma medida.',
+          'Encontramos um estudo sobre a Psicosofia, e ele só trata da Lógica (Zvonareva, 2026). Não achamos nenhum que teste os 24 tipos. Use esta descrição como hipótese para pensar sobre você, não como resultado de uma medida.',
         ],
         fontes: ['zvonareva-2026'],
       },
