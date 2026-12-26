@@ -45,13 +45,13 @@ Test `tests/eneagrama.test.ts` (novo) e os que usam as perguntas antigas.
 - `fitPairs(targets, questions, answers): { pull: number[]; se: number }`, para tipos e instintos
 - `EnneaSummary`: sai `sd` de cada tipo; `spread` vira `unsure` (fração de "Não sei")
 
-- [ ] Teste: 36 pares de tipos sem repetir, cada tipo 4 vezes de cada lado; 12 de instintos, cada par 4 vezes, 2 de cada lado.
-- [ ] Teste: tamanho das frases, sem jargão, prompt termina em "…", ids únicos, ordem com as 48 e sem o mesmo tipo em perguntas seguidas.
-- [ ] Teste: quem escolhe sempre o tipo T tem T em primeiro com veredito claro, para os 9 tipos e os 3 instintos.
-- [ ] Teste: tudo "Não sei" dá chances quase iguais, veredito inconclusivo e alerta; trocar A por B em tudo inverte o sinal.
-- [ ] Teste: em simulação, a chance média mostrada fica a até 6 pontos do acerto.
-- [ ] Teste: `towardItems` e `declaredComparison` citam a frase escolhida e só pares que envolvem o tipo.
-- [ ] Rodar e ver falhar; implementar; rodar e ver passar; commit.
+- [x] Teste: 36 pares de tipos sem repetir, cada tipo 4 vezes de cada lado; 12 de instintos, cada par 4 vezes, 2 de cada lado.
+- [x] Teste: tamanho das frases, sem jargão, prompt termina em "…", ids únicos, ordem com as 48 e sem o mesmo tipo em perguntas seguidas.
+- [x] Teste: quem escolhe sempre o tipo T tem T em primeiro com veredito claro, para os 9 tipos e os 3 instintos.
+- [x] Teste: tudo "Não sei" dá chances quase iguais, veredito inconclusivo e alerta; trocar A por B em tudo inverte o sinal.
+- [x] Teste: em simulação, a chance média mostrada fica a até 6 pontos do acerto.
+- [x] Teste: `towardItems` e `declaredComparison` citam a frase escolhida e só pares que envolvem o tipo.
+- [x] Rodar e ver falhar; implementar; rodar e ver passar; commit.
 
 ### Task 2: Fichas dos 9 tipos
 
@@ -62,21 +62,21 @@ Test `tests/eneagrama.test.ts` (novo) e os que usam as perguntas antigas.
 - `TIPOS_ENEAGRAMA: Record<EnneaType, { move: string[]; sinais: string[]; asas: [string, string]; pressao: string; cresce: string; confunde: { type: EnneaType; text: string }[]; contratipo: { inst: Instinct; text: string }; divergencia: string }>` (`asas` na ordem vizinho de trás, vizinho da frente)
 - Fontes: `enneagram-institute-tipos`, `enneagram-institute-confusoes`, `chestnut-paes-subtipos`, `eclectic-eneagrama`, `sociotype-eneagrama`, `sociotype-eneagrama-asas`, `sociotype-eneagrama-linhas`, `sociotype-eneagrama-subtipos`
 
-- [ ] Teste: cada tipo tem 2 parágrafos, 4 a 6 sinais, 2 asas, 3 confusões com tipos diferentes dele, contratipo da lista de Chestnut (sx1 sp2 sp3 sp4 sx5 sx6 so7 so8 so9).
-- [ ] Teste: sem absolutos, doença ou famosos; nenhum texto repetido; toda parte nova tem fonte; ficha mostra as partes.
-- [ ] Rodar e ver falhar; implementar; rodar e ver passar; conferir cada afirmação contra a página lida; commit.
+- [x] Teste: cada tipo tem 2 parágrafos, 4 a 6 sinais, 2 asas, 3 confusões com tipos diferentes dele, contratipo da lista de Chestnut (sx1 sp2 sp3 sp4 sx5 sx6 so7 so8 so9).
+- [x] Teste: sem absolutos, doença ou famosos; nenhum texto repetido; toda parte nova tem fonte; ficha mostra as partes.
+- [x] Rodar e ver falhar; implementar; rodar e ver passar; conferir cada afirmação contra a página lida; commit.
 
 ### Task 3: Fichas dos 3 instintos
 
 **Files:** Modify `src/lib/data/fichas/eneagrama-comunidade.ts`, `src/lib/data/fichas/eneagrama.ts`. Test `tests/fichas-eneagrama.test.ts`.
 
-- [ ] Teste: cada instinto tem sinais, "O que costuma ser confundido" e "Onde os autores discordam", com fonte.
-- [ ] Rodar e ver falhar; implementar; rodar e ver passar; commit.
+- [x] Teste: cada instinto tem sinais, "O que costuma ser confundido" e "Onde os autores discordam", com fonte.
+- [x] Rodar e ver falhar; implementar; rodar e ver passar; commit.
 
 ### Task 4: Textos do site e conferência
 
 **Files:** Modify `src/app/metodologia/page.tsx`, `src/app/fontes/page.tsx`, glossário, README, `src/lib/modules.ts` (textos).
 
-- [ ] Metodologia do Eneagrama reescrita; frase das etiquetas atualizada; glossário com contratipo e asa.
-- [ ] Suíte, `tsc`, `next build`; teste inteiro no navegador em 360 e 1280 px, claro e escuro; contraste; aviso de versão antiga.
-- [ ] Revisão do ramo inteiro com olhos novos; corrigir; commit; push no ramo.
+- [x] Metodologia do Eneagrama reescrita; frase das etiquetas atualizada; glossário com contratipo e asa.
+- [x] Suíte, `tsc`, `next build`; teste inteiro no navegador em 360 e 1280 px, claro e escuro; contraste; aviso de versão antiga.
+- [x] Revisão do ramo inteiro com olhos novos; corrigir; commit; push no ramo.

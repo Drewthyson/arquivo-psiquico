@@ -119,8 +119,8 @@ export default function MetodologiaPage() {
           </li>
           <li>
             <strong>Mesmas perguntas para todo mundo.</strong> O conjunto de perguntas é fixo em cada versão. Só a
-            posição das frases (Sociônica e Eneagrama) e das reações (Psicosofia) é embaralhada na tela, de forma estável, para reduzir
-            vícios de posição; as escalas de concordância ficam sempre na mesma ordem.
+            posição das frases (Sociônica e Eneagrama) e das reações (Psicosofia) é embaralhada na tela, de forma
+            estável, para reduzir vícios de posição; as escalas de concordância ficam sempre na mesma ordem.
           </li>
           <li>
             <strong>Reprodutível.</strong> As mesmas respostas geram sempre o mesmo resultado — inclusive as simulações,
@@ -237,8 +237,8 @@ export default function MetodologiaPage() {
         </p>
         <p>
           Conferimos isso com milhares de pessoas inventadas pelo computador, das quais sabíamos o tipo: a chance mostrada
-          ficou perto da taxa de acerto, ou um pouco abaixo dela, e um resultado “claro” acertou de 7 a 9 vezes em cada 10. Isso testa a nossa
-          conta, e não o Eneagrama.
+          ficou perto da taxa de acerto, ou um pouco abaixo dela, e um resultado “claro” acertou de 7 a 9 vezes em cada
+          10. Isso testa a nossa conta, e não o Eneagrama.
         </p>
         <p>
           A asa compara os dois vizinhos do tipo principal; o subtipo combina a chance do tipo com a do instinto

@@ -91,7 +91,7 @@ export function assessQuality<M extends ModuleId>(input: QualityInput<M>): Quali
       flags.push({
         code: 'pouca-diferenciacao',
         level: 'atencao',
-        message: 'Você marcou “Não sei” em boa parte dos pares, então os tipos ficaram parecidos. Se um lado pesar um pouco mais, marque “Mais para”.',
+        message: 'Você marcou “Não sei” em boa parte dos pares, então o resultado se apoia em poucas respostas. Se um lado pesar um pouco mais, marque “Mais para”.',
       });
     }
   }
