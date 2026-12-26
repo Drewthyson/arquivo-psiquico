@@ -11,10 +11,13 @@ import { fetchNorms } from '@/lib/norms-client';
 import {
   clearChoice,
   isPersistent,
+  loadPrevious,
   loadVerifiedResults,
   outdatedResults,
+  removePrevious,
   removeResult,
   retiredResults,
+  type PreviousMap,
 } from '@/lib/storage';
 import { systemTone } from '@/lib/tone';
 import type { ContestModule, ModuleId, Norms, ResultsMap } from '@/lib/types';
@@ -24,11 +27,13 @@ import { ExportImport } from './ExportImport';
 import { Icon } from './art';
 import { FeedbackBox } from './FeedbackBox';
 import { QualityNotice } from './results/common';
+import { ComparisonCard } from './results/ComparisonCard';
 import { DeclaredCard } from './results/DeclaredCard';
 import { LeiturasCard } from './results/LeiturasCard';
 import { ModuleBody } from './results/ModuleBody';
 import { ChoiceMark } from './results/ChoiceMark';
 import { CrossCheck } from './results/ModuleResults';
+import { ReviewNote } from './results/ReviewNote';
 import { SafeBlock } from './results/SafeBlock';
 import { ShareBox } from './ShareBox';
 import { SummaryImageCard } from './SummaryImageCard';
@@ -69,13 +74,17 @@ function ContestLinks({ id }: { id: ContestModule }) {
 
 export function Dossie({ labels }: { labels: ResultLabels }) {
   const [results, setResults] = useState<ResultsMap | null>(null);
+  const [previous, setPrevious] = useState<PreviousMap>({});
   const [norms, setNorms] = useState<Norms | null>(null);
   const [persist, setPersist] = useState(true);
   const [retired, setRetired] = useState<string[]>([]);
   const [outdated, setOutdated] = useState<ModuleId[]>([]);
   const [notice, setNotice] = useState<{ revisado: boolean; chegou: boolean }>({ revisado: false, chegou: false });
 
-  const reload = useCallback(() => setResults(loadVerifiedResults()), []);
+  const reload = useCallback(() => {
+    setResults(loadVerifiedResults());
+    setPrevious(loadPrevious());
+  }, []);
 
   useEffect(() => {
     reload();
@@ -135,8 +144,15 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
   const missing = MODULE_IDS.filter((id) => !results[id]);
 
   const remove = (id: ModuleId) => {
-    if (!window.confirm(`Remover o resultado de ${MODULES[id].short} deste navegador?`)) return;
+    const extra = previous[id] ? ' Os anteriores deste teste também serão apagados.' : '';
+    if (!window.confirm(`Remover o resultado de ${MODULES[id].short} deste navegador?${extra}`)) return;
     removeResult(id);
+    reload();
+  };
+
+  const clearPrevious = (id: ModuleId) => {
+    if (!window.confirm(`Apagar os resultados anteriores de ${MODULES[id].short}? O atual continua guardado.`)) return;
+    removePrevious(id);
     reload();
   };
 
@@ -249,6 +265,16 @@ export function Dossie({ labels }: { labels: ResultLabels }) {
                   <ModuleBody result={r} labels={labels} norms={norms} />
                   <QualityNotice quality={r.quality} />
                   <DeclaredCard result={r} />
+                  {previous[id] && (
+                    <ComparisonCard
+                      key={r.completedAt}
+                      result={r}
+                      previous={previous[id]}
+                      labels={labels}
+                      onClear={() => clearPrevious(id)}
+                    />
+                  )}
+                  <ReviewNote id={id} completedAt={r.completedAt} now={new Date()} />
                 </SafeBlock>
                 <div className="btn-row no-print" style={{ justifyContent: 'space-between' }}>
                   <span className="muted">Concluído em {new Date(r.completedAt).toLocaleString('pt-BR')}</span>

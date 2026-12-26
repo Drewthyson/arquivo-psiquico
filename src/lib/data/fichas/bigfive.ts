@@ -105,7 +105,7 @@ export const BIGFIVE_FICHAS: Ficha[] = FACTORS.map((f) => ({
     {
       heading: 'Como ler sua pontuação',
       paragraphs: [
-        'Os cinco fatores são dimensões contínuas, não tipos: não existe “ser” ou “não ser” extrovertido, e sim estar mais perto de um polo. Os traços ficam mais estáveis com a idade (Roberts & DelVecchio, 2000), mas mudam aos poucos — em média, Conscienciosidade e Amabilidade aumentam e Neuroticismo diminui ao longo da vida adulta (Roberts et al., 2006). Cerca de 40% das diferenças entre pessoas estão associadas a fatores genéticos (Vukasović & Bratko, 2015).',
+        'Os cinco fatores são dimensões contínuas, não tipos: não existe “ser” ou “não ser” extrovertido, e sim estar mais perto de um polo. A posição de cada pessoa neles fica mais firme com a idade. As revisões não concordam sobre até quando: uma viu isso continuar até perto dos 50 anos (Roberts & DelVecchio, 2000), e outra, mais recente, viu pouco aumento depois dos 25 (Bleidorn et al., 2022). Mesmo firmes, os traços mudam aos poucos — em média, Conscienciosidade e Amabilidade aumentam e Neuroticismo diminui ao longo da vida adulta (Roberts et al., 2006). Cerca de 40% das diferenças entre pessoas estão associadas a fatores genéticos (Vukasović & Bratko, 2015).',
       ],
     },
   ],

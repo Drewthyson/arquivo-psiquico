@@ -357,6 +357,45 @@ export default function MetodologiaPage() {
       </section>
 
       <section>
+        <h2 id="validade">Quando refazer um teste</h2>
+        <p>
+          Nenhum resultado daqui vence. O Big Five, porém, mede traços que mudam aos poucos, e por isso o dossiê sugere
+          uma data para refazer: um ano depois do teste, ou seis meses para quem tem menos de 25 anos.{' '}
+          <strong>Esses prazos são escolha nossa</strong>, porque não achamos estudo que diga um. O site não pergunta a sua
+          idade: ele mostra as duas datas.
+        </p>
+        <p>
+          Os 25 anos vêm de uma revisão de estudos que acompanharam as mesmas pessoas ao longo do tempo: a posição de cada
+          uma nos traços fica mais firme na juventude, e há pouco sinal de que continue a se firmar depois dos 25
+          (Bleidorn et al., 2022). Uma revisão mais antiga viu isso continuar até perto dos 50 (Roberts &amp; DelVecchio,
+          2000), então 25 é uma referência, e não uma linha exata. A idade também não vem do cérebro. A ideia de que ele fica pronto aos 25 é uma simplificação:
+          um estudo com exames de pessoas de 0 a 90 anos viu as conexões mudarem de fase perto dos 9, 32, 66 e 83 (Mousley
+          et al., 2025).
+        </p>
+        <p>
+          Quem fez terapia pode querer refazer antes, porque tratamentos também mexem nos traços, sobretudo na
+          estabilidade emocional (Roberts et al., 2017). Refazer depois de uma grande mudança na vida é sugestão nossa.
+        </p>
+        <h3>Mudança ou oscilação?</h3>
+        <p>
+          Quase ninguém responde igual duas vezes. Em testes do Big Five repetidos em até dois meses, a correlação entre as
+          notas ficou perto de 0,82, e 1 seria uma repetição perfeita (Gnambs, 2014). Por isso o dossiê só diz que um traço
+          subiu ou desceu quando a diferença passa da margem de erro dos dois testes somada.
+        </p>
+        <p>
+          Em simulações nossas, quando nada tinha mudado, essa regra se enganou em cerca de 4 de cada 100 traços. O preço é
+          deixar passar muita mudança real: ela percebeu 1 em cada 10 mudanças de 10 pontos, e pouco mais da metade das de
+          30 pontos.
+        </p>
+        <h3>E os testes de tipo?</h3>
+        <p>
+          Eneagrama e Sociônica tratam o tipo como algo que não muda, e nos textos de Psicosofia que lemos não achamos
+          prazo nenhum. Nesses três, refazer serve para tirar uma dúvida. O dossiê mostra os dois resultados e quantas
+          respostas mudaram, sem dizer que você mudou de tipo.
+        </p>
+      </section>
+
+      <section>
         <h2>Limites que você deve conhecer</h2>
         <ul>
           <li>Todo questionário de autorrelato depende de autoconhecimento e de como você interpretou cada frase.</li>

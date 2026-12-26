@@ -14,8 +14,9 @@ aviso com comparação. A pessoa sugeriu usar a idade de 25 anos.
 ## Decisões
 
 - **25 anos sem perguntar a idade.** O texto dá as duas datas, e a pessoa sabe em qual está. O site não coleta idade.
-- **De onde vem o 25.** De Bleidorn et al. (2022): a posição relativa nos traços fica firme até perto dos 25. A
-  explicação pelo cérebro não se sustenta, e a Metodologia diz isso.
+- **De onde vem o 25.** De Bleidorn et al. (2022): a posição relativa nos traços fica firme até perto dos 25. Uma revisão
+  mais antiga (Roberts & DelVecchio, 2000) viu isso ir até perto dos 50, então é uma referência. A explicação pelo cérebro
+  é uma simplificação, e a Metodologia diz isso.
 - **Um ano e seis meses são escolhas nossas.** Nenhum estudo achado dá prazo, e o site diz isso.
 - **Quando dizer que um traço mudou:** diferença maior que a margem dos dois testes somada (`2,262 × √(ep₁² + ep₂²)`). Em
   simulação, sem mudança real, erra em 4 de cada 100 traços; comparar pergunta a pergunta erraria em 9.

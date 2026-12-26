@@ -24,12 +24,12 @@ própria do navegador, em `src/lib/storage.ts`; duas peças de tela usadas pelo 
 
 ### Task 1: datas, comparação e armazenamento
 
-- [ ] `tests/validade.test.ts`: datas, fim de mês, data inválida, intervalo por extenso, regra de mudança com simulação
-- [ ] `tests/anteriores.test.ts`: refazer guarda, limite, versão antiga, corrompido, remover, exportar e importar
-- [ ] Implementar `validade.ts`, `comparison.ts`, `storage.ts`; suíte e `tsc` limpos; commit
+- [x] `tests/validade.test.ts`: datas, fim de mês, data inválida, intervalo por extenso, regra de mudança com simulação
+- [x] `tests/anteriores.test.ts`: refazer guarda, limite, versão antiga, corrompido, remover, exportar e importar
+- [x] Implementar `validade.ts`, `comparison.ts`, `storage.ts`; suíte e `tsc` limpos; commit
 
 ### Task 2: tela e textos
 
-- [ ] `ReviewNote`, `ComparisonCard`, `Dossie`, `ModuleHub`; testes do que aparece na tela
-- [ ] Metodologia (`#validade`), Fontes, ficha do Big Five, Privacidade, Exportar
-- [ ] Navegador: refazer de verdade, 360 e 1280, claro e escuro; suíte, `tsc`, build; commit
+- [x] `ReviewNote`, `ComparisonCard`, `Dossie`, `ModuleHub`; testes do que aparece na tela
+- [x] Metodologia (`#validade`), Fontes, ficha do Big Five, Privacidade, Exportar
+- [x] Navegador: refazer de verdade, 360 e 1280, claro e escuro; suíte, `tsc`, build; commit

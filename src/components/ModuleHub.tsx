@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { completedCount } from '@/lib/home-state';
 import { getItems, MODULE_IDS, MODULES } from '@/lib/modules';
 import type { ModuleId } from '@/lib/types';
+import { hasReviewDate, reviewOf } from '@/lib/validade';
 import { Icon, ModuleBadge } from './art';
 import { BasisTag } from './FichaCard';
 import { useModuleStatus } from './useModuleStatus';
@@ -46,6 +47,7 @@ export function ModuleHub({ title = 'Testes de personalidade', only }: { title?:
           const running = Boolean(s && s.answered > 0);
           const done = Boolean(s?.completedAt);
           const showResult = done && !running;
+          const reviewDue = done && hasReviewDate(id) && Boolean(reviewOf(s!.completedAt!, new Date())?.due);
           return (
             <div key={id} className="module-tile" data-done={showResult}>
               <ModuleBadge id={id} />
@@ -56,7 +58,7 @@ export function ModuleHub({ title = 'Testes de personalidade', only }: { title?:
                 {running
                   ? `${s!.answered} de ${s!.total} respondidas`
                   : done
-                    ? `Concluído em ${new Date(s!.completedAt!).toLocaleDateString('pt-BR')}`
+                    ? `Concluído em ${new Date(s!.completedAt!).toLocaleDateString('pt-BR')}${reviewDue ? ' · vale refazer' : ''}`
                     : `${getItems(id).length} perguntas · ~${def.minutes} min`}
               </p>
               <Link
