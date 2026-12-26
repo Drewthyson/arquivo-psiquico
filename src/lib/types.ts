@@ -83,11 +83,15 @@ export interface BigFiveQuestion {
 export type EnneaType = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 export type Instinct = 'sp' | 'so' | 'sx';
 
+/** Tipo ou instinto que uma frase representa. */
+export type EnneaTarget = EnneaType | Instinct;
+
+/** Escolha entre dois motivos, cada um de um tipo ou de um instinto. */
 export interface EnneaQuestion {
   id: string;
-  /** Tipo (1–9) ou instinto (sp/so/sx) que o item mede. */
-  target: EnneaType | Instinct;
-  text: string;
+  prompt: string;
+  a: { target: EnneaTarget; text: string };
+  b: { target: EnneaTarget; text: string };
 }
 
 export type ApAspect = 'V' | 'L' | 'E' | 'F';
@@ -105,6 +109,7 @@ export interface ApQuestion {
 
 export type QuizItem =
   | { kind: 'bipolar'; id: string; half: SocioHalf; prompt: string; a: string; b: string }
+  | { kind: 'pair'; id: string; prompt: string; a: string; b: string }
   | { kind: 'likert'; id: string; text: string; part?: string }
   | { kind: 'choice'; id: string; prompt: string; options: { value: number; text: string }[] };
 
@@ -182,14 +187,14 @@ export interface BigFiveSummary {
 
 export interface EnneaTypeResult {
   type: EnneaType;
-  mean: number;
-  sd: number;
+  /** Quanto o tipo ganhou dos outros nos pares: positivo ganhou mais do que perdeu. */
+  pull: number;
   p: number;
 }
 
 export interface InstinctResult {
   inst: Instinct;
-  mean: number;
+  pull: number;
   p: number;
 }
 
@@ -202,8 +207,8 @@ export interface EnneaSummary {
   instincts: InstinctResult[];
   stacks: { order: Instinct[]; p: number }[];
   subtype: { code: string; p: number };
-  /** Desvio-padrão de todas as respostas (pouca variação = pouca diferenciação). */
-  spread: number;
+  /** Fração de respostas "Não sei", de 0 a 1. */
+  unsure: number;
 }
 
 export interface ApSummary {

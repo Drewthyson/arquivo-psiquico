@@ -37,9 +37,9 @@ describe('perguntas', () => {
     }
   });
 
-  it('Eneagrama tem 4 itens por tipo e por instinto', () => {
+  it('no Eneagrama, cada tipo e cada instinto aparece em 8 pares', () => {
     for (const t of [1, 2, 3, 4, 5, 6, 7, 8, 9, 'sp', 'so', 'sx']) {
-      expect(count(ENNEA_QUESTIONS, (q) => q.target === t)).toBe(4);
+      expect(count(ENNEA_QUESTIONS, (q) => q.a.target === t || q.b.target === t)).toBe(8);
     }
   });
 
@@ -53,7 +53,7 @@ describe('perguntas', () => {
   it('nenhum texto de pergunta está vazio', () => {
     for (const id of MODULE_IDS) {
       for (const item of getItems(id)) {
-        const texts = item.kind === 'bipolar' ? [item.prompt, item.a, item.b] : item.kind === 'likert' ? [item.text] : [item.prompt, ...item.options.map((o) => o.text)];
+        const texts = item.kind === 'bipolar' || item.kind === 'pair' ? [item.prompt, item.a, item.b] : item.kind === 'likert' ? [item.text] : [item.prompt, ...item.options.map((o) => o.text)];
         for (const t of texts) expect(t.trim().length).toBeGreaterThan(5);
       }
     }

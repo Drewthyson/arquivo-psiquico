@@ -90,19 +90,26 @@ describe('contestação: respostas que empurraram', () => {
     expect(towardItems(SOCIO_LSI, 'tipo', 2)).toHaveLength(2);
   });
 
-  it('towardItems do Eneagrama tipo puxa itens do 8 (5) e dos outros (2)', () => {
+  const enneaPair = (id: string) => {
+    const q = ENNEA_QUESTIONS.find((x) => x.id === id)!;
+    return [q.a.target, q.b.target];
+  };
+
+  it('towardItems do Eneagrama tipo: só pares em que o 8 ganhou, dos dois lados', () => {
     const t = towardItems(ENNEA_SP8, 'tipo');
     expect(t).toHaveLength(6);
-    const target = (id: string) => ENNEA_QUESTIONS.find((q) => q.id === id)!.target;
-    // os 4 itens do tipo 8 (resposta 5, peso 2) vêm antes dos itens de outros tipos (resposta 2, peso 1)
-    expect(t.slice(0, 4).every((i) => target(i.id) === 8 && i.answer === 5 && i.weight === 2)).toBe(true);
-    expect(t.slice(4).every((i) => target(i.id) !== 8 && i.answer === 2 && i.weight === 1)).toBe(true);
+    expect(t.every((i) => enneaPair(i.id).includes(8) && i.weight === 2)).toBe(true);
+    expect(new Set(t.map((i) => i.answer))).toEqual(new Set([0, 4]));
+    // Os outros 28 pares não empurram para o 8, e um par perdido por ele pesa contra.
+    expect(partItems(ENNEA_SP8, 'tipo').filter((i) => i.weight === 0)).toHaveLength(28);
+    const lost = previewResult(ENNEA_SP8, { t89: 3 });
+    expect(partItems(lost, 'tipo').find((i) => i.id === 't89')!.weight).toBe(-1);
   });
 
-  it('towardItems do Eneagrama instinto só usa itens de instinto', () => {
+  it('towardItems do Eneagrama instinto só usa pares de instinto', () => {
     const t = towardItems(ENNEA_SP8, 'instinto');
-    expect(t.every((i) => typeof ENNEA_QUESTIONS.find((q) => q.id === i.id)!.target === 'string')).toBe(true);
-    expect(t[0].weight).toBe(2);
+    expect(t).toHaveLength(6);
+    expect(t.every((i) => enneaPair(i.id).includes('sp') && i.weight === 2)).toBe(true);
   });
 
   it('towardItems da Psicosofia: todos coincidem com a ordem oficial', () => {
@@ -112,18 +119,21 @@ describe('contestação: respostas que empurraram', () => {
     expect(t[0].options.map((o) => o.value)).toEqual([1, 2, 3, 4]);
   });
 
-  it('rótulos das opções: bipolar mostra a frase, likert usa os rótulos do teste', () => {
+  it('rótulos das opções: os pares mostram a frase, e “Não sei” fica sem frase', () => {
     const bip = partItems(SOCIO_LSI, 'tipo')[0];
     expect(bip.kind).toBe('bipolar');
     expect(bip.options.map((o) => o.value)).toEqual([0, 1, 2, 3]);
     expect(bip.options[0].label.startsWith('Com certeza')).toBe(true);
-    const lik = partItems(ENNEA_SP8, 'tipo')[0];
-    expect(lik.options.map((o) => o.label)[0]).toBe('Nada a ver comigo');
-    expect(lik.options).toHaveLength(5);
+    const pair = partItems(ENNEA_SP8, 'tipo')[0];
+    expect(pair.kind).toBe('pair');
+    expect(pair.options.map((o) => o.value)).toEqual([0, 1, 2, 3, 4]);
+    expect(pair.options[0].label).toMatch(/^Com certeza: ./);
+    expect(pair.options[2].label).toBe('Não sei');
   });
 
   it('naturalPick', () => {
     expect(naturalPick('bipolar', 2)).toBe(2);
+    expect(naturalPick('pair', 4)).toBe(4);
     expect(naturalPick('likert', 4)).toBe(3);
     expect(naturalPick('choice', 1)).toBe(0);
   });

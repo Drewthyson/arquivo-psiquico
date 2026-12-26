@@ -58,15 +58,15 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
   },
   eneagrama: {
     id: 'eneagrama',
-    version: 'enea-1',
+    version: 'enea-2',
     title: 'Eneagrama + Instintos',
     short: 'Eneagrama',
-    minutes: 6,
+    minutes: 8,
     basis: 'limitada',
-    blurb: '48 frases sobre motivações, medos e prioridades. Estima tipo, asa, instinto dominante e subtipo.',
+    blurb: '48 escolhas entre dois motivos para a mesma situação. Estima tipo, asa, instinto dominante e subtipo.',
     instructions:
-      'Pense no motivo por trás do que você faz, não só no comportamento. Use as pontas da escala quando a frase for muito (ou nada) a sua cara.',
-    kind: 'likert',
+      'As duas frases podem acontecer com você. Escolha o motivo que pesa mais, e não o que parece mais bonito. Marque “Não sei” quando os dois pesarem igual ou nenhum servir.',
+    kind: 'pair',
   },
   ap: {
     id: 'ap',
@@ -102,7 +102,7 @@ export function getItems(id: ModuleId): QuizItem[] {
       const byId = new Map(ENNEA_QUESTIONS.map((q) => [q.id, q]));
       return ENNEA_ORDER.map((qid) => {
         const q = byId.get(qid)!;
-        return { kind: 'likert' as const, id: q.id, text: q.text };
+        return { kind: 'pair' as const, id: q.id, prompt: q.prompt, a: q.a.text, b: q.b.text };
       });
     }
     case 'ap': {
@@ -123,7 +123,7 @@ export function getItems(id: ModuleId): QuizItem[] {
 const VALID_RANGE: Record<ModuleId, [number, number]> = {
   socionics: [0, 3],
   bigfive: [1, 5],
-  eneagrama: [1, 5],
+  eneagrama: [0, 4],
   ap: [1, 4],
 };
 

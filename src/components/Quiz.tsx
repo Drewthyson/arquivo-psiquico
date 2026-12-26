@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BIPOLAR_LABELS } from '@/lib/data/labels-quiz';
+import { BIPOLAR_LABELS, PAIR_LABELS } from '@/lib/data/labels-quiz';
 import { LIKERT_LABELS } from '@/lib/data/questions/bigfive';
 import { isDeclarable } from '@/lib/declared';
 import { getItems, MODULE_IDS, MODULES } from '@/lib/modules';
@@ -39,14 +39,15 @@ interface Display {
 }
 
 /** Monta as opções na ordem de tela (sorteada de forma estável para cada pessoa). */
-function buildDisplay(item: QuizItem, seed: number): Display {
+export function buildDisplay(item: QuizItem, seed: number): Display {
   const h = hashString(`${seed}:${item.id}`);
-  if (item.kind === 'bipolar') {
+  if (item.kind === 'bipolar' || item.kind === 'pair') {
     const swap = (h & 1) === 1;
+    const labels = item.kind === 'pair' ? PAIR_LABELS : BIPOLAR_LABELS;
     return {
       left: swap ? item.b : item.a,
       right: swap ? item.a : item.b,
-      options: BIPOLAR_LABELS.map(([label, sub], d) => ({ display: d, value: swap ? 3 - d : d, label, sub })),
+      options: labels.map(([label, sub], d) => ({ display: d, value: swap ? labels.length - 1 - d : d, label, sub })),
     };
   }
   if (item.kind === 'likert') {
@@ -319,7 +320,7 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
         {item.kind === 'bipolar' && <HalfGuide active={item.half} />}
         {/* A chave recria o bloco a cada pergunta, e a entrada em CSS roda sem atrasar a exibição. */}
         <div className="question-body" key={item.id}>
-          {item.kind === 'bipolar' && (
+          {(item.kind === 'bipolar' || item.kind === 'pair') && (
             <>
               <h2 id={groupLabel} ref={headingRef} tabIndex={-1}>
                 {item.prompt}
@@ -334,7 +335,11 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
                   <span>{display.right}</span>
                 </div>
               </div>
-              <div className="scale4" role="radiogroup" aria-labelledby={groupLabel}>
+              <div
+                className={`scale4${item.kind === 'pair' ? ' scale-pair' : ''}`}
+                role="radiogroup"
+                aria-labelledby={groupLabel}
+              >
                 {display.options.map((o) => (
                   <button
                     key={o.display}
@@ -345,7 +350,7 @@ export function Quiz({ moduleId }: { moduleId: ModuleId }) {
                     onClick={() => answer(o)}
                   >
                     <span>{o.label}</span>
-                    <strong className="mono">{o.sub}</strong>
+                    {o.sub && <strong className="mono">{o.sub}</strong>}
                   </button>
                 ))}
               </div>

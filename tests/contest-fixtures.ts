@@ -4,7 +4,7 @@ import { SOCIO_QUESTIONS } from '../src/lib/data/questions/socionics';
 import { buildResult } from '../src/lib/modules';
 import { positionsOf } from '../src/lib/scoring/ap';
 import { modelA, POSITIONS } from '../src/lib/socionics';
-import type { Answers, ModuleId, SocioElement, StoredResult } from '../src/lib/types';
+import type { Answers, EnneaTarget, EnneaType, Instinct, ModuleId, SocioElement, StoredResult } from '../src/lib/types';
 
 export const T0 = '2026-12-21T10:00:00.000Z';
 export const T1 = '2026-12-21T11:00:00.000Z';
@@ -30,12 +30,14 @@ export function idealAnswers(code: string): Answers {
 export const LSI_ANSWERS = idealAnswers('LSI');
 export const SOCIO_LSI = stored('socionics', LSI_ANSWERS);
 
-/** Itens do tipo 8 = 5, outros tipos = 2; itens sp = 5, so/sx = 2. */
-const enneaAnswers: Answers = {};
-for (const q of ENNEA_QUESTIONS) {
-  enneaAnswers[q.id] = q.target === 8 || q.target === 'sp' ? 5 : 2;
+/** Escolhe com certeza a frase do tipo e a do instinto sempre que aparecem; no resto, "Não sei". */
+export function enneaAnswers(type: EnneaType, inst: Instinct): Answers {
+  const wanted: EnneaTarget[] = [type, inst];
+  return Object.fromEntries(
+    ENNEA_QUESTIONS.map((q) => [q.id, wanted.includes(q.a.target) ? 0 : wanted.includes(q.b.target) ? 4 : 2]),
+  );
 }
-export const ENNEA_SP8 = stored('eneagrama', enneaAnswers);
+export const ENNEA_SP8 = stored('eneagrama', enneaAnswers(8, 'sp'));
 
 /** Cada resposta é a posição do aspecto em VLEF. */
 const apAnswers: Answers = {};

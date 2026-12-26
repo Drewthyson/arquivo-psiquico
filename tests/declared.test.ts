@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LIKERT_LABELS } from '../src/lib/data/questions/bigfive';
 import { AP_QUESTIONS } from '../src/lib/data/questions/ap';
 import { ENNEA_QUESTIONS } from '../src/lib/data/questions/eneagrama';
 import { SOCIO_QUESTIONS } from '../src/lib/data/questions/socionics';
@@ -14,7 +13,7 @@ import {
   sanitizeDeclared,
 } from '../src/lib/declared';
 import { buildResult, getItems } from '../src/lib/modules';
-import { idealAnswers } from './contest-fixtures';
+import { enneaAnswers, idealAnswers } from './contest-fixtures';
 import type { Answers, ModuleId, StoredResult } from '../src/lib/types';
 
 // ---------------------------------------------------------------- localStorage em memória
@@ -211,8 +210,8 @@ describe('palpite: comparação com o resultado', () => {
     }
   });
 
-  it('Eneagrama: lista respostas baixas do tipo do palpite e altas do tipo vencedor', () => {
-    const ans: Answers = Object.fromEntries(ENNEA_QUESTIONS.map((q) => [q.id, q.target === 8 ? 5 : 1]));
+  it('Eneagrama: lista os pares em que o vencedor ganhou ou o palpite perdeu, com a frase escolhida', () => {
+    const ans = enneaAnswers(8, 'sp');
     const r = stored('eneagrama', ans, '4');
     expect((r.summary as { top: unknown }).top).toBe(8);
     const c = declaredComparison(r)!;
@@ -220,18 +219,24 @@ describe('palpite: comparação com o resultado', () => {
     expect(c.label).toBe('Tipo 4');
     expect(c.against).toHaveLength(3);
     for (const a of c.against) {
-      expect([LIKERT_LABELS[0], LIKERT_LABELS[4]]).toContain(a.answer);
-      expect([4, 8]).toContain(ENNEA_QUESTIONS.find((x) => x.id === a.id)!.target);
+      expect(a.answer).toBe('com certeza');
+      const q = ENNEA_QUESTIONS.find((x) => x.id === a.id)!;
+      const won = q.a.target === 8 ? q.a : q.b;
+      expect(won.target).toBe(8);
+      expect(a.text.endsWith(won.text)).toBe(true);
+      expect(a.text).not.toContain('…');
     }
+    // O par direto entre os dois pesa em dobro e vem primeiro.
+    expect(c.against[0].id).toBe('t48');
   });
 
   it('Eneagrama: tipo certo concorda e o instinto do palpite ganha sua chance', () => {
-    const ans: Answers = Object.fromEntries(ENNEA_QUESTIONS.map((q) => [q.id, q.target === 8 ? 5 : 1]));
+    const ans = enneaAnswers(8, 'sp');
     const c = declaredComparison(stored('eneagrama', ans, 'sx8'))!;
     expect(c.agrees).toBe(true);
     expect(c.against).toEqual([]);
     expect(c.instinct?.inst).toBe('sx');
-    expect(c.instinct!.p).toBeGreaterThan(0);
+    expect(c.instinct!.p).toBeLessThan(0.01);
     expect(declaredComparison(stored('eneagrama', ans, '8'))!.instinct).toBeUndefined();
   });
 
