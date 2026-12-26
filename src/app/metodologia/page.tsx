@@ -173,7 +173,7 @@ export default function MetodologiaPage() {
         </ul>
         <p>
           Quando autores discordam, a ficha mostra as duas versões em vez de escolher uma. Hoje as etiquetas estão nas
-          fichas de Sociônica, Funções, Eneagrama e Instintos; os outros sistemas ainda mostram só a lista de fontes no fim
+          fichas de Sociônica, Funções, Eneagrama, Instintos e Psicosofia; os outros sistemas ainda mostram só a lista de fontes no fim
           da ficha.
         </p>
       </section>

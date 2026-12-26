@@ -56,4 +56,4 @@ São pessoas inventadas; os números comparam formatos e não medem o acerto na 
 ## Decidido por quem constrói
 
 Textos das perguntas e fichas; quanto a conta se segura (a chance mostrada tem de bater com o acerto em simulação); a
-confusão entre tipos é montada por regra (trocar 1ª com 4ª e 2ª com 3ª, que as fontes dizem ser parecidas por fora).
+confusão entre tipos é montada por regra (trocar 1ª com 4ª e 2ª com 4ª: na leitura dos textos, são esses os pares que as fontes dizem ser parecidos por fora).

@@ -98,13 +98,19 @@ São 48 pares de motivos para a mesma situação, com “Não sei” no meio: 36
 equilíbrio: ao trocar uma frase, mantenha os dois alvos do par. `tests/eneagrama.test.ts` confere o equilíbrio e, com
 pessoas simuladas, se a chance mostrada combina com o acerto.
 
+### Teste de Psicosofia
+
+São 48 pares que comparam a mesma atitude em duas áreas (Vontade, Lógica, Emoção, Física): 12 para cada uma das quatro
+posições, e cada par de áreas aparece duas vezes por posição, uma de cada lado. A conta está em `src/lib/scoring/ap.ts` e
+usa a mesma base do Eneagrama (`src/lib/scoring/pairs.ts`). `tests/psicosofia.test.ts` faz as mesmas conferências.
+
 ## Acrescentar uma fonte ou ampliar uma ficha
 
 Qualquer fonte pode entrar em `src/lib/data/fontes.ts`. O `kind` define a etiqueta de origem; site e fórum pedem `url`,
 `note` e `role: 'teoria'`, porque contam o que a comunidade diz e não mexem no selo. Na ficha, cada parte cita as suas
 fontes em `fontes` (ids) e marca `deducao: true` quando a conclusão é nossa. Os textos dos 16 tipos ficam em
-`src/lib/data/fichas/socionics-comunidade.ts`, e os do Eneagrama e dos instintos em `eneagrama-comunidade.ts`, na mesma
-pasta. Escreva com palavras próprias: nada de copiar ou traduzir trechos.
+`src/lib/data/fichas/socionics-comunidade.ts`; os do Eneagrama e dos instintos, em `eneagrama-comunidade.ts`; e os da
+Psicosofia, em `ap-comunidade.ts`, na mesma pasta. Escreva com palavras próprias: nada de copiar ou traduzir trechos.
 
 ## Estrutura
 
